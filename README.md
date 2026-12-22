@@ -6,7 +6,7 @@
 - **F5** para verte.
 
 ## Compilar
-1. Instalá el JDK 21 (por ejemplo Adoptium Temurin 21).
+1. Instalá el JDK 25 (por ejemplo Adoptium Temurin 25).
 2. Descomprimí la carpeta y abrí una terminal adentro.
 3. Windows: `.\gradlew.bat build` — Linux/Mac: `chmod +x gradlew && ./gradlew build`
    (la primera vez descarga bastante y tarda varios minutos).
