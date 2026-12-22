@@ -1,0 +1,149 @@
+{
+  "inicio": [
+    {
+      "si": {
+        "bandera": "agresion"
+      },
+      "nodo": "enemiga"
+    },
+    {
+      "si": {
+        "confianza_min": 20
+      },
+      "nodo": "cachorro"
+    },
+    {
+      "nodo": "restringido"
+    }
+  ],
+  "nodos": {
+    "restringido": {
+      "texto": "Zona restringida. Manos donde las vea. Tienes diez segundos para explicarte.",
+      "opciones": [
+        {
+          "texto": "[Escribir en un papel] \"Puedo cultivar.\"",
+          "efectos": {
+            "confianza": 10
+          },
+          "ir": "comida"
+        },
+        {
+          "texto": "[Levantar las manos]",
+          "efectos": {
+            "confianza": 5
+          },
+          "ir": "comida"
+        },
+        {
+          "texto": "[Mostrar la placa]",
+          "si": {
+            "lleva": "tercerimpacto:placa_provisional"
+          },
+          "ir": "comida"
+        },
+        {
+          "texto": "Apártate.",
+          "efectos": {
+            "hostil": true,
+            "confianza": -20
+          }
+        }
+      ]
+    },
+    "comida": {
+      "texto": "Aquí arriba nadie come por el sabor. Lo que necesito saber es si alimenta sin matar al que se la come.",
+      "opciones": [
+        {
+          "texto": "[Ofrecer una ración]",
+          "si": {
+            "en_mano": "tercerimpacto:racion_caliente"
+          },
+          "efectos": {
+            "confianza": 20
+          },
+          "ir": "prueba"
+        },
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "confianza": 5
+          }
+        },
+        {
+          "texto": "[Permanecer en silencio]"
+        }
+      ]
+    },
+    "prueba": {
+      "texto": "...No está envenenada. Placa biométrica. La pierdes y vuelves a ser una intrusa.",
+      "opciones": [
+        {
+          "texto": "[Tomar la placa]",
+          "efectos": {
+            "dar": "tercerimpacto:placa_biometrica",
+            "autorizar": true
+          }
+        }
+      ]
+    },
+    "cachorro": {
+      "texto": "Cachorro terco. Hay muestras que recoger afuera. Te acompaño.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "escoltar": true,
+            "confianza": 5
+          }
+        },
+        {
+          "texto": "[Negar con la cabeza]",
+          "ir": "negativa"
+        },
+        {
+          "texto": "[Mirar al suelo]"
+        }
+      ]
+    },
+    "negativa": {
+      "texto": "No era una pregunta.",
+      "opciones": [
+        {
+          "texto": "[Forcejear]",
+          "efectos": {
+            "paralizar": true
+          }
+        },
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "escoltar": true
+          }
+        }
+      ]
+    },
+    "enemiga": {
+      "texto": "Ya elegiste cómo querías que fuera esto.",
+      "opciones": [
+        {
+          "texto": "[Bajar la mirada]",
+          "ir": "perdon"
+        },
+        {
+          "texto": "[Permanecer en silencio]"
+        }
+      ]
+    },
+    "perdon": {
+      "texto": "Una más y no salgo yo a preguntar.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "confianza": 5
+          }
+        }
+      ]
+    }
+  }
+}

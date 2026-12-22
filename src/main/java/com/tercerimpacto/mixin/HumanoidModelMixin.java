@@ -25,6 +25,15 @@ public class HumanoidModelMixin {
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
     private void tercerimpacto$cuatroPatas(HumanoidRenderState state, CallbackInfo ci) {
+        float fuma = state.getRenderDataOrDefault(GatoRenderData.FUMANDO, 0.0F);
+        if (fuma > 0.0F) {
+            // La mano sube a la boca, aspira y baja un poco al exhalar.
+            float sube = Math.min(fuma / 8.0F, 1.0F);
+            float calada = (float) Math.max(0.0, Math.sin(fuma * 0.31F)) * 0.25F;
+            this.rightArm.xRot = sube * (-1.75F + calada) + (1.0F - sube) * this.rightArm.xRot;
+            this.rightArm.yRot = sube * -0.55F;
+            this.head.xRot += sube * (calada - 0.12F);
+        }
         if (!state.getRenderDataOrDefault(GatoRenderData.CUATRO_PATAS, false)) return;
         if (state.isPassenger || state.isFallFlying || state.swimAmount > 0.0F) return;
 

@@ -43,5 +43,9 @@ public final class Datos {
                     .sync(ByteBufCodecs.VAR_LONG)
                     .build());
 
+    /** Ticks de alivio pendientes tras fumar. */
+    public static final Supplier<AttachmentType<Integer>> ALIVIO = TIPOS.register("alivio",
+            () -> AttachmentType.builder(() -> 0).build());
+
     private Datos() { }
 }

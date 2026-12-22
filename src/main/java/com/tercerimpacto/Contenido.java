@@ -1,6 +1,12 @@
 package com.tercerimpacto;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemUseAnimation;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import net.minecraft.network.chat.Component;
@@ -21,6 +27,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import com.tercerimpacto.campo.CristalLBlock;
 import com.tercerimpacto.campo.PilarAntiLBlock;
 import com.tercerimpacto.cordura.BraseroBlock;
+import com.tercerimpacto.cordura.CigarrilloItem;
+import com.tercerimpacto.npc.ConvocarItem;
+import com.tercerimpacto.npc.Personaje;
+import com.tercerimpacto.npc.Rol;
 import com.tercerimpacto.cordura.Figura;
 import com.tercerimpacto.cordura.RemedioItem;
 
@@ -47,7 +57,7 @@ public final class Contenido {
             () -> BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.SAND));
     public static final DeferredBlock<BraseroBlock> BRASERO = BLOQUES.registerBlock("brasero",
             BraseroBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).lightLevel(s -> 14));
+            () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).lightLevel(s -> 14).noOcclusion());
 
     public static final DeferredItem<RemedioItem> RACION = ITEMS.registerItem("racion_caliente",
             p -> new RemedioItem(p, 15, 0),
@@ -56,15 +66,35 @@ public final class Contenido {
             p -> new RemedioItem(p, 30, 6000),
             () -> new Item.Properties().stacksTo(16).food(
                     new FoodProperties.Builder().nutrition(1).alwaysEdible().build(), Consumables.DEFAULT_DRINK));
-    public static final DeferredItem<RemedioItem> CIGARRILLO = ITEMS.registerItem("cigarrillo_de_hierba",
-            p -> new RemedioItem(p, 8, 0),
-            () -> new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().build()));
+    public static final DeferredItem<CigarrilloItem> CIGARRILLO = ITEMS.registerItem("cigarrillo_de_hierba",
+            CigarrilloItem::new,
+            () -> new Item.Properties().component(DataComponents.CONSUMABLE, Consumables.defaultFood()
+                    .consumeSeconds(3.0F)
+                    .animation(ItemUseAnimation.NONE)
+                    .hasConsumeParticles(false)
+                    .sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.CAMPFIRE_CRACKLE))
+                    .build()));
 
     public static final DeferredRegister<EntityType<?>> ENTIDADES =
             DeferredRegister.create(Registries.ENTITY_TYPE, TercerImpacto.MOD_ID);
     public static final Supplier<EntityType<Figura>> FIGURA = ENTIDADES.register("figura",
             () -> EntityType.Builder.of(Figura::new, MobCategory.MISC).sized(0.6F, 2.8F).noSave().noSummon()
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("figura"))));
+
+    public static final DeferredItem<Item> PLACA_PROVISIONAL = ITEMS.registerSimpleItem("placa_provisional");
+    public static final DeferredItem<Item> PLACA_BIOMETRICA = ITEMS.registerSimpleItem("placa_biometrica");
+    public static final DeferredItem<Item> CUADERNO = ITEMS.registerSimpleItem("cuaderno_secreto");
+
+    public static final Map<Rol, Supplier<EntityType<Personaje>>> PERSONAJES = new EnumMap<>(Rol.class);
+
+    static {
+        for (Rol rol : Rol.values()) {
+            PERSONAJES.put(rol, ENTIDADES.register(rol.id, () -> EntityType.Builder
+                    .<Personaje>of(Personaje::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id(rol.id)))));
+            ITEMS.registerItem("llamar_" + rol.id, p -> new ConvocarItem(p, PERSONAJES.get(rol)));
+        }
+    }
 
     static {
         Ropa.cargar();

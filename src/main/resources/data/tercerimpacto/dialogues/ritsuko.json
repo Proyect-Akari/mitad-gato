@@ -1,0 +1,155 @@
+{
+  "inicio": [
+    {
+      "si": {
+        "sin_bandera": "conocida"
+      },
+      "nodo": "primero"
+    },
+    {
+      "si": {
+        "hora": "noche"
+      },
+      "nodo": "noche"
+    },
+    {
+      "nodo": "diario"
+    }
+  ],
+  "nodos": {
+    "primero": {
+      "texto": "No voy a pedirte disculpas ni a intentar justificar lo que ocurrió antes del Impacto, Akari. Si vas a intentar algo, hazlo usando la cabeza.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "bandera": "conocida",
+            "confianza": 5
+          },
+          "ir": "trato"
+        },
+        {
+          "texto": "[Permanecer en silencio]",
+          "efectos": {
+            "bandera": "conocida"
+          },
+          "ir": "trato"
+        },
+        {
+          "texto": "[Escribir en un papel] \"La tierra se puede limpiar.\"",
+          "efectos": {
+            "bandera": "conocida",
+            "confianza": 10
+          },
+          "ir": "tierra"
+        },
+        {
+          "texto": "No te creo.",
+          "efectos": {
+            "bandera": "conocida",
+            "confianza": -5
+          }
+        }
+      ]
+    },
+    "trato": {
+      "texto": "Bien. Toma una ración. Si empiezas a oír cosas, vienes. No esperas a mañana.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "dar": "tercerimpacto:racion_caliente"
+          }
+        }
+      ]
+    },
+    "tierra": {
+      "texto": "...Eso no va en ningún informe. ¿Entendido? Ninguno.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "bandera": "informes_ocultos",
+            "confianza": 10
+          }
+        }
+      ]
+    },
+    "diario": {
+      "texto": "Signos estables. Por ahora. ¿Qué necesitas?",
+      "opciones": [
+        {
+          "texto": "Las voces.",
+          "si": {
+            "cordura_max": 70
+          },
+          "ir": "voces"
+        },
+        {
+          "texto": "[Escribir en un papel] \"Una placa.\"",
+          "si": {
+            "confianza_min": 10,
+            "sin_bandera": "tiene_placa"
+          },
+          "ir": "placa"
+        },
+        {
+          "texto": "[Mostrar el cuaderno]",
+          "si": {
+            "en_mano": "tercerimpacto:cuaderno_secreto"
+          },
+          "ir": "cuaderno"
+        },
+        {
+          "texto": "[Mirar al suelo]"
+        }
+      ]
+    },
+    "voces": {
+      "texto": "Té con la medicación. Vas a sentirte pesada un rato. Es el precio.",
+      "opciones": [
+        {
+          "texto": "[Tomar el té]",
+          "efectos": {
+            "dar": "tercerimpacto:te_medicado"
+          }
+        }
+      ]
+    },
+    "placa": {
+      "texto": "Provisional. Con el pelo cubierto pasas por técnica civil. No me hagas arrepentirme.",
+      "opciones": [
+        {
+          "texto": "[Guardarla]",
+          "efectos": {
+            "dar": "tercerimpacto:placa_provisional",
+            "bandera": "tiene_placa"
+          }
+        }
+      ]
+    },
+    "cuaderno": {
+      "texto": "¿Dónde... No. No importa. Abrígate. Hace frío aquí abajo.",
+      "opciones": [
+        {
+          "texto": "[Permanecer en silencio]",
+          "efectos": {
+            "bandera": "leyo_cuaderno",
+            "confianza": 15
+          }
+        }
+      ]
+    },
+    "noche": {
+      "texto": "Es tarde. Las muestras no se miran solas, pero tú deberías dormir.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]"
+        },
+        {
+          "texto": "[Permanecer en silencio]"
+        }
+      ]
+    }
+  }
+}

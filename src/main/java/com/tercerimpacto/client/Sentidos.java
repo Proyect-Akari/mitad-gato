@@ -25,11 +25,8 @@ public final class Sentidos {
         int ancho = g.guiWidth();
         int alto = g.guiHeight();
 
-        int cordura = yo.getData(Datos.CORDURA);
-        if (cordura < 100) {
-            g.fill(6, 6, 66, 10, 0x80000000);
-            g.fill(6, 6, 6 + cordura * 60 / 100, 10, 0xC0B8C8E8);
-        }
+        oscurecer(g, ancho, alto, Efectos.crisis());
+        medidor(g, mc, yo.getData(Datos.CORDURA), alto);
 
         if (!yo.getData(Datos.ES_GATO)) return;
         for (Mob mob : mc.level.getEntitiesOfClass(Mob.class, yo.getBoundingBox().inflate(24),
@@ -45,6 +42,36 @@ public final class Sentidos {
             g.fill(x - 6, y - 1, x + 6, y + 1, (alfa << 24) | 0xE8D8D0);
             g.fill(x - 3, y - 4, x + 3, y - 3, ((alfa / 2) << 24) | 0xE8D8D0);
         }
+    }
+
+    /** Los bordes se cierran cuando la cordura se agota. */
+    private static void oscurecer(GuiGraphics g, int ancho, int alto, float k) {
+        if (k <= 0.0F) return;
+        int bandas = 24;
+        int hondo = (int) (Math.min(ancho, alto) * (0.2F + 0.28F * k));
+        int paso = Math.max(1, hondo / bandas);
+        for (int i = 0; i < bandas; i++) {
+            float cerca = 1.0F - i / (float) bandas;
+            int color = (int) (235 * k * cerca * cerca) << 24;
+            int a = i * paso;
+            g.fill(a, a, ancho - a, a + paso, color);
+            g.fill(a, alto - a - paso, ancho - a, alto - a, color);
+            g.fill(a, a + paso, a + paso, alto - a - paso, color);
+            g.fill(ancho - a - paso, a + paso, ancho - a, alto - a - paso, color);
+        }
+    }
+
+    /** Medidor de cordura, abajo a la izquierda. */
+    private static void medidor(GuiGraphics g, Minecraft mc, int cordura, int alto) {
+        int x = 8;
+        int y = alto - 22;
+        int color = cordura >= 60 ? 0xFF9FD8E8 : cordura >= 25 ? 0xFFE8C468 : 0xFFE0524A;
+        // Late cuando está por quebrarse.
+        if (cordura < 25 && (System.currentTimeMillis() / 300) % 2 == 0) color = 0xFF8A2A26;
+        g.drawString(mc.font, "Cordura " + cordura + "%", x, y - 2, color);
+        g.fill(x - 1, y + 8, x + 83, y + 15, 0xC0101014);
+        g.fill(x, y + 9, x + cordura * 82 / 100, y + 14, color);
+        for (int i = 1; i < 4; i++) g.fill(x + i * 82 / 4, y + 9, x + i * 82 / 4 + 1, y + 14, 0x80101014);
     }
 
     private Sentidos() { }

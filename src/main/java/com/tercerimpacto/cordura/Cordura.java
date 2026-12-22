@@ -14,6 +14,11 @@ import com.tercerimpacto.Datos;
 public final class Cordura {
     public static void tick(PlayerTickEvent.Post evento) {
         if (!(evento.getEntity() instanceof ServerPlayer jugadora)) return;
+        int alivio = jugadora.getData(Datos.ALIVIO);
+        if (alivio > 0) { // fumar devuelve la calma poco a poco
+            jugadora.setData(Datos.ALIVIO, alivio - 1);
+            sumar(jugadora, 1);
+        }
         if (jugadora.tickCount % 40 != 0 || jugadora.isCreative() || jugadora.isSpectator()) return;
         ServerLevel nivel = (ServerLevel) jugadora.level();
 
@@ -32,9 +37,10 @@ public final class Cordura {
         if (jugadora.getData(Datos.EXPOSICION) >= 60) perdida++;
         // Soledad: 1 punto cada 30 segundos sin nadie cerca.
         boolean sola = nivel.players().stream().noneMatch(o -> o != jugadora && o.distanceToSqr(jugadora) < 2304)
+                && nivel.getEntitiesOfClass(com.tercerimpacto.npc.Personaje.class, jugadora.getBoundingBox().inflate(48)).isEmpty()
                 && nivel.getEntitiesOfClass(Villager.class, jugadora.getBoundingBox().inflate(48)).isEmpty();
         if (sola && jugadora.tickCount % 600 == 0) perdida++;
-        if (perdida > 0) sumar(jugadora, -perdida);
+        if (perdida > 0 && alivio == 0) sumar(jugadora, -perdida);
     }
 
     public static void despertar(PlayerWakeUpEvent evento) {

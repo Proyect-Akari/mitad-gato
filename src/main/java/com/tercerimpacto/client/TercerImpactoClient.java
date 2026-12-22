@@ -4,7 +4,6 @@ import com.google.common.reflect.TypeToken;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
-import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.ClientAsset;
@@ -24,6 +23,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -32,6 +32,7 @@ import com.tercerimpacto.Contenido;
 import com.tercerimpacto.Datos;
 import com.tercerimpacto.Ropa;
 import com.tercerimpacto.TercerImpacto;
+import com.tercerimpacto.dialogo.AbrirDialogoPayload;
 import com.tercerimpacto.gato.AccionPayload;
 
 @Mod(value = TercerImpacto.MOD_ID, dist = Dist.CLIENT)
@@ -49,6 +50,11 @@ public class TercerImpactoClient {
         modBus.addListener(TercerImpactoClient::estados);
         modBus.addListener(TercerImpactoClient::renderizadores);
         modBus.addListener(Sentidos::registrarHud);
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(AbrirDialogoPayload.TYPE,
+                (paquete, contexto) -> Minecraft.getInstance().setScreen(new DialogoScreen(paquete))));
+        NeoForge.EVENT_BUS.addListener(Efectos::camara);
+        NeoForge.EVENT_BUS.addListener(Efectos::niebla);
+        NeoForge.EVENT_BUS.addListener(Efectos::mano);
         NeoForge.EVENT_BUS.addListener(Alucinaciones::tick);
         NeoForge.EVENT_BUS.addListener(TercerImpactoClient::tick);
     }
@@ -61,12 +67,7 @@ public class TercerImpactoClient {
 
     private static void tick(ClientTickEvent.Post evento) {
         boolean enJuego = Minecraft.getInstance().player != null;
-        // Solo en la prueba automática: mirar a Akari de frente para dibujar el modelo.
-        if (enJuego && !pruebaHecha && System.getenv("TI_PRUEBA") != null) {
-            pruebaHecha = true;
-            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            com.mojang.logging.LogUtils.getLogger().info("PRUEBA: dentro del mundo");
-        }
+        if (enJuego && System.getenv("TI_PRUEBA") != null) PruebaCliente.tick();
         while (TRANSFORMAR.consumeClick()) {
             if (enJuego) ClientPacketDistributor.sendToServer(new AccionPayload(AccionPayload.TRANSFORMAR));
         }
@@ -77,9 +78,8 @@ public class TercerImpactoClient {
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers evento) {
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
+        Contenido.PERSONAJES.values().forEach(t -> evento.registerEntityRenderer(t.get(), PersonajeRenderer::new));
     }
-
-    private static boolean pruebaHecha;
 
     private static void capas(EntityRenderersEvent.AddLayers evento) {
         for (PlayerModelType tipo : evento.getSkins()) {
@@ -98,6 +98,11 @@ public class TercerImpactoClient {
                     estado.setRenderData(GatoRenderData.OREJAS_OCULTAS,
                             entidad.getItemBySlot(EquipmentSlot.HEAD).is(Ropa.GORRA.get())
                                     || entidad.getItemBySlot(EquipmentSlot.HEAD).is(Ropa.VISOR.get()));
+                    float fuma = 0.0F;
+                    if (entidad.isUsingItem() && entidad.getUseItem().is(Contenido.CIGARRILLO.get())) {
+                        fuma = entidad.getTicksUsingItem() + 1.0F;
+                    }
+                    estado.setRenderData(GatoRenderData.FUMANDO, fuma);
                     if (gato && estado instanceof AvatarRenderState avatar) {
                         avatar.skin = PlayerSkin.insecure(AKARI, avatar.skin.cape(), avatar.skin.elytra(), avatar.skin.model());
                     }

@@ -1,0 +1,85 @@
+{
+  "inicio": [
+    {
+      "si": {
+        "cordura_max": 50
+      },
+      "nodo": "ruido"
+    },
+    {
+      "nodo": "saludo"
+    }
+  ],
+  "nodos": {
+    "ruido": {
+      "texto": "Mira cómo tiene las orejas; tanto ruido la está saturando. Vamos por la parte tranquila, hermanita.",
+      "opciones": [
+        {
+          "texto": "[Seguirla]",
+          "efectos": {
+            "escoltar": true,
+            "cordura": 10,
+            "confianza": 5
+          }
+        },
+        {
+          "texto": "[Permanecer en silencio]"
+        }
+      ]
+    },
+    "saludo": {
+      "texto": "Hola, hermanita. ¿Té? No hace falta que digas nada.",
+      "opciones": [
+        {
+          "texto": "[Aceptar la taza]",
+          "efectos": {
+            "cordura": 10,
+            "confianza": 5
+          }
+        },
+        {
+          "texto": "[Darle el cuaderno]",
+          "si": {
+            "en_mano": "tercerimpacto:cuaderno_secreto"
+          },
+          "ir": "secreto"
+        },
+        {
+          "texto": "[Buscar el cuaderno]",
+          "si": {
+            "confianza_min": 10,
+            "sin_bandera": "cuaderno"
+          },
+          "ir": "cuaderno"
+        },
+        {
+          "texto": "[Permanecer en silencio]"
+        }
+      ]
+    },
+    "cuaderno": {
+      "texto": "Encontré esto. No lo leí... mucho. Es tuyo si lo quieres.",
+      "opciones": [
+        {
+          "texto": "[Tomarlo]",
+          "efectos": {
+            "dar": "tercerimpacto:cuaderno_secreto",
+            "bandera": "cuaderno"
+          }
+        }
+      ]
+    },
+    "secreto": {
+      "texto": "Yo no vi nada. Se queda entre nosotras.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "confianza": 15,
+            "bandera": "secreto"
+          }
+        }
+      ]
+    }
+  }
+}

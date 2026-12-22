@@ -11,5 +11,7 @@ public final class GatoRenderData {
 
     public static final ContextKey<Boolean> OREJAS_OCULTAS = new ContextKey<>(TercerImpacto.id("orejas_ocultas"));
 
+    public static final ContextKey<Float> FUMANDO = new ContextKey<>(TercerImpacto.id("fumando"));
+
     private GatoRenderData() { }
 }

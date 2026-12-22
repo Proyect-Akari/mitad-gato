@@ -1,0 +1,102 @@
+{
+  "inicio": [
+    {
+      "si": {
+        "equipado": "tercerimpacto:chaqueta_roja"
+      },
+      "nodo": "chaqueta"
+    },
+    {
+      "si": {
+        "cordura_max": 40
+      },
+      "nodo": "caida"
+    },
+    {
+      "nodo": "comedor"
+    }
+  ],
+  "nodos": {
+    "chaqueta": {
+      "texto": "¿Me estás tomando el pelo? Eso es MÍO.",
+      "opciones": [
+        {
+          "texto": "[Permanecer en silencio]",
+          "efectos": {
+            "confianza": -10
+          }
+        },
+        {
+          "texto": "[Sacar la lengua]",
+          "efectos": {
+            "hostil": true,
+            "confianza": -15
+          }
+        }
+      ]
+    },
+    "caida": {
+      "texto": "...Estás rara. Siéntate. No tienes que hablar.",
+      "opciones": [
+        {
+          "texto": "[Sentarte a su lado]",
+          "efectos": {
+            "cordura": 15,
+            "confianza": 5
+          }
+        },
+        {
+          "texto": "[Mirar al suelo]",
+          "efectos": {
+            "cordura": 5
+          }
+        }
+      ]
+    },
+    "comedor": {
+      "texto": "Ni se te ocurra empujar el plato hacia un lado otra vez, bola de pelos. Te lo vas a terminar todo antes de que nos levantemos.",
+      "opciones": [
+        {
+          "texto": "[Comer en silencio]",
+          "efectos": {
+            "cordura": 5,
+            "confianza": 5
+          },
+          "ir": "bien"
+        },
+        {
+          "texto": "No tengo hambre.",
+          "ir": "mal"
+        },
+        {
+          "texto": "[Permanecer en silencio]"
+        }
+      ]
+    },
+    "bien": {
+      "texto": "Así me gusta. No es tan difícil.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]"
+        }
+      ]
+    },
+    "mal": {
+      "texto": "No te pregunté. Come.",
+      "opciones": [
+        {
+          "texto": "[Comer a regañadientes]",
+          "efectos": {
+            "confianza": 2
+          }
+        },
+        {
+          "texto": "[Apartar el plato]",
+          "efectos": {
+            "confianza": -5
+          }
+        }
+      ]
+    }
+  }
+}

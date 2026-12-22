@@ -42,16 +42,25 @@ jobs:
         env:
           TI_PRUEBA: "1"
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick >/dev/null
           mkdir -p run/saves && cp -r run/world run/saves/world
           python3 -I .github/scripts/aceptar_experimental.py run/saves/world/level.dat
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\n' > run/options.txt
-          xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient > client.log 2>&1 &
-          for i in $(seq 1 120); do
-            sleep 5
-            if grep -qE 'PRUEBA: dentro del mundo|BUILD FAILED|BUILD SUCCESSFUL|Crash Report' client.log; then break; fi
+          Xvfb :99 -screen 0 960x540x24 >/dev/null 2>&1 &
+          export DISPLAY=:99
+          ./gradlew runClient > client.log 2>&1 &
+          n=1
+          for i in $(seq 1 900); do
+            sleep 1
+            if grep -qE 'BUILD FAILED|BUILD SUCCESSFUL|Crash Report' client.log; then break; fi
+            if grep -q "ESCENA $n" client.log; then
+              sleep 1
+              import -window root -resize 560x315 -quality 50 captura$n.jpg
+              n=$((n+1))
+              if [ $n -gt 4 ]; then break; fi
+            fi
           done
-          sleep 40
+          sleep 3
           pkill -f 'net.neoforged' || true
           cat client.log
           malo='Crash Report|Reported exception|Mixin apply.*failed|MixinApplyError|(ERROR|FATAL)\].*tercerimpacto|WARN\].*(Missing|Unable|Failed).*tercerimpacto'
@@ -62,7 +71,33 @@ jobs:
             exit 1
           fi
           echo "::notice title=Cliente::El juego abrio el mundo y dibujo a Akari sin errores"
+      - name: Publicar captura 1
+        if: always()
+        run: |
+          [ -f captura1.jpg ] || exit 0
+          base64 -w0 captura1.jpg | fold -w 3800 | awk '{printf "::notice title=IMG1_%02d::%s\n", NR, $0}'
+      - name: Publicar captura 2
+        if: always()
+        run: |
+          [ -f captura2.jpg ] || exit 0
+          base64 -w0 captura2.jpg | fold -w 3800 | awk '{printf "::notice title=IMG2_%02d::%s\n", NR, $0}'
+      - name: Publicar captura 3
+        if: always()
+        run: |
+          [ -f captura3.jpg ] || exit 0
+          base64 -w0 captura3.jpg | fold -w 3800 | awk '{printf "::notice title=IMG3_%02d::%s\n", NR, $0}'
+      - name: Publicar captura 4
+        if: always()
+        run: |
+          [ -f captura4.jpg ] || exit 0
+          base64 -w0 captura4.jpg | fold -w 3800 | awk '{printf "::notice title=IMG4_%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: tercer-impacto-jar
           path: build/libs/*.jar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: captura*.jpg
+          if-no-files-found: ignore

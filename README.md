@@ -20,6 +20,16 @@ Fan mod en desarrollo por fases. Va solo en la carpeta `mods`, sin otras librer�
 - Ropa en la pestaña creativa o fabricable. El traje completo bloquea el Campo L.
 - Cordura: baja con soledad, hambre, heridas y Campo L. Se recupera durmiendo, con brasero, ración caliente, cigarrillo o té.
 
+## Personajes (Fase 3)
+- En la pestaña creativa están los objetos **Llamar: ...**; el lugar donde los usás queda como su sector.
+- Clic derecho para hablar. Los diálogos están en `data/tercerimpacto/dialogues/`.
+- Tienen horario, memoria y confianza. Guardias y Misato aturden a intrusas (nunca matan).
+- Pasás con la placa biométrica, o con gorra y bufanda puestas más la placa provisional.
+- Skins: son provisorias. Para usar las tuyas, un paquete de recursos con `assets/tercerimpacto/textures/entity/npc/<nombre>.png`.
+
+## Fumar y cordura
+Mantené clic derecho con el cigarrillo (3 s): la cordura vuelve a 100. Bajo 25 % la cámara tiembla y la visión se cierra.
+
 ## Rasgos felinos
 - **H**: transformarte / volver (orejas, cola, visión nocturna).
 - **R**: cuatro patas / dos patas (+25 % velocidad, salto ~1,6 bloques).

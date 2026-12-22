@@ -1,0 +1,58 @@
+{
+  "inicio": [
+    {
+      "si": {
+        "bandera": "agresion"
+      },
+      "nodo": "alto"
+    },
+    {
+      "si": {
+        "lleva": "tercerimpacto:placa_biometrica"
+      },
+      "nodo": "pase"
+    },
+    {
+      "si": {
+        "equipado": "tercerimpacto:gorra_y_bufanda",
+        "lleva": "tercerimpacto:placa_provisional"
+      },
+      "nodo": "tecnica"
+    },
+    {
+      "nodo": "alto"
+    }
+  ],
+  "nodos": {
+    "alto": {
+      "texto": "Alto. Este sector es restringido. Identificación.",
+      "opciones": [
+        {
+          "texto": "[Permanecer en silencio]"
+        },
+        {
+          "texto": "[Retroceder despacio]"
+        }
+      ]
+    },
+    "pase": {
+      "texto": "Firma confirmada. Circula.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]"
+        }
+      ]
+    },
+    "tecnica": {
+      "texto": "Turno de técnicos, ¿no? Los tanques de lavado están atrás. Sin demoras.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]"
+        },
+        {
+          "texto": "[Permanecer en silencio]"
+        }
+      ]
+    }
+  }
+}

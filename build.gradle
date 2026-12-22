@@ -19,7 +19,7 @@ neoForge {
         client {
             client()
             if (System.getenv('TI_PRUEBA') != null) {
-                programArguments.addAll '--quickPlaySingleplayer', 'world'
+                programArguments.addAll '--quickPlaySingleplayer', 'world', '--width', '960', '--height', '540'
             }
         }
         server {

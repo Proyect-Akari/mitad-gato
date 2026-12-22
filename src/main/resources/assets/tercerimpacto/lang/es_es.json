@@ -36,5 +36,18 @@
   "item.tercerimpacto.pantalon_civil": "Pantalón civil",
   "item.tercerimpacto.calcetines_gruesos": "Calcetines gruesos",
   "item.tercerimpacto.chaqueta_roja": "Chaqueta roja con capucha",
-  "item.tercerimpacto.pantalon_tactico": "Pantalón táctico"
+  "item.tercerimpacto.pantalon_tactico": "Pantalón táctico",
+  "item.tercerimpacto.placa_provisional": "Placa provisional",
+  "item.tercerimpacto.placa_biometrica": "Placa biométrica",
+  "item.tercerimpacto.cuaderno_secreto": "Cuaderno secreto",
+  "entity.tercerimpacto.ritsuko": "Ritsuko Akagi",
+  "item.tercerimpacto.llamar_ritsuko": "Llamar: Ritsuko Akagi",
+  "entity.tercerimpacto.misato": "Misato Katsuragi",
+  "item.tercerimpacto.llamar_misato": "Llamar: Misato Katsuragi",
+  "entity.tercerimpacto.asuka": "Asuka Langley",
+  "item.tercerimpacto.llamar_asuka": "Llamar: Asuka Langley",
+  "entity.tercerimpacto.mari": "Mari Makinami",
+  "item.tercerimpacto.llamar_mari": "Llamar: Mari Makinami",
+  "entity.tercerimpacto.guardia": "Guardia de WILLE",
+  "item.tercerimpacto.llamar_guardia": "Llamar: Guardia de WILLE"
 }
