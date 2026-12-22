@@ -27,6 +27,12 @@ final class PruebaCliente {
         if (ticks == 440) marca("ESCENA 3");
         if (ticks == 520) mc.options.keyUse.setDown(false);
         if (ticks == 700) marca("ESCENA 4");
+        if (ticks == 720) {
+            mc.setScreen(null);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
+        if (ticks >= 720) mc.player.setXRot(20);
+        if (ticks == 780) marca("ESCENA 5");
     }
 
     private static void marca(String texto) {

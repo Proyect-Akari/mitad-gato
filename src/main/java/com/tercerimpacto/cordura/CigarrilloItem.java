@@ -20,14 +20,10 @@ public class CigarrilloItem extends Item {
     @Override
     public void onUseTick(Level nivel, LivingEntity quien, ItemStack pila, int restante) {
         if (nivel instanceof ServerLevel servidor) {
-            Vec3 mira = quien.getLookAngle();
-            Vec3 boca = quien.getEyePosition().add(mira.scale(0.35)).add(0, -0.2, 0);
-            if (restante % 6 == 0) {
-                servidor.sendParticles(ParticleTypes.SMALL_FLAME, boca.x + mira.x * 0.25, boca.y, boca.z + mira.z * 0.25,
-                        1, 0.0, 0.0, 0.0, 0.0);
-            }
-            if (restante % 20 < 6) { // exhalar
-                servidor.sendParticles(ParticleTypes.SMOKE, boca.x, boca.y, boca.z, 3, 0.04, 0.04, 0.04, 0.01);
+            if (restante % 20 < 2) { // una bocanada fina al exhalar
+                Vec3 mira = quien.getLookAngle();
+                Vec3 boca = quien.getEyePosition().add(mira.scale(0.8)).add(0, -0.45, 0);
+                servidor.sendParticles(ParticleTypes.SMOKE, boca.x, boca.y, boca.z, 1, 0.02, 0.02, 0.02, 0.005);
             }
         }
         super.onUseTick(nivel, quien, pila, restante);
@@ -37,9 +33,9 @@ public class CigarrilloItem extends Item {
     public ItemStack finishUsingItem(ItemStack pila, Level nivel, LivingEntity quien) {
         if (quien instanceof ServerPlayer jugadora) {
             jugadora.setData(Datos.ALIVIO, 100);
-            Vec3 boca = jugadora.getEyePosition().add(jugadora.getLookAngle().scale(0.5));
-            ((ServerLevel) nivel).sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                    boca.x, boca.y - 0.2, boca.z, 6, 0.08, 0.05, 0.08, 0.008);
+            Vec3 boca = jugadora.getEyePosition().add(jugadora.getLookAngle().scale(1.1));
+            ((ServerLevel) nivel).sendParticles(ParticleTypes.WHITE_SMOKE,
+                    boca.x, boca.y - 0.45, boca.z, 5, 0.06, 0.04, 0.06, 0.01);
         }
         return super.finishUsingItem(pila, nivel, quien);
     }

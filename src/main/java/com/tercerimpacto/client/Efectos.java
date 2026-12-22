@@ -38,7 +38,7 @@ public final class Efectos {
     public static void niebla(ViewportEvent.RenderFog evento) {
         float k = crisis();
         if (k <= 0.0F) return;
-        float lejos = Math.min(evento.getFarPlaneDistance(), 56.0F - 46.0F * k);
+        float lejos = Math.min(evento.getFarPlaneDistance(), 44.0F - 36.0F * k);
         evento.setFarPlaneDistance(lejos);
         evento.setNearPlaneDistance(Math.min(evento.getNearPlaneDistance(), lejos * 0.2F));
     }
@@ -52,8 +52,8 @@ public final class Efectos {
         float calada = (float) Math.max(0.0, Math.sin(t * 0.31F));
         int lado = evento.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND ? 1 : -1;
         var pose = evento.getPoseStack();
-        pose.translate(-0.3F * sube * lado, (0.2F + 0.03F * calada) * sube, 0.1F * calada * sube);
-        pose.mulPose(Axis.YP.rotationDegrees(18.0F * sube * lado));
+        pose.translate(-0.2F * sube * lado, (0.08F + 0.02F * calada) * sube, 0.06F * calada * sube);
+        pose.mulPose(Axis.YP.rotationDegrees(10.0F * sube * lado));
     }
 
     private Efectos() { }

@@ -48,11 +48,11 @@ public final class Sentidos {
     private static void oscurecer(GuiGraphics g, int ancho, int alto, float k) {
         if (k <= 0.0F) return;
         int bandas = 24;
-        int hondo = (int) (Math.min(ancho, alto) * (0.2F + 0.28F * k));
+        int hondo = (int) (Math.min(ancho, alto) * (0.3F + 0.2F * k));
         int paso = Math.max(1, hondo / bandas);
         for (int i = 0; i < bandas; i++) {
             float cerca = 1.0F - i / (float) bandas;
-            int color = (int) (235 * k * cerca * cerca) << 24;
+            int color = (int) (250 * Math.sqrt(k) * Math.pow(cerca, 1.3)) << 24;
             int a = i * paso;
             g.fill(a, a, ancho - a, a + paso, color);
             g.fill(a, alto - a - paso, ancho - a, alto - a, color);

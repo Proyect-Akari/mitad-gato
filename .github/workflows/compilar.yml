@@ -57,7 +57,7 @@ jobs:
               sleep 1
               import -window root -resize 560x315 -quality 50 captura$n.jpg
               n=$((n+1))
-              if [ $n -gt 4 ]; then break; fi
+              if [ $n -gt 5 ]; then break; fi
             fi
           done
           sleep 3
@@ -91,6 +91,11 @@ jobs:
         run: |
           [ -f captura4.jpg ] || exit 0
           base64 -w0 captura4.jpg | fold -w 3800 | awk '{printf "::notice title=IMG4_%02d::%s\n", NR, $0}'
+      - name: Publicar captura 5
+        if: always()
+        run: |
+          [ -f captura5.jpg ] || exit 0
+          base64 -w0 captura5.jpg | fold -w 3800 | awk '{printf "::notice title=IMG5_%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: tercer-impacto-jar
