@@ -1,0 +1,20 @@
+{
+  "block.tercerimpacto.tierra_roja": "Tierra roja",
+  "block.tercerimpacto.arena_carmesi": "Arena carmesí",
+  "block.tercerimpacto.roca_petrificada": "Roca petrificada",
+  "block.tercerimpacto.cristal_l": "Cristal L",
+  "block.tercerimpacto.pilar_anti_l": "Pilar Anti-L",
+  "itemGroup.tercerimpacto": "Tercer Impacto",
+  "key.category.tercerimpacto.principal": "Tercer Impacto",
+  "key.tercerimpacto.transformar": "Transformarse en mitad gato",
+  "key.tercerimpacto.cuatro_patas": "Ir en cuatro patas",
+  "mensaje.tercerimpacto.gato": "Tus orejas despiertan",
+  "mensaje.tercerimpacto.humana": "Volviste a tu forma humana",
+  "mensaje.tercerimpacto.cuatro_patas": "En cuatro patas",
+  "mensaje.tercerimpacto.dos_patas": "En dos patas",
+  "mensaje.tercerimpacto.exposicion": "Campo L: %s %%",
+  "death.attack.tercerimpacto.campo_l": "%1$s se cristalizó por el Campo L",
+  "biome.tercerimpacto.paramo_rojo": "Páramo Rojo",
+  "biome.tercerimpacto.campos_de_cristal": "Campos de cristal",
+  "generator.tercerimpacto.paramo_rojo": "Páramo Rojo (Tercer Impacto)"
+}

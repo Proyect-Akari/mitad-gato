@@ -1,0 +1,20 @@
+{
+  "block.tercerimpacto.tierra_roja": "Red soil",
+  "block.tercerimpacto.arena_carmesi": "Crimson sand",
+  "block.tercerimpacto.roca_petrificada": "Petrified rock",
+  "block.tercerimpacto.cristal_l": "L Crystal",
+  "block.tercerimpacto.pilar_anti_l": "Anti-L Pillar",
+  "itemGroup.tercerimpacto": "Third Impact",
+  "key.category.tercerimpacto.principal": "Third Impact",
+  "key.tercerimpacto.transformar": "Toggle half-cat form",
+  "key.tercerimpacto.cuatro_patas": "Move on all fours",
+  "mensaje.tercerimpacto.gato": "Your ears awaken",
+  "mensaje.tercerimpacto.humana": "You are human again",
+  "mensaje.tercerimpacto.cuatro_patas": "On all fours",
+  "mensaje.tercerimpacto.dos_patas": "On two legs",
+  "mensaje.tercerimpacto.exposicion": "L-Field: %s%%",
+  "death.attack.tercerimpacto.campo_l": "%1$s was crystallized by the L-Field",
+  "biome.tercerimpacto.paramo_rojo": "Red Wasteland",
+  "biome.tercerimpacto.campos_de_cristal": "Crystal Fields",
+  "generator.tercerimpacto.paramo_rojo": "Red Wasteland (Third Impact)"
+}

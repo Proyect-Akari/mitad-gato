@@ -3,14 +3,42 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
-      - run: chmod +x gradlew && ./gradlew build
+          java-version: 21
+      - name: Compilar
+        run: |
+          chmod +x gradlew
+          if ! ./gradlew build > build.log 2>&1; then
+            cat build.log
+            msg=$(grep -E -A4 'error:|What went wrong|Exception:' build.log | head -80 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+            echo "::error title=Compilacion::$msg"
+            exit 1
+          fi
+      - name: Probar servidor con el mundo del mod
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'level-type=tercerimpacto\\:paramo_rojo\nonline-mode=false\n' > run/server.properties
+          ./gradlew runServer > server.log 2>&1 &
+          for i in $(seq 1 120); do
+            sleep 5
+            if grep -qE 'Done \(|BUILD FAILED|BUILD SUCCESSFUL' server.log; then break; fi
+          done
+          sleep 10
+          pkill -f 'net.neoforged' || true
+          cat server.log
+          grep -h 'Bioma en el origen' server.log | sed 's/^/::notice title=Prueba::/' || true
+          if ! grep -q 'Done (' server.log || grep -qE '/(ERROR|FATAL)\]' server.log; then
+            msg=$(grep -E -A6 '/(ERROR|FATAL)\]|Exception|Caused by' server.log | head -90 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+            echo "::error title=Servidor::$msg"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: mitad-gato-jar
+          name: tercer-impacto-jar
           path: build/libs/*.jar

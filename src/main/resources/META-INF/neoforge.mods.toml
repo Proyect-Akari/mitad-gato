@@ -1,0 +1,26 @@
+license="CC0-1.0"
+
+[[mods]]
+modId="tercerimpacto"
+version="${file.jarVersion}"
+displayName="Tercer Impacto"
+description='''
+Supervivencia 14 años después del Tercer Impacto. Fase 1: Páramo Rojo, Campo L y rasgos felinos.
+'''
+
+[[mixins]]
+config="tercerimpacto.mixins.json"
+
+[[dependencies.tercerimpacto]]
+modId="neoforge"
+type="required"
+versionRange="[21.11,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tercerimpacto]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.11]"
+ordering="NONE"
+side="BOTH"

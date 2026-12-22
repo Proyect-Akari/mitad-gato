@@ -1,7 +1,0 @@
-{
-	"required": true,
-	"package": "com.mitadgato.client.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"client": ["HumanoidModelMixin", "LivingEntityRendererMixin"],
-	"injectors": { "defaultRequire": 1 }
-}
