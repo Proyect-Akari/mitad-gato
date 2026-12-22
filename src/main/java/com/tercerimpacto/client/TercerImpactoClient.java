@@ -38,6 +38,7 @@ import com.tercerimpacto.gato.AccionPayload;
 @Mod(value = TercerImpacto.MOD_ID, dist = Dist.CLIENT)
 public class TercerImpactoClient {
     private static final ClientAsset.Texture AKARI = new ClientAsset.ResourceTexture(TercerImpacto.id("entity/akari"));
+    private static final ClientAsset.Texture AKARI_FINA = new ClientAsset.ResourceTexture(TercerImpacto.id("entity/akari_slim"));
     private static final KeyMapping.Category CATEGORIA = new KeyMapping.Category(TercerImpacto.id("principal"));
     private static final KeyMapping TRANSFORMAR = new KeyMapping(
             "key.tercerimpacto.transformar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORIA);
@@ -104,7 +105,7 @@ public class TercerImpactoClient {
                     }
                     estado.setRenderData(GatoRenderData.FUMANDO, fuma);
                     if (gato && estado instanceof AvatarRenderState avatar) {
-                        avatar.skin = PlayerSkin.insecure(AKARI, avatar.skin.cape(), avatar.skin.elytra(), avatar.skin.model());
+                        avatar.skin = PlayerSkin.insecure(avatar.skin.model() == PlayerModelType.SLIM ? AKARI_FINA : AKARI, avatar.skin.cape(), avatar.skin.elytra(), avatar.skin.model());
                     }
                 });
     }
