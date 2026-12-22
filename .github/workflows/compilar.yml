@@ -55,7 +55,8 @@ jobs:
           cat client.log
           malo='Crash Report|Reported exception|Mixin apply.*failed|MixinApplyError|(ERROR|FATAL)\].*tercerimpacto|WARN\].*(Missing|Unable|Failed).*tercerimpacto'
           if ! grep -q 'PRUEBA: dentro del mundo' client.log || grep -qE "$malo" client.log; then
-            msg=$( (grep -E -A8 "$malo|Exception|Caused by" client.log | head -80; tail -15 client.log) | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+            grep -vE 'flite|Narrator|^\s+at ' client.log | cut -c1-220 > corto.log
+            msg=$( (grep -E "$malo|Caused by|Exception" corto.log | head -12; echo ----; tail -12 corto.log) | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
             echo "::error title=Cliente::$msg"
             exit 1
           fi
