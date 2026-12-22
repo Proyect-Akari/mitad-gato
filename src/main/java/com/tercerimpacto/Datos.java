@@ -16,7 +16,7 @@ public final class Datos {
 
     /** ¿Está transformada? Sobrevive a la muerte y la ven los demás. */
     public static final Supplier<AttachmentType<Boolean>> ES_GATO = TIPOS.register("es_gato",
-            () -> AttachmentType.builder(() -> false)
+            () -> AttachmentType.builder(() -> true)
                     .serialize(Codec.BOOL.fieldOf("valor"))
                     .sync(ByteBufCodecs.BOOL)
                     .copyOnDeath()
@@ -28,6 +28,20 @@ public final class Datos {
     /** Exposición al Campo L, de 0 a 100. */
     public static final Supplier<AttachmentType<Integer>> EXPOSICION = TIPOS.register("exposicion",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("valor")).build());
+
+    /** Cordura, de 0 a 100. */
+    public static final Supplier<AttachmentType<Integer>> CORDURA = TIPOS.register("cordura",
+            () -> AttachmentType.builder(() -> 100)
+                    .serialize(Codec.INT.fieldOf("valor"))
+                    .sync(ByteBufCodecs.VAR_INT)
+                    .build());
+
+    /** Momento del mundo hasta el que el té silencia las voces. */
+    public static final Supplier<AttachmentType<Long>> CALMA_HASTA = TIPOS.register("calma_hasta",
+            () -> AttachmentType.builder(() -> 0L)
+                    .serialize(Codec.LONG.fieldOf("valor"))
+                    .sync(ByteBufCodecs.VAR_LONG)
+                    .build());
 
     private Datos() { }
 }

@@ -11,6 +11,7 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
 import com.tercerimpacto.campo.CampoL;
+import com.tercerimpacto.cordura.Cordura;
 import com.tercerimpacto.gato.Gato;
 
 @Mod(TercerImpacto.MOD_ID)
@@ -26,7 +27,11 @@ public class TercerImpacto {
         Contenido.BLOQUES.register(modBus);
         Contenido.ITEMS.register(modBus);
         Contenido.PESTANAS.register(modBus);
+        Contenido.ENTIDADES.register(modBus);
         Datos.TIPOS.register(modBus);
+        NeoForge.EVENT_BUS.addListener(Cordura::tick);
+        NeoForge.EVENT_BUS.addListener(Cordura::despertar);
+        NeoForge.EVENT_BUS.addListener(Gato::pasosSilenciosos);
         modBus.addListener(Gato::registrarPaquetes);
         NeoForge.EVENT_BUS.addListener(Gato::tick);
         NeoForge.EVENT_BUS.addListener(CampoL::tick);

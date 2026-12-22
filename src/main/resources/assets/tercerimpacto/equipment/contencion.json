@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "tercerimpacto:contencion"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "tercerimpacto:contencion"
+      }
+    ]
+  }
+}

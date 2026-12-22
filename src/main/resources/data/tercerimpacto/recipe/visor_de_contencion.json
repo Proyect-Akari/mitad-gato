@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:white_wool",
+    "minecraft:glass",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "tercerimpacto:visor_de_contencion",
+    "count": 1
+  }
+}

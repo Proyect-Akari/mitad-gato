@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "minecraft:brown_wool"
+  ],
+  "result": {
+    "id": "tercerimpacto:pantalon_cargo",
+    "count": 1
+  }
+}

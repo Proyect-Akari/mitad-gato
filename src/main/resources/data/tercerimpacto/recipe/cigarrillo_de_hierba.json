@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:dead_bush"
+  ],
+  "result": {
+    "id": "tercerimpacto:cigarrillo_de_hierba",
+    "count": 2
+  }
+}

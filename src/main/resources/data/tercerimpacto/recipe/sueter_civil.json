@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:light_gray_wool",
+    "minecraft:light_gray_wool",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "tercerimpacto:sueter_civil",
+    "count": 1
+  }
+}

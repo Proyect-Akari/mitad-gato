@@ -1,16 +1,28 @@
 package com.tercerimpacto;
 
 import net.minecraft.core.registries.Registries;
+import java.util.function.Supplier;
+
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import com.tercerimpacto.campo.CristalLBlock;
 import com.tercerimpacto.campo.PilarAntiLBlock;
+import com.tercerimpacto.cordura.BraseroBlock;
+import com.tercerimpacto.cordura.Figura;
+import com.tercerimpacto.cordura.RemedioItem;
 
 public final class Contenido {
     public static final DeferredRegister.Blocks BLOQUES = DeferredRegister.createBlocks(TercerImpacto.MOD_ID);
@@ -31,7 +43,33 @@ public final class Contenido {
             PilarAntiLBlock::new,
             () -> BlockBehaviour.Properties.of().strength(3.0F, 9.0F).sound(SoundType.METAL).lightLevel(s -> 12));
 
+    public static final DeferredBlock<Block> SAL_ROJA = BLOQUES.registerSimpleBlock("sal_roja",
+            () -> BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<BraseroBlock> BRASERO = BLOQUES.registerBlock("brasero",
+            BraseroBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).lightLevel(s -> 14));
+
+    public static final DeferredItem<RemedioItem> RACION = ITEMS.registerItem("racion_caliente",
+            p -> new RemedioItem(p, 15, 0),
+            () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8F).alwaysEdible().build()));
+    public static final DeferredItem<RemedioItem> TE = ITEMS.registerItem("te_medicado",
+            p -> new RemedioItem(p, 30, 6000),
+            () -> new Item.Properties().stacksTo(16).food(
+                    new FoodProperties.Builder().nutrition(1).alwaysEdible().build(), Consumables.DEFAULT_DRINK));
+    public static final DeferredItem<RemedioItem> CIGARRILLO = ITEMS.registerItem("cigarrillo_de_hierba",
+            p -> new RemedioItem(p, 8, 0),
+            () -> new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().build()));
+
+    public static final DeferredRegister<EntityType<?>> ENTIDADES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, TercerImpacto.MOD_ID);
+    public static final Supplier<EntityType<Figura>> FIGURA = ENTIDADES.register("figura",
+            () -> EntityType.Builder.of(Figura::new, MobCategory.MISC).sized(0.6F, 2.8F).noSave().noSummon()
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("figura"))));
+
     static {
+        Ropa.cargar();
+        ITEMS.registerSimpleBlockItem(SAL_ROJA);
+        ITEMS.registerSimpleBlockItem(BRASERO);
         ITEMS.registerSimpleBlockItem(TIERRA_ROJA);
         ITEMS.registerSimpleBlockItem(ARENA_CARMESI);
         ITEMS.registerSimpleBlockItem(ROCA_PETRIFICADA);

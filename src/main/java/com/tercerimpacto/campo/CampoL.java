@@ -13,6 +13,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import com.tercerimpacto.Datos;
+import com.tercerimpacto.Ropa;
 import com.tercerimpacto.TercerImpacto;
 
 /** Contaminación: sube en el Páramo y baja cerca de un Pilar Anti-L. */
@@ -28,6 +29,7 @@ public final class CampoL {
 
         ServerLevel nivel = (ServerLevel) jugadora.level();
         boolean contaminado = nivel.getBiome(jugadora.blockPosition()).is(CONTAMINADO)
+                && !Ropa.trajeCompleto(jugadora)
                 && !CampoLData.de(nivel).purificado(jugadora.blockPosition(), nivel.getGameTime());
 
         int antes = jugadora.getData(Datos.EXPOSICION);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gray_wool",
+    "minecraft:gray_wool",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "tercerimpacto:gorra_y_bufanda",
+    "count": 1
+  }
+}

@@ -16,7 +16,12 @@ neoForge {
     version = project.neo_version
 
     runs {
-        client { client() }
+        client {
+            client()
+            if (System.getenv('TI_PRUEBA') != null) {
+                programArguments.addAll '--quickPlaySingleplayer', 'world'
+            }
+        }
         server {
             server()
             programArgument '--nogui'

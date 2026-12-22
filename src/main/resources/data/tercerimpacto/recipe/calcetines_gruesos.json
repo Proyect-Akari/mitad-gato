@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:white_wool",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "tercerimpacto:calcetines_gruesos",
+    "count": 1
+  }
+}

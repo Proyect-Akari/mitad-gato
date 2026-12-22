@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:charcoal",
+    "minecraft:flint_and_steel"
+  ],
+  "result": {
+    "id": "tercerimpacto:brasero",
+    "count": 1
+  }
+}

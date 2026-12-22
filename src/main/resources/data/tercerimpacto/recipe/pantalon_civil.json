@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:black_wool",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "tercerimpacto:pantalon_civil",
+    "count": 1
+  }
+}

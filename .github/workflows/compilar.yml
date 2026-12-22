@@ -38,6 +38,28 @@ jobs:
             echo "::error title=Servidor::$msg"
             exit 1
           fi
+      - name: Probar el juego con pantalla virtual
+        env:
+          TI_PRUEBA: "1"
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          mkdir -p run/saves && cp -r run/world run/saves/world
+          printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\n' > run/options.txt
+          xvfb-run -a -s '-screen 0 1280x720x24' ./gradlew runClient > client.log 2>&1 &
+          for i in $(seq 1 120); do
+            sleep 5
+            if grep -qE 'PRUEBA: dentro del mundo|BUILD FAILED|BUILD SUCCESSFUL|Crash Report' client.log; then break; fi
+          done
+          sleep 40
+          pkill -f 'net.neoforged' || true
+          cat client.log
+          malo='Crash Report|Reported exception|Mixin apply.*failed|MixinApplyError|(ERROR|FATAL)\].*tercerimpacto|WARN\].*(Missing|Unable|Failed).*tercerimpacto'
+          if ! grep -q 'PRUEBA: dentro del mundo' client.log || grep -qE "$malo" client.log; then
+            msg=$( (grep -E -A8 "$malo|Exception|Caused by" client.log | head -80; tail -15 client.log) | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+            echo "::error title=Cliente::$msg"
+            exit 1
+          fi
+          echo "::notice title=Cliente::El juego abrio el mundo y dibujo a Akari sin errores"
       - uses: actions/upload-artifact@v4
         with:
           name: tercer-impacto-jar

@@ -58,7 +58,8 @@ public class GatoLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         float t = state.ageInTicks;
 
         // Orejas: pegadas a la cabeza, con un "tic" cada tanto.
-        for (int lado = -1; lado <= 1; lado += 2) {
+        boolean ocultas = state.getRenderDataOrDefault(GatoRenderData.OREJAS_OCULTAS, false);
+        for (int lado = -1; lado <= 1 && !ocultas; lado += 2) {
             float tic = (float) Math.pow(Math.max(0, Math.sin(t * 0.07F + lado * 1.3F)), 30);
             pose.pushPose();
             this.getParentModel().head.translateAndRotate(pose);

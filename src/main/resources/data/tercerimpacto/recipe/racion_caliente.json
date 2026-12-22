@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:baked_potato",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "tercerimpacto:racion_caliente",
+    "count": 1
+  }
+}

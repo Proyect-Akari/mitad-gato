@@ -6,6 +6,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.neoforge.event.VanillaGameEvent;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -14,6 +17,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 import com.tercerimpacto.Datos;
+import com.tercerimpacto.Ropa;
 import com.tercerimpacto.TercerImpacto;
 
 /** Lógica de la transformación (lado servidor). */
@@ -61,17 +65,36 @@ public final class Gato {
 
         modificar(player, Attributes.MOVEMENT_SPEED, "velocidad", patas,
                 VELOCIDAD_EXTRA, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-        modificar(player, Attributes.JUMP_STRENGTH, "salto", patas,
+        boolean agil = gato && !player.getItemBySlot(EquipmentSlot.CHEST).is(Ropa.TRAJE.get());
+        modificar(player, Attributes.JUMP_STRENGTH, "salto_agil", agil,
+                0.03, AttributeModifier.Operation.ADD_VALUE);
+        modificar(player, Attributes.SAFE_FALL_DISTANCE, "caida_agil", agil,
+                2.0, AttributeModifier.Operation.ADD_VALUE);
+        modificar(player, Attributes.JUMP_STRENGTH, "salto", patas && agil,
                 SALTO_EXTRA, AttributeModifier.Operation.ADD_VALUE);
-        modificar(player, Attributes.SAFE_FALL_DISTANCE, "caida", patas,
+        modificar(player, Attributes.SAFE_FALL_DISTANCE, "caida", patas && agil,
                 CAIDA_SEGURA_EXTRA, AttributeModifier.Operation.ADD_VALUE);
 
+        // Visión felina: solo en la oscuridad.
         if (gato) {
-            MobEffectInstance actual = player.getEffect(MobEffects.NIGHT_VISION);
-            // Se renueva antes de los 200 ticks para que la pantalla no parpadee.
-            if (actual == null || (actual.isAmbient() && actual.getDuration() < 300)) {
-                player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, false));
+            int luz = player.level().getMaxLocalRawBrightness(player.blockPosition().above());
+            if (luz <= 6) {
+                MobEffectInstance actual = player.getEffect(MobEffects.NIGHT_VISION);
+                // Se renueva antes de los 200 ticks para que la pantalla no parpadee.
+                if (actual == null || (actual.isAmbient() && actual.getDuration() < 300)) {
+                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, false));
+                }
+            } else if (luz >= 9) {
+                quitarVisionNocturna(player);
             }
+        }
+    }
+
+    /** El aterrizaje felino no hace ruido (ni lo oye el sculk). */
+    public static void pasosSilenciosos(VanillaGameEvent evento) {
+        if (evento.getCause() instanceof ServerPlayer player && evento.getVanillaEvent().equals(GameEvent.HIT_GROUND)
+                && player.getData(Datos.ES_GATO)) {
+            evento.setCanceled(true);
         }
     }
 

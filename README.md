@@ -14,6 +14,12 @@ Fan mod en desarrollo por fases. Va solo en la carpeta `mods`, sin otras librer�
 - Pilar Anti-L: purifica un radio que crece de 8 a 48 bloques.
   Receta: hierro, cristal L, hierro / hierro, bloque de redstone, hierro / tres rocas petrificadas.
 
+## Akari (Fase 2)
+- Nace transformada; lleva su propia skin y es ágil (menos daño de caída, aterrizaje silencioso).
+- Ve en la oscuridad, oye enemigos fuera de su vista (marcas en el borde) y descalza se corta con los cristales.
+- Ropa en la pestaña creativa o fabricable. El traje completo bloquea el Campo L.
+- Cordura: baja con soledad, hambre, heridas y Campo L. Se recupera durmiendo, con brasero, ración caliente, cigarrillo o té.
+
 ## Rasgos felinos
 - **H**: transformarte / volver (orejas, cola, visión nocturna).
 - **R**: cuatro patas / dos patas (+25 % velocidad, salto ~1,6 bloques).
