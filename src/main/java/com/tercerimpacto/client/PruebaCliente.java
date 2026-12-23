@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 /** Guion de la prueba automática: marca cuándo sacar cada captura. */
 final class PruebaCliente {
     private static int ticks;
+    private static int dialogo;
 
     static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -26,18 +27,14 @@ final class PruebaCliente {
         if (ticks == 420) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (ticks == 440) marca("ESCENA 3");
         if (ticks == 520) mc.options.keyUse.setDown(false);
-        if (ticks == 700) marca("ESCENA 4");
-        if (ticks == 720) {
-            mc.setScreen(null);
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        }
-        if (ticks >= 720 && ticks < 800) mc.player.setXRot(20);
-        if (ticks == 820) {
+        // La captura del diálogo espera a que la pantalla esté realmente abierta.
+        if (dialogo == 0 && (mc.screen instanceof DialogoScreen || ticks >= 850)) dialogo = ticks;
+        if (dialogo > 0 && ticks == dialogo + 80) marca("ESCENA 4");
+        if (dialogo > 0 && ticks == dialogo + 120) {
             mc.setScreen(null);
             mc.options.hideGui = true;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         }
-        if (ticks == 780) marca("ESCENA 5");
     }
 
     private static void marca(String texto) {

@@ -38,6 +38,7 @@ final class Prueba {
                 nivel.setBlockAndUpdate(p, p.getY() < base.getY()
                         ? Contenido.ROCA_PETRIFICADA.get().defaultBlockState() : Blocks.AIR.defaultBlockState());
             }
+            plataforma = base;
             j.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5);
             j.setYRot(0);
             j.getAbilities().invulnerable = true;
@@ -46,7 +47,12 @@ final class Prueba {
             for (Rol rol : Rol.values()) {
                 Personaje p = Contenido.PERSONAJES.get(rol).get()
                         .spawn(nivel, base.offset(x, 0, -3), EntitySpawnReason.COMMAND);
-                if (p != null) p.setNoAi(true);
+                if (p != null) {
+                    p.setNoAi(true);
+                    p.setYRot(0);
+                    p.setYHeadRot(0);
+                    p.setYBodyRot(0);
+                }
                 if (rol == Rol.RITSUKO) ritsuko = p;
                 x += 2;
             }
@@ -59,9 +65,10 @@ final class Prueba {
         if (ticks >= 900) recorrido(j, ticks - 900);
     }
 
-    private static final String[] PARADAS = {"ruinas", "frontera", "aldea", "nucleo", "embalse", "tunel", "nave"};
+    private static final String[] PARADAS = {"desfile", "ruinas", "frontera", "aldea", "nucleo", "embalse", "tunel", "nave"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
+    private static BlockPos plataforma;
 
     /** Visita cada bioma nuevo y marca cuándo sacar la captura. */
     private static void recorrido(ServerPlayer j, int t) {
@@ -71,13 +78,13 @@ final class Prueba {
         int fase = t % ESPERA;
         if (fase == 0) {
             j.setGameMode(GameType.SPECTATOR);
-            nivel.setDayTime(PARADAS[parada].equals("aldea") ? 12800 : 6000);
+            nivel.setDayTime(PARADAS[parada].equals("aldea") ? 12300 : 6000);
             meta = buscar(nivel, PARADAS[parada]);
             LOG.info("PARADA {} en {}", PARADAS[parada], meta);
             if (meta != null) mirar(j, nivel, PARADAS[parada], false);
         }
         if (fase == 120 && meta != null) mirar(j, nivel, PARADAS[parada], true);
-        if (fase == ESPERA - 60) LOG.info("ESCENA {}", parada + 6);
+        if (fase == ESPERA - 60) LOG.info("ESCENA {}", parada + 5);
     }
 
     private static BlockPos bioma(ServerLevel nivel, String nombre, BlockPos desde) {
@@ -89,6 +96,7 @@ final class Prueba {
     private static BlockPos buscar(ServerLevel nivel, String parada) {
         BlockPos origen = new BlockPos(0, 70, 0);
         switch (parada) {
+            case "desfile": return plataforma;
             case "ruinas": return bioma(nivel, "ruinas_tokio3", origen);
             case "nucleo": return bioma(nivel, "nucleo_vitrificado", origen);
             case "embalse": {
@@ -140,8 +148,9 @@ final class Prueba {
             suelo = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         }
         switch (parada) {
+            case "desfile" -> j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);
             case "tunel" -> j.connection.teleport(x + 0.5, 41.0, z + 0.5, 0, 5);
-            case "nave" -> j.connection.teleport(x + 62.5, meta.getY() + 6, z + 62.5, 135, 8);
+            case "nave" -> j.connection.teleport(x + 48.5, meta.getY() - 24, z + 48.5, 135, -18);
             case "embalse" -> j.connection.teleport(x + 0.5, Math.max(suelo + 12, 74), z - 14.5, 0, 40);
             case "frontera" -> {
                 boolean este = !nivel.getBiome(meta.offset(-6, 0, 0)).is(TagKey.create(Registries.BIOME,
@@ -149,7 +158,10 @@ final class Prueba {
                 // Desde el lado rojo mirando hacia el verde.
                 j.connection.teleport(x + (este ? 18 : -18), suelo + 8, z - 10, este ? 62 : -62, 16);
             }
-            default -> j.connection.teleport(x + 0.5, suelo + 14, z - 18.5, 0, 28);
+            default -> {
+                if (cargado) suelo = Math.max(suelo, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z - 18));
+                j.connection.teleport(x + 0.5, suelo + 14, z - 18.5, 0, 28);
+            }
         }
     }
 }

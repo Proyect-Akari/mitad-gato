@@ -17,7 +17,7 @@ import com.tercerimpacto.Contenido;
  * afilado, torre a popa, dos barquillas de motor y una quilla.
  */
 public final class Nave {
-    public static final int ALTURA = 196;
+    public static final int ALTURA = 144;
     private static final int CELDA = 384;
     private static final Map<String, Optional<BlockPos>> CENTROS = new ConcurrentHashMap<>();
 

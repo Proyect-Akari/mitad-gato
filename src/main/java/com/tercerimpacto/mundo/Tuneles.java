@@ -39,6 +39,8 @@ final class Tuneles {
                 boolean bunker = dx >= 2 && dx <= 8 && dz >= 2 && dz <= 8 && l.azar(cx, cz, 1) < 0.45;
                 boolean pozo = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && l.azar(cx, cz, 2) < 0.6;
                 if (!corredor && !bunker || !l.contaminado(x, z)) continue;
+                // En las cuencas bajas el túnel quedaría a la vista: ahí se corta.
+                if (l.suelo(x, z) < PISO + 9) continue;
                 if (bunker) sala(l, x, z, dx, dz);
                 if (corredor && !(bunker && dx >= 3 && dz >= 3)) pasillo(l, x, z, dx, dz, bunker, aire);
                 if (pozo) escalera(l, x, z, dx, dz);
