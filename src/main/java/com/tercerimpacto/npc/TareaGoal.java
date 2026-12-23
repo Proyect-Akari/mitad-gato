@@ -89,6 +89,8 @@ public class TareaGoal extends Goal {
 
     @Override
     public void tick() {
+        // El juego puede llamar a tick una vez más después de terminar la tarea.
+        if (destino == null) return;
         npc.getLookControl().setLookAt(destino.getX() + 0.5, destino.getY() + 0.5, destino.getZ() + 0.5);
         if (trabajando == 0) {
             boolean cerca = npc.blockPosition().distSqr(destino) <= 6;
