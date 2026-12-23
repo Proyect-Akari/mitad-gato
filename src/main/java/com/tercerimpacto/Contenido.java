@@ -193,6 +193,7 @@ public final class Contenido {
 
     static {
         Ropa.cargar();
+        com.tercerimpacto.mueble.Muebles.cargar();
         ITEMS.registerSimpleBlockItem(HORMIGON);
         ITEMS.registerSimpleBlockItem(HORMIGON_AGRIETADO);
         ITEMS.registerSimpleBlockItem(ASFALTO);

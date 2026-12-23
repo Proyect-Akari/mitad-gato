@@ -65,7 +65,7 @@ final class Prueba {
         if (ticks >= 900) recorrido(j, ticks - 900);
     }
 
-    private static final String[] PARADAS = {"desfile", "celular", "puesto", "aldea", "invernadero", "pasillo", "vehiculos", "nave"};
+    private static final String[] PARADAS = {"desfile", "celular", "comedor", "puente", "laboratorio", "pilotos", "sincro", "descanso"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
     private static BlockPos plataforma;
@@ -127,7 +127,7 @@ final class Prueba {
     private static BlockPos buscar(ServerLevel nivel, String parada) {
         BlockPos origen = new BlockPos(0, 70, 0);
         switch (parada) {
-            case "desfile", "celular", "vehiculos": return plataforma;
+            case "desfile", "celular": return plataforma;
             case "puesto": {
                 BlockPos p = adentro(nivel, "paramo_rojo", bioma(nivel, "paramo_rojo", origen));
                 if (p == null) return null;
@@ -138,22 +138,19 @@ final class Prueba {
         }
     }
 
+    /** Cámaras dentro del arca: u, cubierta, v, giro e inclinación. */
     private static void mirar(ServerPlayer j, ServerLevel nivel, String parada, boolean cargado) {
         int x = meta.getX(), z = meta.getZ();
-        switch (parada) {
-            case "puesto" -> {
-                if (cargado) com.tercerimpacto.mundo.Puesto.construir(nivel, meta);
-                j.connection.teleport(x + 3.5, meta.getY() + 0.3, z + 2.5, 130, 18);
-            }
-            case "pasillo" -> j.connection.teleport(x - 150.5, meta.getY() + 22, z + 12.5, -90, 6);
-            case "invernadero" -> j.connection.teleport(x - 27.5, meta.getY() + 18, z + 17.5, -40, 24);
-            case "nave" -> j.connection.teleport(x + 110.5, meta.getY() + 70, z + 150.5, 144, 17);
-            case "aldea" -> {
-                int y = com.tercerimpacto.mundo.Sitio.centro(nivel).map(BlockPos::getY).orElse(80);
-                j.connection.teleport(x - 37.5, y + 12, z - 2.5, -60, 24);
-            }
-            case "vehiculos" -> j.connection.teleport(meta.getX() + 0.5, meta.getY() + 2, meta.getZ() + 12.5, 180, 14);
-            default -> j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);
-        }
+        double[] c = switch (parada) {
+            case "comedor" -> new double[] {-59.0, 3, 17.0, -40, 28};
+            case "puente" -> new double[] {33.0, 4, -34.0, -65, 22};
+            case "laboratorio" -> new double[] {0.5, 2, -17.0, 125, 26};
+            case "pilotos" -> new double[] {44.5, 3, 16.5, 0, 34};
+            case "sincro" -> new double[] {-29.0, 2, -7.5, -50, 28};
+            case "descanso" -> new double[] {-118.0, 3, -7.5, -38, 28};
+            default -> null;
+        };
+        if (c != null) j.connection.teleport(x + c[0], meta.getY() + c[1] * 7 + 2.4, z + c[2], (float) c[3], (float) c[4]);
+        else j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);
     }
 }

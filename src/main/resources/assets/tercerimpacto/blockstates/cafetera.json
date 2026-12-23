@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/cafetera"}, "facing=east": {"model": "tercerimpacto:block/cafetera", "y": 90}, "facing=south": {"model": "tercerimpacto:block/cafetera", "y": 180}, "facing=west": {"model": "tercerimpacto:block/cafetera", "y": 270}}}

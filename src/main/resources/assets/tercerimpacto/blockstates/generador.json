@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/generador"}, "facing=east": {"model": "tercerimpacto:block/generador", "y": 90}, "facing=south": {"model": "tercerimpacto:block/generador", "y": 180}, "facing=west": {"model": "tercerimpacto:block/generador", "y": 270}}}

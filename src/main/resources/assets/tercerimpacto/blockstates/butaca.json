@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/butaca"}, "facing=east": {"model": "tercerimpacto:block/butaca", "y": 90}, "facing=south": {"model": "tercerimpacto:block/butaca", "y": 180}, "facing=west": {"model": "tercerimpacto:block/butaca", "y": 270}}}

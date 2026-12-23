@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/raciones"}, "facing=east": {"model": "tercerimpacto:block/raciones", "y": 90}, "facing=south": {"model": "tercerimpacto:block/raciones", "y": 180}, "facing=west": {"model": "tercerimpacto:block/raciones", "y": 270}}}

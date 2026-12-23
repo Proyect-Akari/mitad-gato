@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/nevera"}, "facing=east": {"model": "tercerimpacto:block/nevera", "y": 90}, "facing=south": {"model": "tercerimpacto:block/nevera", "y": 180}, "facing=west": {"model": "tercerimpacto:block/nevera", "y": 270}}}

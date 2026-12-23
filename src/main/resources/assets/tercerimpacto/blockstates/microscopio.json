@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/microscopio"}, "facing=east": {"model": "tercerimpacto:block/microscopio", "y": 90}, "facing=south": {"model": "tercerimpacto:block/microscopio", "y": 180}, "facing=west": {"model": "tercerimpacto:block/microscopio", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/taquilla"}, "facing=east": {"model": "tercerimpacto:block/taquilla", "y": 90}, "facing=south": {"model": "tercerimpacto:block/taquilla", "y": 180}, "facing=west": {"model": "tercerimpacto:block/taquilla", "y": 270}}}

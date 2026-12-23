@@ -86,6 +86,8 @@ public class TercerImpactoClient {
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers evento) {
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
+        evento.registerEntityRenderer(com.tercerimpacto.mueble.Muebles.ASIENTO.get(),
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
         evento.registerEntityRenderer(Contenido.HABITANTE.get(), HabitanteRenderer::new);
         evento.registerEntityRenderer(Contenido.TODOTERRENO.get(),
                 c -> new VehiculoRenderer<>(c, VehiculoRenderer.COCHE, "todoterreno"));

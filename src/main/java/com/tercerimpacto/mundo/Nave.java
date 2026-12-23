@@ -3,7 +3,6 @@ package com.tercerimpacto.mundo;
 import java.util.Optional;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,15 +11,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FarmBlock;
-import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.LayeredCauldronBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import com.tercerimpacto.Contenido;
-import com.tercerimpacto.tierra.NaranjoBlock;
 
 /**
  * El arca aérea, única en el mundo, suspendida sobre la aldea. Sigue los planos
@@ -268,7 +262,9 @@ public final class Nave {
                     o.caja(delante - 2, h, v, delante, h, v, viga);
                 }
                 // Pasarela superior.
-                o.caja((atras + delante) / 2 - 2, 31, v, (atras + delante) / 2 + 2, 31, v, b(Contenido.ASFALTO));
+                o.caja((atras + delante) / 2 - 2, 28, v, (atras + delante) / 2 + 2, 28, v, b(Contenido.ASFALTO));
+                o.poner((atras + delante) / 2 - 3, 29, v, Blocks.IRON_BARS);
+                o.poner((atras + delante) / 2 + 3, 29, v, Blocks.IRON_BARS);
                 if (k % 10 == 0) {
                     o.caja(atras, 24, v, delante, 24, v, alma);
                     o.caja(atras, 31, v, delante, 31, v, alma);
@@ -368,257 +364,17 @@ public final class Nave {
 
     // ---------------------------------------------------------------- interior
 
-    /** Qué hay en cada tramo de 30 bloques, de popa a proa: babor y estribor. */
-    private static final String[][] BABOR = {
-            {"almacen", "carga", "tanques", "tanques", "carga", "hangar", "hangar", "reserva"},
-            {"carga", "tanques", "tanques", "carga", "carga", "almacen", "carga", "reserva"},
-            {"control", "farmacia", "enfermeria", "enfermeria", "control", "tanques", "laboratorio", "laboratorio"},
-            {"duchas", "dormitorio", "dormitorio", "cocina", "descanso", "oficiales", "oficiales", "pilotos"},
-            {"control", "control", "registro", "registro", "mando", "mando", "mando", "puente"}};
-    private static final String[][] ESTRIBOR = {
-            {"maquinas", "carga", "carga", "almacen", "carga", "hangar", "hangar", "reserva"},
-            {"almacen", "carga", "carga", "tanques", "almacen", "carga", "almacen", "reserva"},
-            {"duchas", "celda", "celda", "control", "invernadero", "invernadero", "invernadero", "informes"},
-            {"duchas", "dormitorio", "dormitorio", "lavanderia", "comedor", "comedor", "oficiales", "pilotos"},
-            {"control", "duchas", "comunicaciones", "comunicaciones", "informes", "mapas", "mapas", "puente"}};
-    private static final String[][] CENTRAL = {
-            {"maquinas", "carga", "carga", "carga", "carga", "bahia", "carga", "almacen"},
-            {"maquinas", "carga", "almacen", "carga", "carga", "almacen", "carga", "almacen"},
-            {"maquinas", "control", "enfermeria", "laboratorio", "invernadero", "invernadero", "laboratorio", "informes"},
-            {"maquinas", "lavanderia", "descanso", "oficiales", "comedor", "descanso", "oficiales", "descanso"},
-            {"maquinas", "control", "comandancia", "reunion", "reunion", "mapas", "mando", "puente"}};
-
     private static void interior(Obra o) {
-        for (int p = 0; p < 5; p++) {
-            int s = p * CUBIERTA;
-            for (int u = POPA + 1; u <= FRENTE; u++) {
-                int w = ancho(u) - 1;
-                o.caja(u, s, -w, u, s, w, b(Contenido.HORMIGON));
-            }
-            // Dos pasillos principales y el distribuidor trasero.
-            for (int lado : new int[] {-1, 1}) {
-                o.caja(CUERPO - 40, s, Math.min(lado * 10, lado * 14), FRENTE - 1, s, Math.max(lado * 10, lado * 14), b(Contenido.ASFALTO));
-                for (int u = CUERPO - 36; u < FRENTE; u += 7) {
-                    o.poner(u, s, lado * 12, b(Contenido.LUZ_NAVE));
-                    o.poner(u + 3, s + 6, lado * 12, b(Contenido.LUZ_NAVE));
-                }
-            }
-            for (int i = 0; i < 8; i++) {
-                int u0 = CUERPO + i * 30, u1 = u0 + 30;
-                sala(o, u0, u1, -39, -15, s, BABOR[p][i], -15);
-                sala(o, u0, u1, 15, 39, s, ESTRIBOR[p][i], 15);
-                sala(o, u0, u1, -9, 9, s, CENTRAL[p][i], -9);
-                sala(o, u0, u1, -9, 9, s, "", 9); // puerta del otro lado
-            }
-            // Sala de turbinas de popa.
-            for (int lado : new int[] {-1, 1}) {
-                for (int u = -240; u <= -200; u += 20) turbina(o, u, lado * 12, s);
-            }
-            o.poner(-190, s + 1, 0, b(Contenido.CHATARRA));
-        }
-        for (int u : new int[] {-121, -1, 45}) escalera(o, u);
+        Interior.cubiertas(o);
+        Interior.popa(o);
+        Interior.ciudadela(o);
+        Interior.hangarDeProa(o);
+        Interior.alas(o);
+        Interior.quilla(o);
     }
 
-    /**
-     * Sala entre u0..u1 y v0..v1 sobre el suelo s, con puerta en la pared v=puerta.
-     * Con tipo vacío solo abre la puerta.
-     */
-    private static void sala(Obra o, int u0, int u1, int v0, int v1, int s, String tipo, int puerta) {
-        int medio = (u0 + u1) / 2;
-        if (tipo.isEmpty()) {
-            o.caja(medio - 1, s + 1, puerta, medio + 1, s + 4, puerta, Blocks.AIR);
-            return;
-        }
-        BlockState muro = b(Contenido.HORMIGON);
-        o.caja(u0, s + 1, v0, u1, s + 6, v0, muro);
-        o.caja(u0, s + 1, v1, u1, s + 6, v1, muro);
-        o.caja(u0, s + 1, v0, u0, s + 6, v1, muro);
-        o.caja(u1, s + 1, v0, u1, s + 6, v1, muro);
-        o.caja(medio - 1, s + 1, puerta, medio + 1, s + 4, puerta, Blocks.AIR);
-        // En las salas pegadas al casco, el tabique deja libres los ventanales.
-        for (int v : new int[] {v0, v1}) {
-            if (Math.abs(v) != MANGA - 1) continue;
-            for (int u = u0 + 1; u < u1; u++) {
-                if (Math.floorMod(u, 10) < 3 && s > 0) o.caja(u, s + 2, v, u, s + 3, v, Blocks.AIR);
-            }
-        }
-        int cv = (v0 + v1) / 2;
-        for (int u = u0 + 5; u < u1; u += 10) o.poner(u, s + 6, cv, b(Contenido.LUZ_NAVE));
-        amueblar(o, tipo, u0 + 2, u1 - 2, v0 + 2, v1 - 2, s + 1, puerta);
-    }
-
-    /** Muebles de una sala; y es la altura sobre el suelo. */
-    private static void amueblar(Obra o, String tipo, int a, int z, int v0, int v1, int y, int puerta) {
-        // La pared del fondo es la opuesta a la puerta.
-        int fondo = puerta < (v0 + v1) / 2 ? v1 : v0;
-        Direction mira = fondo == v1 ? Direction.NORTH : Direction.SOUTH;
-        switch (tipo) {
-            case "carga", "reserva", "almacen" -> {
-                for (int u = a + 1; u <= z - 3; u += 6) {
-                    for (int v = v0 + 1; v <= v1 - 3; v += 7) {
-                        o.caja(u, y, v, u + 2, y + 1 + Math.floorMod(u + v, 3), v + 2, Blocks.BARREL);
-                    }
-                }
-                o.cofre(a, y, fondo, tipo.equals("carga") ? "almacen" : "nave", mira);
-            }
-            case "tanques" -> {
-                for (int u = a + 2; u <= z - 3; u += 7) {
-                    for (int v = v0 + 2; v <= v1 - 2; v += 7) {
-                        o.caja(u, y, v, u + 2, y + 3, v + 2, Blocks.LIGHT_BLUE_STAINED_GLASS);
-                        o.caja(u + 1, y, v + 1, u + 1, y + 2, v + 1, Blocks.WATER);
-                        o.caja(u + 1, y + 4, v + 1, u + 1, y + 5, v + 1, b(Contenido.TUBERIA));
-                    }
-                }
-            }
-            case "maquinas" -> {
-                turbina(o, a + 4, (v0 + v1) / 2, y - 1);
-                o.poner(z, y, fondo, Blocks.ANVIL);
-                o.poner(z - 1, y, fondo, Blocks.BLAST_FURNACE);
-                o.poner(z - 2, y, fondo, Blocks.CRAFTING_TABLE);
-            }
-            case "hangar" -> {
-                // Aeronave estacionada: fuselaje, alas y turbinas.
-                int u = (a + z) / 2, v = (v0 + v1) / 2;
-                o.caja(u - 7, y + 1, v - 1, u + 7, y + 2, v + 1, b(Contenido.CASCO_NAVE));
-                o.caja(u - 1, y + 2, v - 8, u + 2, y + 2, v + 8, b(Contenido.CASCO_NAVE));
-                o.caja(u - 2, y + 1, v - 8, u + 3, y + 2, v - 7, b(Contenido.CASCO_NAVE_FRANJA));
-                o.caja(u - 2, y + 1, v + 7, u + 3, y + 2, v + 8, b(Contenido.CASCO_NAVE_FRANJA));
-                o.caja(u + 6, y + 3, v, u + 7, y + 3, v, Blocks.TINTED_GLASS);
-                o.poner(u - 5, y, v, Blocks.IRON_BARS);
-                o.poner(u + 5, y, v, Blocks.IRON_BARS);
-                o.poner(a, y, fondo, Blocks.CRAFTING_TABLE);
-                o.cofre(a + 1, y, fondo, "nave", mira);
-            }
-            case "bahia" -> {
-                o.caja(a, y - 1, v0, z, y - 1, v1, b(Contenido.ASFALTO_RAYADO));
-                o.caja(a + 3, y - 1, v0 + 2, z - 3, y - 1, v1 - 2, b(Contenido.ASFALTO));
-                // Plataforma de embarque en u = -15, v = 0.
-                o.poner(-15, y - 1, 0, b(Contenido.ASCENSOR));
-                for (int u : new int[] {a + 1, z - 1}) {
-                    o.poner(u, y, v0, b(Contenido.BALIZA_NERV));
-                    o.poner(u, y, v1, b(Contenido.BALIZA_NERV));
-                }
-            }
-            case "control", "mando", "registro", "comunicaciones" -> {
-                for (int u = a; u <= z; u += 2) {
-                    o.poner(u, y, fondo, b(Contenido.CHATARRA));
-                    o.poner(u, y + 1, fondo, Math.floorMod(u, 4) == 0 ? b(Contenido.LUZ_NAVE) : de(Blocks.TINTED_GLASS));
-                    o.poner(u, y, fondo + (fondo == v1 ? -2 : 2), Blocks.DARK_OAK_STAIRS);
-                }
-                if (tipo.equals("registro")) o.caja(a, y, (v0 + v1) / 2 - 3, z, y + 3, (v0 + v1) / 2 - 3, Blocks.BOOKSHELF);
-                o.cofre(z, y, puerta < fondo ? v0 : v1, "nave", mira);
-            }
-            case "puente" -> {
-                for (int u = a + 2; u <= z; u += 3) {
-                    o.poner(u, y, fondo, b(Contenido.CHATARRA));
-                    o.poner(u, y + 1, fondo, b(Contenido.LUZ_NAVE));
-                }
-                for (int v = v0; v <= v1; v += 3) {
-                    o.poner(z - 2, y, v, b(Contenido.CHATARRA));
-                    o.poner(z - 4, y, v, Blocks.DARK_OAK_STAIRS);
-                }
-                // Ventanal hacia el hangar de proa.
-                o.caja(FRENTE, y + 1, v0, FRENTE, y + 4, v1, Blocks.TINTED_GLASS);
-                o.caja((a + z) / 2 - 3, y, (v0 + v1) / 2 - 2, (a + z) / 2 + 3, y, (v0 + v1) / 2 + 2, b(Contenido.CASCO_NAVE_FRANJA));
-            }
-            case "reunion", "mapas", "informes" -> {
-                int v = (v0 + v1) / 2;
-                o.caja(a + 5, y, v - 2, z - 5, y, v + 2, tipo.equals("mapas") ? de(Blocks.CARTOGRAPHY_TABLE) : de(Blocks.SPRUCE_SLAB));
-                for (int u = a + 6; u <= z - 6; u += 3) {
-                    o.poner(u, y, v - 3, Blocks.DARK_OAK_STAIRS);
-                    o.poner(u, y, v + 3, Blocks.DARK_OAK_STAIRS);
-                }
-                o.cofre(a, y, fondo, "nave", mira);
-            }
-            case "comedor" -> {
-                for (int v = v0 + 2; v <= v1 - 3; v += 6) {
-                    o.caja(a + 3, y, v, z - 3, y, v, Blocks.SPRUCE_SLAB);
-                    o.caja(a + 3, y, v + 1, z - 3, y, v + 1, Blocks.SPRUCE_STAIRS);
-                }
-                o.cofre(a, y, fondo, "comedor", mira);
-            }
-            case "cocina" -> {
-                for (int u = a; u <= z; u += 3) o.poner(u, y, fondo, Blocks.SMOKER);
-                o.caja(a + 4, y, (v0 + v1) / 2, z - 4, y, (v0 + v1) / 2 + 1, Blocks.SMOOTH_STONE);
-                o.poner(a + 1, y, fondo, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
-                o.cofre(a + 2, y, fondo, "comedor", mira);
-            }
-            case "descanso" -> {
-                for (int u = a + 2; u <= z - 5; u += 9) {
-                    o.caja(u, y, v0 + 4, u + 4, y, v0 + 4, Blocks.RED_WOOL);
-                    o.caja(u, y, v0 + 8, u + 4, y, v0 + 8, Blocks.RED_WOOL);
-                    o.caja(u + 1, y, v0 + 6, u + 3, y, v0 + 6, Blocks.SPRUCE_SLAB);
-                }
-                o.caja(a, y, fondo, a + 6, y + 2, fondo, Blocks.BOOKSHELF);
-                o.poner(z, y, fondo, Blocks.JUKEBOX);
-            }
-            case "dormitorio", "oficiales", "pilotos", "comandancia" -> {
-                Block manta = tipo.equals("pilotos") ? Blocks.RED_WOOL : tipo.equals("comandancia") ? Blocks.PURPLE_WOOL
-                        : tipo.equals("oficiales") ? Blocks.BLUE_WOOL : Blocks.LIGHT_GRAY_WOOL;
-                int paso = tipo.equals("dormitorio") ? 5 : 10;
-                for (int u = a + 1; u <= z - 2; u += paso) {
-                    o.caja(u, y, fondo, u + 1, y, fondo + (fondo == v1 ? -2 : 2), manta);
-                    o.poner(u + 2, y, fondo, Blocks.BARREL);
-                }
-                if (!tipo.equals("dormitorio")) {
-                    o.poner(a, y, (v0 + v1) / 2, Blocks.CRAFTING_TABLE);
-                    o.poner(z, y, (v0 + v1) / 2, Blocks.BOOKSHELF);
-                }
-                o.cofre(z, y, fondo, "almacen", mira);
-            }
-            case "duchas", "lavanderia" -> {
-                for (int u = a; u <= z; u += 4) {
-                    o.caja(u, y, fondo, u, y + 3, fondo + (fondo == v1 ? -3 : 3), Blocks.QUARTZ_BLOCK);
-                    o.poner(u + 2, y, fondo, Blocks.CAULDRON);
-                }
-            }
-            case "enfermeria" -> {
-                for (int u = a; u <= z - 2; u += 5) {
-                    o.caja(u, y, fondo, u + 1, y, fondo + (fondo == v1 ? -2 : 2), Blocks.WHITE_WOOL);
-                    o.caja(u + 3, y, fondo, u + 3, y + 2, fondo + (fondo == v1 ? -2 : 2), b(Contenido.LONA));
-                }
-                o.cofre(z, y, puerta < fondo ? v0 : v1, "medico", mira);
-            }
-            case "farmacia", "laboratorio" -> {
-                o.caja(a, y, fondo, z, y, fondo, Blocks.SMOOTH_QUARTZ);
-                for (int u = a + 1; u <= z; u += 5) o.poner(u, y + 1, fondo, Blocks.BREWING_STAND);
-                o.caja(a + 8, y, (v0 + v1) / 2, z - 8, y, (v0 + v1) / 2, Blocks.SMOOTH_QUARTZ);
-                o.cofre(a, y, puerta < fondo ? v0 : v1, "medico", mira);
-            }
-            case "celda" -> {
-                int reja = fondo + (fondo == v1 ? -8 : 8);
-                o.caja(a, y, reja, z, y + 5, reja, Blocks.IRON_BARS);
-                for (int u = a + 8; u <= z - 8; u += 8) o.caja(u, y, Math.min(reja, fondo), u, y + 5, Math.max(reja, fondo), Blocks.IRON_BARS);
-                o.caja(a + 3, y, reja, a + 4, y + 1, reja, Blocks.AIR);
-                for (int u = a + 3; u <= z; u += 8) {
-                    o.caja(u, y, fondo, u + 1, y, fondo, Blocks.GRAY_WOOL);
-                    o.poner(u, y + 4, fondo, b(Contenido.BALIZA_NERV));
-                }
-            }
-            case "invernadero" -> {
-                for (int v = v0 + 1; v <= v1 - 2; v += 3) {
-                    o.caja(a + 1, y - 1, v, z - 1, y - 1, v, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
-                    o.caja(a + 1, y - 1, v + 1, z - 1, y - 1, v + 1, Blocks.WATER);
-                    o.caja(a + 1, y, v, z - 1, y, v,
-                            b(Contenido.NARANJO).setValue(NaranjoBlock.EDAD, Math.floorMod(v, 2) == 0 ? 3 : 1));
-                    o.caja(a + 1, y + 5, v, z - 1, y + 5, v, b(Contenido.LAMPARA_UV));
-                }
-            }
-            default -> { }
-        }
-    }
-
-    private static void turbina(Obra o, int u, int v, int s) {
-        o.caja(u, s + 1, v - 2, u + 14, s + 5, v + 2, b(Contenido.CASCO_NAVE));
-        for (int k = 2; k <= 12; k += 5) o.caja(u + k, s + 1, v - 3, u + k + 1, s + 5, v + 3, b(Contenido.CASCO_NAVE_FRANJA));
-        o.caja(u + 15, s + 3, v, u + 18, s + 3, v, b(Contenido.TUBERIA).setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-    }
-
-    /** Escalera de mano por el pasillo de babor, del hangar a la cubierta de vuelo. */
-    private static void escalera(Obra o, int u) {
-        o.caja(u, 1, -13, u, TECHO, -13, b(Contenido.CASCO_NAVE));
-        o.caja(u, 1, -12, u, TECHO + 1, -12,
-                Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
+    static int manga(int u) {
+        return ancho(u);
     }
 
     private Nave() { }

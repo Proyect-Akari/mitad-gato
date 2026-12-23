@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/barril_lcl"}, "facing=east": {"model": "tercerimpacto:block/barril_lcl", "y": 90}, "facing=south": {"model": "tercerimpacto:block/barril_lcl", "y": 180}, "facing=west": {"model": "tercerimpacto:block/barril_lcl", "y": 270}}}

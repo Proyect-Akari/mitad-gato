@@ -35,16 +35,17 @@ public class Poblacion extends SavedData {
             new Puesto(MEDICA, -23, 0, 12), new Puesto(ALMACENERO, 23, 0, 11), new Puesto(PESCADOR, 49, 0, 22),
             new Puesto(SOLDADO, -56, 0, 0), new Puesto(SOLDADO, 56, 0, 0), new Puesto(SOLDADO, 0, 0, -46),
             new Puesto(SOLDADO, 0, 0, 46),
-            // Tripulación, por cubierta.
-            new Puesto(OPERADORA, 45, AIRE + 4 * C, -28), new Puesto(OPERADORA, 45, AIRE + 4 * C, -4),
-            new Puesto(OPERADORA, 45, AIRE + 4 * C, 26), new Puesto(OPERADORA, -77, AIRE + 4 * C, 24),
-            new Puesto(TECNICO, -215, AIRE, -4), new Puesto(TECNICO, -215, AIRE + C, 4),
-            new Puesto(MECANICO, -15, AIRE, -22), new Puesto(MECANICO, 15, AIRE, 22),
-            new Puesto(ALMACENERO, -105, AIRE + C, -24), new Puesto(COCINERA, -75, AIRE + 3 * C, -22),
-            new Puesto(MEDICA, -105, AIRE + 2 * C, -30), new Puesto(AGRICULTORA, -15, AIRE + 2 * C, 18),
-            new Puesto(SOLDADO, -120, AIRE + 3 * C, 12), new Puesto(SOLDADO, 0, AIRE + 4 * C, 12),
-            new Puesto(SOLDADO, 120, AIRE + C, 0), new Puesto(SOLDADO, -30, AIRE + 5 * C, 16),
-            new Puesto(MECANICO, 140, AIRE + C, 6),
+            // Tripulación, por cubierta; aparecen en los pasillos y entran a las salas.
+            new Puesto(OPERADORA, 45, AIRE + 4 * C, -13), new Puesto(OPERADORA, 38, AIRE + 4 * C, 13),
+            new Puesto(OPERADORA, -137, AIRE + 4 * C, -13), new Puesto(OPERADORA, -77, AIRE + 4 * C, 13),
+            new Puesto(TECNICO, -215, AIRE, 12), new Puesto(TECNICO, -215, AIRE + C, -12),
+            new Puesto(MECANICO, -15, AIRE, -13), new Puesto(MECANICO, 15, AIRE, 13),
+            new Puesto(ALMACENERO, -105, AIRE + C, -13), new Puesto(COCINERA, -75, AIRE + 3 * C, -13),
+            new Puesto(MEDICA, -105, AIRE + 2 * C, -13), new Puesto(AGRICULTORA, -15, AIRE + 2 * C, 13),
+            new Puesto(SOLDADO, -120, AIRE + 3 * C, 13), new Puesto(SOLDADO, 0, AIRE + 4 * C, 13),
+            new Puesto(SOLDADO, 175, AIRE + C, 0), new Puesto(SOLDADO, -30, AIRE + 5 * C, 26),
+            new Puesto(MECANICO, 90, AIRE + C, 6), new Puesto(COCINERA, -35, AIRE + 3 * C, 13),
+            new Puesto(MEDICA, -77, AIRE + 2 * C, 13), new Puesto(TECNICO, -160, AIRE + 2 * C, -13),
     };
 
     private static final SavedDataType<Poblacion> TIPO = new SavedDataType<>("tercerimpacto_habitantes",

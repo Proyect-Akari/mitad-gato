@@ -38,6 +38,32 @@ record Obra(Lienzo l, BlockPos c, int minX, int minZ) {
         poner(u, h, v, bloque.defaultBlockState());
     }
 
+    void mueble(int u, int h, int v, com.tercerimpacto.mueble.Mueble m, Direction mira) {
+        poner(u, h, v, com.tercerimpacto.mueble.Muebles.BLOQUES.get(m).get().defaultBlockState()
+                .setValue(com.tercerimpacto.mueble.MuebleBlock.FACING, mira));
+    }
+
+    /** Cartel de pared con texto; mira = hacia dónde se lee. */
+    void cartel(int u, int h, int v, Direction mira, String arriba, String abajo) {
+        int x = c.getX() + u, z = c.getZ() + v;
+        if (x < minX || x >= minX + 16 || z < minZ || z >= minZ + 16) return;
+        BlockPos p = new BlockPos(x, c.getY() + h, z);
+        l.poner(x, p.getY(), z, Blocks.DARK_OAK_WALL_SIGN.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.WallSignBlock.FACING, mira));
+        var entidad = l.nivel().getBlockEntity(p);
+        if (entidad == null) return;
+        var texto = new net.minecraft.nbt.CompoundTag();
+        var lineas = new net.minecraft.nbt.ListTag();
+        for (String linea : new String[] {"", arriba, abajo, ""}) lineas.add(net.minecraft.nbt.StringTag.valueOf(linea));
+        texto.put("messages", lineas);
+        texto.putString("color", "orange");
+        texto.putBoolean("has_glowing_text", true);
+        var etiqueta = new net.minecraft.nbt.CompoundTag();
+        etiqueta.put("front_text", texto);
+        entidad.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, l.nivel().registryAccess(), etiqueta));
+    }
+
     void cofre(int u, int h, int v, String tabla, Direction mira) {
         int x = c.getX() + u, z = c.getZ() + v;
         if (x < minX || x >= minX + 16 || z < minZ || z >= minZ + 16) return;

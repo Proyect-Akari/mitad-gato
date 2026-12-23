@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/mesa_tactica"}, "facing=east": {"model": "tercerimpacto:block/mesa_tactica", "y": 90}, "facing=south": {"model": "tercerimpacto:block/mesa_tactica", "y": 180}, "facing=west": {"model": "tercerimpacto:block/mesa_tactica", "y": 270}}}

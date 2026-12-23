@@ -56,6 +56,7 @@ El **filtro activo** (hierro + carbón + componente electrónico) protege mientr
 - **Tierra:** el neutralizador limpia 3x3 de suelo contaminado para poder plantar. Los naranjos salen de las bóvedas botánicas.
 - **Aldea y nave:** hay una sola de cada una. Las coordenadas salen al entrar por primera vez; el celular te sube a la nave desde cualquier lugar.
 - **Arca (0.7.0):** unos 530 bloques de eslora y cinco cubiertas. Sube la distancia de renderizado para verla entera.
+- **Interiores (0.8.0):** cada sala tiene cartel y uso. Clic derecho en sillas, literas, duchas, consolas, cápsulas, dispensadores y el ascensor (agachada baja).
 - **Habitantes (0.6.0):** la aldea y la nave tienen gente con oficios que junta material, fabrica y descansa. No están en el celular.
 - **Vehículos:** el VTOL deja suministros; el 4x4 se desbloquea con la confianza de Misato (40).
 - Las estructuras nuevas solo aparecen en terreno que no hayas explorado.

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/monitor_vital"}, "facing=east": {"model": "tercerimpacto:block/monitor_vital", "y": 90}, "facing=south": {"model": "tercerimpacto:block/monitor_vital", "y": 180}, "facing=west": {"model": "tercerimpacto:block/monitor_vital", "y": 270}}}
