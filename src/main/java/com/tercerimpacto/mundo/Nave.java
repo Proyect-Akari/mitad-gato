@@ -257,7 +257,7 @@ public final class Nave {
 
     /** Alas en voladizo de celosía con dos góndolas cada una. */
     private static void alas(Obra o) {
-        BlockState viga = b(Contenido.CASCO_NAVE), alma = b(Contenido.VIGA_OXIDADA);
+        BlockState viga = b(Contenido.CASCO_NAVE), alma = de(Blocks.LIGHT_GRAY_CONCRETE);
         int largo = 110;
         for (int lado : new int[] {-1, 1}) {
             for (int k = 0; k <= largo; k++) {
@@ -297,7 +297,7 @@ public final class Nave {
             o.poner(u, TECHO + 1, 32, b(Contenido.BALIZA_NERV));
         }
         // Torretas y grúas.
-        int[][] torretas = {{40, -20}, {30, 20}, {-100, -20}, {-150, 20}};
+        int[][] torretas = {{46, -20}, {46, 20}, {-112, -20}, {-150, 20}};
         for (int[] t : torretas) {
             o.caja(t[0] - 4, TECHO + 1, t[1] - 4, t[0] + 4, TECHO + 3, t[1] + 4, b(Contenido.CASCO_NAVE));
             o.caja(t[0] - 2, TECHO + 4, t[1] - 2, t[0] + 2, TECHO + 5, t[1] + 2, b(Contenido.CASCO_NAVE));
@@ -313,21 +313,21 @@ public final class Nave {
 
     /** Ciudadela central: pisos escalonados, mástiles, radar y chimenea. */
     private static void ciudadela(Obra o) {
-        int[][] pisos = {{-70, 6, 16}, {-60, 0, 13}, {-52, -6, 10}, {-44, -12, 8}, {-40, -18, 6}};
+        int[][] pisos = {{-95, 30, 23}, {-84, 20, 20}, {-72, 8, 16}, {-58, 0, 13}, {-48, -6, 10}};
         for (int i = 0; i < pisos.length; i++) {
-            int u0 = pisos[i][0], u1 = pisos[i][1], v = pisos[i][2], h = TECHO + 1 + i * 6;
-            o.caja(u0, h + 5, -v, u1, h + 5, v, b(Contenido.CASCO_NAVE));
+            int u0 = pisos[i][0], u1 = pisos[i][1], v = pisos[i][2], h = TECHO + 1 + i * 7;
+            o.caja(u0, h + 6, -v - 1, u1 + 1, h + 6, v + 1, b(Contenido.CASCO_NAVE));
             for (int lado : new int[] {-v, v}) {
-                o.caja(u0, h, lado, u1, h + 4, lado, b(Contenido.CASCO_NAVE));
+                o.caja(u0, h, lado, u1, h + 5, lado, b(Contenido.CASCO_NAVE));
                 for (int u = u0 + 3; u < u1 - 2; u += 5) o.caja(u, h + 2, lado, u + 1, h + 2, lado, Blocks.TINTED_GLASS);
             }
-            o.caja(u0, h, -v, u0, h + 4, v, b(Contenido.CASCO_NAVE));
-            o.caja(u1, h, -v, u1, h + 4, v, b(Contenido.CASCO_NAVE));
+            o.caja(u0, h, -v, u0, h + 5, v, b(Contenido.CASCO_NAVE));
+            o.caja(u1, h, -v, u1, h + 5, v, b(Contenido.CASCO_NAVE));
             o.caja(u1, h + 2, -v + 2, u1, h + 3, v - 2, Blocks.TINTED_GLASS);
             if (i == 0) o.caja(u0, h, -1, u0, h + 2, 1, Blocks.AIR);
-            o.poner((u0 + u1) / 2, h + 4, 0, b(Contenido.LUZ_NAVE));
+            o.poner((u0 + u1) / 2, h + 5, 0, b(Contenido.LUZ_NAVE));
         }
-        int cima = TECHO + 31;
+        int cima = TECHO + 36;
         // Mástil de celosía principal.
         for (int[] e : new int[][] {{-3, -3}, {-3, 3}, {3, -3}, {3, 3}}) {
             barra(o, -26 + e[0], cima, e[1], -26, cima + 30, 0, b(Contenido.VIGA_OXIDADA));
@@ -338,8 +338,8 @@ public final class Nave {
         barra(o, -96, cima - 8, 0, -96, TECHO + 1, 0, b(Contenido.VIGA_OXIDADA));
         o.caja(-97, cima - 8, -4, -95, cima - 8, 4, b(Contenido.CASCO_NAVE));
         // Chimenea y plato de radar.
-        o.caja(-58, TECHO + 13, -4, -50, TECHO + 30, 4, b(Contenido.CASCO_NAVE));
-        o.caja(-58, TECHO + 31, -4, -50, TECHO + 33, 4, Blocks.BLACK_CONCRETE);
+        o.caja(-70, TECHO + 15, -6, -58, TECHO + 40, 6, b(Contenido.CASCO_NAVE));
+        o.caja(-70, TECHO + 41, -6, -58, TECHO + 44, 6, Blocks.BLACK_CONCRETE);
         for (int dh = -5; dh <= 5; dh++) {
             for (int dv = -5; dv <= 5; dv++) {
                 if (dh * dh + dv * dv <= 27) o.poner(-14, cima + 7 + dh, dv, b(Contenido.CASCO_NAVE));
