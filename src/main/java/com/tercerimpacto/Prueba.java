@@ -79,7 +79,7 @@ final class Prueba {
         String nombre = PARADAS[parada];
         if (fase == 0) {
             j.setGameMode(GameType.SPECTATOR);
-            nivel.setDayTime(nombre.equals("aldea") ? 12300 : 6000);
+            nivel.setDayTime(6000);
             meta = buscar(nivel, nombre);
             LOG.info("PARADA {} en {}", nombre, meta);
             if (meta != null) mirar(j, nivel, nombre, false);
@@ -146,10 +146,10 @@ final class Prueba {
             }
             case "pasillo" -> j.connection.teleport(x - 40.5, meta.getY() + 15, z + 0.5, -90, 8);
             case "invernadero" -> j.connection.teleport(x + 14.5, meta.getY() + 8, z + 5.5, -35, 28);
-            case "nave" -> j.connection.teleport(x + 100.5, meta.getY() - 20, z + 120.5, 140, -8);
+            case "nave" -> j.connection.teleport(x + 68.5, meta.getY() - 18, z + 82.5, 140, -12);
             case "aldea" -> {
                 int y = com.tercerimpacto.mundo.Sitio.centro(nivel).map(BlockPos::getY).orElse(80);
-                j.connection.teleport(x - 40.5, y + 30, z + 46.5, -138, 33);
+                j.connection.teleport(x - 37.5, y + 12, z - 2.5, -60, 24);
             }
             case "vehiculos" -> j.connection.teleport(meta.getX() + 0.5, meta.getY() + 2, meta.getZ() + 12.5, 180, 14);
             default -> j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);
