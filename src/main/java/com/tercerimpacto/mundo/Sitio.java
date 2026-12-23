@@ -56,7 +56,7 @@ public final class Sitio {
         if (c.isEmpty()) return false;
         int u = p.getX() - c.get().getX(), v = p.getZ() - c.get().getZ();
         if (Math.abs(u) <= MEDIO_U && Math.abs(v) <= MEDIO_V && p.getY() >= c.get().getY() - 6 && p.getY() < c.get().getY() + 24) return true;
-        return Math.abs(u) <= 100 && Math.abs(v) <= 36 && p.getY() >= Nave.ALTURA - 12;
+        return u >= -285 && u <= 270 && Math.abs(v) <= 155 && p.getY() >= Nave.ALTURA - 35;
     }
 
     private Sitio() { }

@@ -35,6 +35,7 @@ final class PruebaCliente {
         if (dialogo > 0 && ticks == dialogo + 120) {
             mc.setScreen(null);
             mc.options.hideGui = true;
+            mc.options.renderDistance().set(22);
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         }
     }

@@ -55,6 +55,7 @@ El **filtro activo** (hierro + carbón + componente electrónico) protege mientr
 - **Personajes:** hay uno solo de cada uno; si muere, vuelve a los 5 minutos. Asuka, Mari y quien te siga te defienden de los monstruos.
 - **Tierra:** el neutralizador limpia 3x3 de suelo contaminado para poder plantar. Los naranjos salen de las bóvedas botánicas.
 - **Aldea y nave:** hay una sola de cada una. Las coordenadas salen al entrar por primera vez; el celular te sube a la nave desde cualquier lugar.
+- **Arca (0.7.0):** unos 530 bloques de eslora y cinco cubiertas. Sube la distancia de renderizado para verla entera.
 - **Habitantes (0.6.0):** la aldea y la nave tienen gente con oficios que junta material, fabrica y descansa. No están en el celular.
 - **Vehículos:** el VTOL deja suministros; el 4x4 se desbloquea con la confianza de Misato (40).
 - Las estructuras nuevas solo aparecen en terreno que no hayas explorado.
