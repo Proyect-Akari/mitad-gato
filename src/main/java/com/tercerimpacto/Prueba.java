@@ -72,10 +72,11 @@ final class Prueba {
 
     /** Visita cada bioma nuevo y marca cuándo sacar la captura. */
     private static void recorrido(ServerPlayer j, int t) {
-        int parada = t / ESPERA;
-        if (parada >= PARADAS.length) return;
+        int parada = Math.min(t / ESPERA, PARADAS.length - 1);
+        if (t >= (PARADAS.length + 2) * ESPERA) return;
         ServerLevel nivel = (ServerLevel) j.level();
-        int fase = t % ESPERA;
+        // La última parada dura el triple, para que cargue la nave entera.
+        int fase = t - parada * ESPERA;
         String nombre = PARADAS[parada];
         if (fase == 0) {
             j.setGameMode(GameType.SPECTATOR);
@@ -97,7 +98,7 @@ final class Prueba {
             var asuka = com.tercerimpacto.npc.Registro.traer(nivel, Rol.ASUKA, plataforma.offset(0, 0, 3));
             if (asuka != null) asuka.ordenar(j, com.tercerimpacto.npc.Registro.Modo.SEGUIR);
         }
-        if (fase == ESPERA - 60) LOG.info("ESCENA {}", parada + 5);
+        if (fase == (parada == PARADAS.length - 1 ? 3 * ESPERA - 60 : ESPERA - 60)) LOG.info("ESCENA {}", parada + 5);
     }
 
     private static BlockPos bioma(ServerLevel nivel, String nombre, BlockPos desde) {
@@ -146,7 +147,7 @@ final class Prueba {
             }
             case "pasillo" -> j.connection.teleport(x - 150.5, meta.getY() + 22, z + 12.5, -90, 6);
             case "invernadero" -> j.connection.teleport(x - 27.5, meta.getY() + 18, z + 17.5, -40, 24);
-            case "nave" -> j.connection.teleport(x + 110.5, meta.getY() + 80, z + 150.5, 144, 20);
+            case "nave" -> j.connection.teleport(x + 60.5, meta.getY() + 72, z + 135.5, 153, 16);
             case "aldea" -> {
                 int y = com.tercerimpacto.mundo.Sitio.centro(nivel).map(BlockPos::getY).orElse(80);
                 j.connection.teleport(x - 37.5, y + 12, z - 2.5, -60, 24);
