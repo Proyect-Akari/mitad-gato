@@ -47,7 +47,8 @@ public final class CampoL {
                 // Bajo tierra, sin cielo, el viento tóxico no llega.
                 && !(pos.getY() < 60 && nivel.getBrightness(LightLayer.SKY, pos) == 0)
                 // El fondo de la cuenca de drenaje está a resguardo.
-                && !(bioma.is(EMBALSE) && pos.getY() < 58);
+                && !(bioma.is(EMBALSE) && pos.getY() < 58
+                        && Math.abs(com.tercerimpacto.mundo.Canones.eje(pos.getX(), pos.getZ())) <= 6);
         boolean expuesta = contaminado && !Ropa.trajeCompleto(jugadora) && !usarFiltro(jugadora, nivel, nucleo ? 2 : 1);
 
         if (nucleo && contaminado) tormenta(jugadora, nivel);
