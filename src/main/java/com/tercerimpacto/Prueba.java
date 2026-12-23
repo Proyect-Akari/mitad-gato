@@ -147,7 +147,7 @@ final class Prueba {
             }
             case "pasillo" -> j.connection.teleport(x - 150.5, meta.getY() + 22, z + 12.5, -90, 6);
             case "invernadero" -> j.connection.teleport(x - 27.5, meta.getY() + 18, z + 17.5, -40, 24);
-            case "nave" -> j.connection.teleport(x + 60.5, meta.getY() + 72, z + 135.5, 153, 16);
+            case "nave" -> j.connection.teleport(x + 110.5, meta.getY() + 70, z + 150.5, 144, 17);
             case "aldea" -> {
                 int y = com.tercerimpacto.mundo.Sitio.centro(nivel).map(BlockPos::getY).orElse(80);
                 j.connection.teleport(x - 37.5, y + 12, z - 2.5, -60, 24);
