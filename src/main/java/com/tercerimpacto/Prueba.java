@@ -164,7 +164,9 @@ final class Prueba {
                 int y = 80;
                 if (cargado) {
                     nivel.getChunk(x >> 4, z >> 4);
-                    y = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + 10, z);
+                    // Altura del terreno sin contar la nave que flota encima.
+                    y = nivel.getChunkSource().getGenerator().getBaseHeight(x - 24, z + 28,
+                            Heightmap.Types.WORLD_SURFACE_WG, nivel, nivel.getChunkSource().randomState());
                 }
                 j.connection.teleport(x - 24.5, y + 15, z + 28.5, -135, 26);
             }

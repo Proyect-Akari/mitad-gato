@@ -40,9 +40,12 @@ final class Tuneles {
                 boolean pozo = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && l.azar(cx, cz, 2) < 0.6;
                 // Bóveda botánica sellada, en el cuadrante opuesto al búnker.
                 boolean boveda = dx <= -2 && dx >= -8 && dz <= -2 && dz >= -8 && l.azar(cx, cz, 9) < 0.3;
+                // Una sala solo se construye si queda enterrada entera, nunca cortada a la mitad.
+                bunker = bunker && enterrada(l, cx * PASO + 42, cz * PASO + 42);
+                boveda = boveda && enterrada(l, cx * PASO + 32, cz * PASO + 32);
                 if (!corredor && !bunker && !boveda || !l.contaminado(x, z)) continue;
                 // En las cuencas bajas el túnel quedaría a la vista: ahí se corta.
-                if (l.suelo(x, z) < PISO + 9) continue;
+                if (!bunker && !boveda && l.suelo(x, z) < PISO + 9) continue;
                 if (bunker) sala(l, x, z, dx, dz);
                 if (boveda) boveda(l, x, z, dx, dz);
                 if (corredor && !(bunker && dx >= 3 && dz >= 3) && !(boveda && dx <= -3 && dz <= -3)) {
@@ -50,6 +53,16 @@ final class Tuneles {
                     compuerta(l, x, z, dx, dz);
                 }
                 if (pozo) escalera(l, x, z, dx, dz);
+            }
+        }
+        return true;
+    }
+
+    /** Mira las esquinas y el centro de una sala de 7x7 que empieza en (x, z). */
+    private static boolean enterrada(Lienzo l, int x, int z) {
+        for (int a = 0; a <= 6; a += 3) {
+            for (int b = 0; b <= 6; b += 3) {
+                if (l.terreno(x + a, z + b) < PISO + 9) return false;
             }
         }
         return true;
