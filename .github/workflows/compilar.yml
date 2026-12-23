@@ -76,21 +76,21 @@ jobs:
         run: |
           f=""; for n in 1 2 3 4; do [ -f captura$n.jpg ] && f="$f captura$n.jpg"; done
           [ -n "$f" ] || exit 0
-          montage $f -tile 2x -geometry 360x203+2+2 -quality 45 hoja1.jpg
+          montage $f -tile 2x -geometry 360x203+2+2 -quality 40 hoja1.jpg
           base64 -w0 hoja1.jpg | fold -w 3800 | awk '{printf "::notice title=IMG1_%02d::%s\n", NR, $0}'
       - name: Publicar hoja 2
         if: always()
         run: |
           f=""; for n in 5 6 7 8; do [ -f captura$n.jpg ] && f="$f captura$n.jpg"; done
           [ -n "$f" ] || exit 0
-          montage $f -tile 2x -geometry 360x203+2+2 -quality 45 hoja2.jpg
+          montage $f -tile 2x -geometry 360x203+2+2 -quality 40 hoja2.jpg
           base64 -w0 hoja2.jpg | fold -w 3800 | awk '{printf "::notice title=IMG2_%02d::%s\n", NR, $0}'
       - name: Publicar hoja 3
         if: always()
         run: |
           f=""; for n in 9 10 11 12; do [ -f captura$n.jpg ] && f="$f captura$n.jpg"; done
           [ -n "$f" ] || exit 0
-          montage $f -tile 2x -geometry 360x203+2+2 -quality 45 hoja3.jpg
+          montage $f -tile 2x -geometry 360x203+2+2 -quality 40 hoja3.jpg
           base64 -w0 hoja3.jpg | fold -w 3800 | awk '{printf "::notice title=IMG3_%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:

@@ -93,6 +93,23 @@ final class Prueba {
         return hallado == null ? null : hallado.getFirst();
     }
 
+    /** El punto más cercano suele ser el borde: busca uno bien metido en el bioma. */
+    private static BlockPos adentro(ServerLevel nivel, String nombre, BlockPos p) {
+        if (p == null) return null;
+        ResourceKey<Biome> clave = ResourceKey.create(Registries.BIOME, TercerImpacto.id(nombre));
+        for (int r = 0; r <= 640; r += 32) {
+            for (int x = -r; x <= r; x += 32) {
+                for (int z = -r; z <= r; z += 32) {
+                    BlockPos c = p.offset(x, 0, z);
+                    if (nivel.getBiome(c).is(clave) && nivel.getBiome(c.offset(48, 0, 0)).is(clave)
+                            && nivel.getBiome(c.offset(-48, 0, 0)).is(clave) && nivel.getBiome(c.offset(0, 0, 48)).is(clave)
+                            && nivel.getBiome(c.offset(0, 0, -48)).is(clave)) return c;
+                }
+            }
+        }
+        return p;
+    }
+
     private static BlockPos buscar(ServerLevel nivel, String parada) {
         BlockPos origen = new BlockPos(0, 70, 0);
         switch (parada) {
@@ -100,9 +117,8 @@ final class Prueba {
             case "ruinas": return bioma(nivel, "ruinas_tokio3", origen);
             case "nucleo": return bioma(nivel, "nucleo_vitrificado", origen);
             case "embalse": {
-                BlockPos p = bioma(nivel, "embalse", origen);
+                BlockPos p = adentro(nivel, "embalse", bioma(nivel, "embalse", origen));
                 if (p == null) return null;
-                p = p.offset(32, 0, 32);
                 int desvio = Math.floorMod(p.getX() + (int) Math.round(9 * Math.sin(p.getZ() / 31.0)), 56) - 28;
                 return p.offset(-desvio, 0, 0);
             }
