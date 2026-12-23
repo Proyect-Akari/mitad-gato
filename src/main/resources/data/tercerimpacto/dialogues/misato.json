@@ -90,19 +90,24 @@
       "texto": "Cachorro terco. Hay muestras que recoger afuera. Te acompaño.",
       "opciones": [
         {
-          "texto": "[Asentir apenas]",
-          "efectos": {
-            "escoltar": true,
-            "confianza": 5
-          }
+          "texto": "[Ofrecer ayuda]",
+          "ir": "mision"
         },
         {
-          "texto": "[Negar con la cabeza]",
-          "ir": "negativa"
+          "texto": "[Escribir] \"¿Noticias?\"",
+          "ir": "charla0"
         },
         {
-          "texto": "[Mirar al suelo]"
+          "texto": "[Pedir equipo]",
+          "ir": "equipo"
+        },
+        {
+          "texto": "[Irte]"
         }
+      ],
+      "variantes": [
+        "Cachorro. Sigues viva, buena señal.",
+        "Informe. Corto. Puedes hacerlo con las orejas si quieres."
       ]
     },
     "negativa": {
@@ -143,6 +148,243 @@
             "confianza": 5
           }
         }
+      ]
+    },
+    "mision": {
+      "texto": "Hay muestras que recoger afuera. Te acompaño.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "efectos": {
+            "escoltar": true,
+            "confianza": 5
+          }
+        },
+        {
+          "texto": "[Negar con la cabeza]",
+          "ir": "negativa"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "cachorro"
+        }
+      ]
+    },
+    "equipo": {
+      "texto": "Sales sin filtro y vuelves en una bolsa. ¿Qué te falta?",
+      "opciones": [
+        {
+          "texto": "[Pedir un filtro]",
+          "si": {
+            "disponible": "tercerimpacto:filtro_activo"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:filtro_activo",
+            "espera": 24000
+          },
+          "ir": "entregado"
+        },
+        {
+          "texto": "[Pedir un filtro] (en {min} min)",
+          "si": {
+            "agotado": "tercerimpacto:filtro_activo"
+          },
+          "ir": "sin_equipo"
+        },
+        {
+          "texto": "[Pedir una ración]",
+          "si": {
+            "disponible": "tercerimpacto:racion_caliente"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:racion_caliente",
+            "espera": 6000
+          },
+          "ir": "entregado"
+        },
+        {
+          "texto": "[Pedir una ración] (en {min} min)",
+          "si": {
+            "agotado": "tercerimpacto:racion_caliente"
+          },
+          "ir": "sin_equipo"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "cachorro"
+        }
+      ],
+      "variantes": [
+        "El almacén no es infinito. Elige bien."
+      ]
+    },
+    "entregado": {
+      "texto": "Firmado a tu nombre. Devuélvete entera.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "ir": "cachorro"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Úsalo afuera, no de adorno."
+      ]
+    },
+    "sin_equipo": {
+      "texto": "Ya te di. Esto es un puesto de guardia, no una despensa.",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "equipo"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Cuando rote el inventario. No antes."
+      ]
+    },
+    "charla0": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "La frontera.",
+          "ir": "t_frontera"
+        },
+        {
+          "texto": "Los Ángeles.",
+          "ir": "t_angeles"
+        },
+        {
+          "texto": "El Wunder.",
+          "ir": "t_nave"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "cachorro"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_frontera": {
+      "texto": "Los pilares Anti-L marcan dónde se puede respirar. La cortina azul zumba: si deja de zumbar, me avisas corriendo.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_angeles": {
+      "texto": "Si el cielo se calla y los filtros pitan, no mires arriba. Baja. Los túneles aguantan más que cualquier casa.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Todavía no hay alerta. \"Todavía\" es la palabra importante."
+      ]
+    },
+    "t_nave": {
+      "texto": "Nuestra casa cuando todo lo demás falla. No subes sin autorización. Algún día, quizá.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "charla1": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "Mi refugio.",
+          "ir": "t_base"
+        },
+        {
+          "texto": "La doctora.",
+          "ir": "t_madre"
+        },
+        {
+          "texto": "¿Descansas?",
+          "ir": "t_descanso"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "cachorro"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_base": {
+      "texto": "Las ruinas sirven: paredes gruesas, chatarra cerca. Una sola entrada, un brasero y nada que brille de noche.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "El bosque es más amable, pero hay demasiados ojos cerca de la aldea."
+      ]
+    },
+    "t_madre": {
+      "texto": "Ha pasado noches enteras revisando tus análisis. No te lo dirá. Yo tampoco te lo dije.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_descanso": {
+      "texto": "Los comandantes no descansan. Se quedan dormidos encima de los mapas, que es distinto.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Cuando acabe esto. Pon el agua si quieres ayudar."
       ]
     }
   }

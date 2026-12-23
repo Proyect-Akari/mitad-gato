@@ -33,6 +33,11 @@
         {
           "texto": "[Retroceder despacio]"
         }
+      ],
+      "variantes": [
+        "¡Quieta! Zona de WILLE. Papeles.",
+        "Nadie pasa sin firma. Retrocede.",
+        "Te veo las orejas desde aquí. Alto."
       ]
     },
     "pase": {
@@ -40,7 +45,26 @@
       "opciones": [
         {
           "texto": "[Asentir apenas]"
+        },
+        {
+          "texto": "[Escribir] \"¿Alguna novedad?\"",
+          "ir": "rumor"
+        },
+        {
+          "texto": "[Ofrecer una ración]",
+          "si": {
+            "en_mano": "tercerimpacto:racion_caliente"
+          },
+          "efectos": {
+            "confianza": 5
+          },
+          "ir": "gracias"
         }
+      ],
+      "variantes": [
+        "Verde en el lector. Adelante.",
+        "Pasa. Y ponte el filtro fuera del perímetro.",
+        "Todo en orden. Turno largo, ¿eh?"
       ]
     },
     "tecnica": {
@@ -51,6 +75,39 @@
         },
         {
           "texto": "[Permanecer en silencio]"
+        }
+      ],
+      "variantes": [
+        "Gorra, bufanda, placa. Circula antes de que mire mejor."
+      ]
+    },
+    "rumor": {
+      "texto": "Dicen que las balizas del sector este parpadean solas.",
+      "opciones": [
+        {
+          "texto": "[Otra]",
+          "ir": "rumor"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Un explorador vio una silueta entre los pinos. No era de los nuestros. Ni de nadie.",
+        "La doctora pide sustrato negro. Paga en favores.",
+        "Hay un búnker sin abrir bajo el viaducto viejo. Yo no te dije nada.",
+        "La cortina azul zumbó más fuerte anoche. No me gustó.",
+        "En el núcleo vitrificado el polvo corre contra el viento."
+      ]
+    },
+    "gracias": {
+      "texto": "...Hace tres turnos que no como caliente. No me lo ofreciste y yo no lo vi.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]"
+        },
+        {
+          "texto": "[Irte]"
         }
       ]
     }

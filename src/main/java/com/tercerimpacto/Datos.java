@@ -47,5 +47,12 @@ public final class Datos {
     public static final Supplier<AttachmentType<Integer>> ALIVIO = TIPOS.register("alivio",
             () -> AttachmentType.builder(() -> 0).build());
 
+    /** Hasta qué momento del mundo hay que esperar cada regalo o ventaja. */
+    public static final Supplier<AttachmentType<java.util.Map<String, Long>>> ESPERAS = TIPOS.register("esperas",
+            () -> AttachmentType.<java.util.Map<String, Long>>builder(() -> java.util.Map.of())
+                    .serialize(Codec.unboundedMap(Codec.STRING, Codec.LONG).fieldOf("valor"))
+                    .copyOnDeath()
+                    .build());
+
     private Datos() { }
 }

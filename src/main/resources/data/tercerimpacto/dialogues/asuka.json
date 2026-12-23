@@ -57,28 +57,41 @@
       "texto": "Ni se te ocurra empujar el plato hacia un lado otra vez, bola de pelos. Te lo vas a terminar todo antes de que nos levantemos.",
       "opciones": [
         {
-          "texto": "[Comer en silencio]",
-          "efectos": {
-            "cordura": 5,
-            "confianza": 5
-          },
-          "ir": "bien"
+          "texto": "[Sentarte a comer]",
+          "ir": "plato"
         },
         {
-          "texto": "No tengo hambre.",
-          "ir": "mal"
+          "texto": "[Quedarte cerca]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Pedir abrigo]",
+          "ir": "abrigo"
         },
         {
           "texto": "[Permanecer en silencio]"
         }
+      ],
+      "variantes": [
+        "¿Otra vez con esa cara? Siéntate antes de que te caigas.",
+        "Llegas tarde. La sopa no espera y yo menos.",
+        "No me mires así, bola de pelos. Habla. O lo que hagas."
       ]
     },
     "bien": {
       "texto": "Así me gusta. No es tan difícil.",
       "opciones": [
         {
-          "texto": "[Asentir apenas]"
+          "texto": "[Asentir apenas]",
+          "ir": "comedor"
+        },
+        {
+          "texto": "[Irte]"
         }
+      ],
+      "variantes": [
+        "Mira. Si hasta sabes usar los dientes.",
+        "Bien. Una preocupación menos. No es que me preocupe."
       ]
     },
     "mal": {
@@ -96,6 +109,257 @@
             "confianza": -5
           }
         }
+      ]
+    },
+    "plato": {
+      "texto": "Come. No es una sugerencia.",
+      "opciones": [
+        {
+          "texto": "[Aceptar el plato]",
+          "si": {
+            "disponible": "tercerimpacto:racion_caliente"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:racion_caliente",
+            "espera": 6000,
+            "cordura": 5,
+            "confianza": 5
+          },
+          "ir": "bien"
+        },
+        {
+          "texto": "[Aceptar el plato] (en {min} min)",
+          "si": {
+            "agotado": "tercerimpacto:racion_caliente"
+          },
+          "ir": "sin_plato"
+        },
+        {
+          "texto": "No tengo hambre.",
+          "ir": "mal"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "comedor"
+        }
+      ]
+    },
+    "sin_plato": {
+      "texto": "Ya te serví, tragona. ¿Dónde lo metes?",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "comedor"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "La cocina está cerrada. Vuelve luego."
+      ]
+    },
+    "abrigo": {
+      "texto": "¿Calcetines? Tengo un par sin agujeros. Uno.",
+      "opciones": [
+        {
+          "texto": "[Estirar las manos]",
+          "si": {
+            "confianza_min": 10,
+            "disponible": "tercerimpacto:calcetines_gruesos"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:calcetines_gruesos",
+            "espera": 24000
+          },
+          "ir": "dado"
+        },
+        {
+          "texto": "[Estirar las manos] (en {min} min)",
+          "si": {
+            "confianza_min": 10,
+            "agotado": "tercerimpacto:calcetines_gruesos"
+          },
+          "ir": "sin_abrigo"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "comedor"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "dado": {
+      "texto": "No los pierdas. Y no me des las gracias, es incómodo.",
+      "opciones": [
+        {
+          "texto": "[Abrazarlos]",
+          "ir": "comedor"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "sin_abrigo": {
+      "texto": "¿Qué soy, una tienda? No.",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "comedor"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "charla0": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "[Mirar su consola]",
+          "ir": "t_juego"
+        },
+        {
+          "texto": "La chaqueta roja.",
+          "ir": "t_chaqueta"
+        },
+        {
+          "texto": "Las pesadillas.",
+          "ir": "t_noche"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "comedor"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_juego": {
+      "texto": "Se le acaba la batería y es tu culpa por mirarla.",
+      "opciones": [
+        {
+          "texto": "[Sentarte a mirar]",
+          "efectos": {
+            "cordura": 8,
+            "confianza": 3
+          },
+          "ir": "comedor"
+        },
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Nivel 12. Me quedé ahí hace años. No preguntes cuántos."
+      ]
+    },
+    "t_chaqueta": {
+      "texto": "Es mía. Tiene parches que cosí yo. Si la ves tirada, la cuelgas y no te la pruebas.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_noche": {
+      "texto": "...Si oyes algo de noche, golpea la pared dos veces. Yo golpeo una. Eso es todo. No se comenta.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "No son reales. Las mías tampoco. Duérmete."
+      ]
+    },
+    "charla1": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "Las ruinas.",
+          "ir": "t_cristal"
+        },
+        {
+          "texto": "Mari.",
+          "ir": "t_mari"
+        },
+        {
+          "texto": "La comida.",
+          "ir": "t_comida"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "comedor"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_cristal": {
+      "texto": "Tokio-3 es un colchón de cemento roto. Pisa las vigas, no las losas. Y si algo pita, no lo recojas sin mirar.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_mari": {
+      "texto": "Habla por tres personas. Aun así... déjala que te cuide. Se le da mejor que a mí.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_comida": {
+      "texto": "Antes odiaba cocinar. Sigo odiándolo. Pero sola no comes, así que.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "El secreto es la sal roja. Poquita. Lavada. No cruda, animal."
       ]
     }
   }

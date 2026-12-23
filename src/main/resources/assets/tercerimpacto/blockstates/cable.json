@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "tercerimpacto:block/cable"
+    },
+    "axis=z": {
+      "model": "tercerimpacto:block/cable",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "tercerimpacto:block/cable",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

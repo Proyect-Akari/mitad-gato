@@ -9,15 +9,15 @@
           "type": "minecraft:multi_noise",
           "biomes": [
             {
-              "biome": "tercerimpacto:paramo_rojo",
+              "biome": "tercerimpacto:aldea_wille",
               "parameters": {
                 "temperature": [
                   -1.0,
-                  1.0
+                  -0.22
                 ],
                 "humidity": [
                   -1.0,
-                  1.0
+                  -0.02
                 ],
                 "continentalness": [
                   -1.0,
@@ -33,20 +33,20 @@
                 ],
                 "weirdness": [
                   -1.0,
-                  0.35
+                  1.0
                 ],
                 "offset": 0.0
               }
             },
             {
-              "biome": "tercerimpacto:campos_de_cristal",
+              "biome": "tercerimpacto:bosque_recuperado",
               "parameters": {
                 "temperature": [
                   -1.0,
-                  1.0
+                  -0.22
                 ],
                 "humidity": [
-                  -1.0,
+                  -0.02,
                   1.0
                 ],
                 "continentalness": [
@@ -62,7 +62,127 @@
                   1.0
                 ],
                 "weirdness": [
-                  0.35,
+                  -1.0,
+                  1.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "tercerimpacto:paramo_rojo",
+              "parameters": {
+                "temperature": [
+                  -0.22,
+                  0.2
+                ],
+                "humidity": [
+                  -1.0,
+                  0.02
+                ],
+                "continentalness": [
+                  -1.0,
+                  1.0
+                ],
+                "erosion": [
+                  -1.0,
+                  1.0
+                ],
+                "depth": [
+                  -1.0,
+                  1.0
+                ],
+                "weirdness": [
+                  -1.0,
+                  1.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "tercerimpacto:ruinas_tokio3",
+              "parameters": {
+                "temperature": [
+                  -0.22,
+                  0.2
+                ],
+                "humidity": [
+                  0.02,
+                  1.0
+                ],
+                "continentalness": [
+                  -1.0,
+                  1.0
+                ],
+                "erosion": [
+                  -1.0,
+                  1.0
+                ],
+                "depth": [
+                  -1.0,
+                  1.0
+                ],
+                "weirdness": [
+                  -1.0,
+                  1.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "tercerimpacto:nucleo_vitrificado",
+              "parameters": {
+                "temperature": [
+                  0.2,
+                  1.0
+                ],
+                "humidity": [
+                  -1.0,
+                  0.0
+                ],
+                "continentalness": [
+                  -1.0,
+                  1.0
+                ],
+                "erosion": [
+                  -1.0,
+                  1.0
+                ],
+                "depth": [
+                  -1.0,
+                  1.0
+                ],
+                "weirdness": [
+                  -1.0,
+                  1.0
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "tercerimpacto:embalse",
+              "parameters": {
+                "temperature": [
+                  0.2,
+                  1.0
+                ],
+                "humidity": [
+                  0.0,
+                  1.0
+                ],
+                "continentalness": [
+                  -1.0,
+                  1.0
+                ],
+                "erosion": [
+                  -1.0,
+                  1.0
+                ],
+                "depth": [
+                  -1.0,
+                  1.0
+                ],
+                "weirdness": [
+                  -1.0,
                   1.0
                 ],
                 "offset": 0.0

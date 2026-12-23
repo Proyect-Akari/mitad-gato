@@ -37,6 +37,7 @@ public class TercerImpacto {
         Contenido.PESTANAS.register(modBus);
         Contenido.ENTIDADES.register(modBus);
         Datos.TIPOS.register(modBus);
+        com.tercerimpacto.mundo.Decorados.registrar(modBus);
         modBus.addListener(Conversaciones::registrarPaquetes);
         modBus.addListener((EntityAttributeCreationEvent e) ->
                 Contenido.PERSONAJES.values().forEach(t -> e.put(t.get(), Personaje.atributos().build())));
@@ -50,6 +51,7 @@ public class TercerImpacto {
         if (System.getenv("TI_PRUEBA") != null) NeoForge.EVENT_BUS.addListener(Prueba::tick);
         NeoForge.EVENT_BUS.addListener(Cordura::tick);
         NeoForge.EVENT_BUS.addListener(Cordura::despertar);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.cordura.Furia::tick);
         NeoForge.EVENT_BUS.addListener(Gato::pasosSilenciosos);
         modBus.addListener(Gato::registrarPaquetes);
         NeoForge.EVENT_BUS.addListener(Gato::tick);

@@ -14,7 +14,8 @@ public record Arbol(List<Entrada> inicio, Map<String, Nodo> nodos) {
     public record Condicion(Optional<Integer> confianzaMin, Optional<Integer> confianzaMax,
             Optional<String> bandera, Optional<String> sinBandera, Optional<Identifier> enMano,
             Optional<Identifier> equipado, Optional<Identifier> lleva, Optional<String> hora,
-            Optional<Integer> corduraMin, Optional<Integer> corduraMax) {
+            Optional<Integer> corduraMin, Optional<Integer> corduraMax,
+            Optional<Identifier> disponible, Optional<Identifier> agotado) {
         static final Codec<Condicion> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("confianza_min").forGetter(Condicion::confianzaMin),
                 Codec.INT.optionalFieldOf("confianza_max").forGetter(Condicion::confianzaMax),
@@ -25,12 +26,14 @@ public record Arbol(List<Entrada> inicio, Map<String, Nodo> nodos) {
                 Identifier.CODEC.optionalFieldOf("lleva").forGetter(Condicion::lleva),
                 Codec.STRING.optionalFieldOf("hora").forGetter(Condicion::hora),
                 Codec.INT.optionalFieldOf("cordura_min").forGetter(Condicion::corduraMin),
-                Codec.INT.optionalFieldOf("cordura_max").forGetter(Condicion::corduraMax)
+                Codec.INT.optionalFieldOf("cordura_max").forGetter(Condicion::corduraMax),
+                Identifier.CODEC.optionalFieldOf("disponible").forGetter(Condicion::disponible),
+                Identifier.CODEC.optionalFieldOf("agotado").forGetter(Condicion::agotado)
         ).apply(i, Condicion::new));
     }
 
     public record Efecto(Optional<Integer> confianza, Optional<String> bandera, Optional<Identifier> dar,
-            Optional<Integer> cordura, boolean autorizar, boolean escoltar, boolean hostil, boolean paralizar) {
+            Optional<Integer> cordura, boolean autorizar, boolean escoltar, boolean hostil, boolean paralizar, Optional<Integer> espera) {
         static final Codec<Efecto> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("confianza").forGetter(Efecto::confianza),
                 Codec.STRING.optionalFieldOf("bandera").forGetter(Efecto::bandera),
@@ -39,7 +42,8 @@ public record Arbol(List<Entrada> inicio, Map<String, Nodo> nodos) {
                 Codec.BOOL.optionalFieldOf("autorizar", false).forGetter(Efecto::autorizar),
                 Codec.BOOL.optionalFieldOf("escoltar", false).forGetter(Efecto::escoltar),
                 Codec.BOOL.optionalFieldOf("hostil", false).forGetter(Efecto::hostil),
-                Codec.BOOL.optionalFieldOf("paralizar", false).forGetter(Efecto::paralizar)
+                Codec.BOOL.optionalFieldOf("paralizar", false).forGetter(Efecto::paralizar),
+                Codec.INT.optionalFieldOf("espera").forGetter(Efecto::espera)
         ).apply(i, Efecto::new));
     }
 
@@ -52,9 +56,10 @@ public record Arbol(List<Entrada> inicio, Map<String, Nodo> nodos) {
         ).apply(i, Opcion::new));
     }
 
-    public record Nodo(String texto, List<Opcion> opciones) {
+    public record Nodo(String texto, List<String> variantes, List<Opcion> opciones) {
         static final Codec<Nodo> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("texto").forGetter(Nodo::texto),
+                Codec.STRING.listOf().optionalFieldOf("variantes", List.of()).forGetter(Nodo::variantes),
                 Opcion.CODEC.listOf().fieldOf("opciones").forGetter(Nodo::opciones)
         ).apply(i, Nodo::new));
     }

@@ -51,8 +51,22 @@ public final class Conversaciones {
                 .filter(o -> o.si().map(c -> cumple(c, jugadora, npc)).orElse(true))
                 .toList();
         ABIERTAS.put(jugadora.getUUID(), new Charla(npc.getUUID(), visibles));
-        PacketDistributor.sendToPlayer(jugadora, new AbrirDialogoPayload(npc.rol().nombre, nodo.texto(),
-                visibles.stream().map(Arbol.Opcion::texto).toList()));
+        int azar = jugadora.getRandom().nextInt(nodo.variantes().size() + 1);
+        String texto = azar == 0 ? nodo.texto() : nodo.variantes().get(azar - 1);
+        PacketDistributor.sendToPlayer(jugadora, new AbrirDialogoPayload(npc.rol().nombre, texto,
+                visibles.stream().map(o -> rotulo(o, jugadora, npc)).toList()));
+    }
+
+    private static String clave(Personaje npc, Identifier item) {
+        return npc.rol().id + ":" + item.getPath();
+    }
+
+    /** "{min}" se reemplaza por los minutos que faltan. */
+    private static String rotulo(Arbol.Opcion o, ServerPlayer j, Personaje npc) {
+        return o.si().flatMap(Arbol.Condicion::agotado)
+                .map(id -> o.texto().replace("{min}",
+                        Long.toString((Esperas.falta(j, clave(npc, id)) + 1199) / 1200)))
+                .orElse(o.texto());
     }
 
     private static void elegir(ServerPlayer jugadora, int indice) {
@@ -61,7 +75,7 @@ public final class Conversaciones {
         ServerLevel nivel = (ServerLevel) jugadora.level();
         if (!(nivel.getEntity(charla.personaje()) instanceof Personaje npc) || npc.distanceToSqr(jugadora) > 64) return;
         Arbol.Opcion opcion = charla.opciones().get(indice);
-        opcion.efectos().ifPresent(e -> aplicar(e, jugadora, npc));
+        opcion.efectos().ifPresent(e -> aplicar(e, opcion.texto(), jugadora, npc));
         Arbol arbol = Dialogos.de(npc.rol().id);
         if (arbol != null) opcion.ir().ifPresent(destino -> mostrar(jugadora, npc, arbol, destino));
     }
@@ -84,16 +98,23 @@ public final class Conversaciones {
                 && c.lleva().map(id -> j.getInventory().contains(s -> es(s, id))).orElse(true)
                 && c.hora().map(h -> h.equals("noche") == (hora >= 13000)).orElse(true)
                 && c.corduraMin().map(v -> cordura >= v).orElse(true)
-                && c.corduraMax().map(v -> cordura <= v).orElse(true);
+                && c.corduraMax().map(v -> cordura <= v).orElse(true)
+                && c.disponible().map(id -> Esperas.falta(j, clave(npc, id)) == 0).orElse(true)
+                && c.agotado().map(id -> Esperas.falta(j, clave(npc, id)) > 0).orElse(true);
     }
 
-    private static void aplicar(Arbol.Efecto e, ServerPlayer jugadora, Personaje npc) {
+    private static void aplicar(Arbol.Efecto e, String opcion, ServerPlayer jugadora, Personaje npc) {
         Relacion r = npc.relacion(jugadora);
-        e.confianza().ifPresent(r::confiar);
+        // Repetir la misma respuesta no sirve para subir confianza ni cordura sin fin.
+        boolean premia = e.confianza().orElse(0) > 0 || e.cordura().orElse(0) > 0;
+        boolean fresco = !premia || Esperas.usar(jugadora, npc.rol().id + ":respuesta:" + opcion, 6000);
+        e.confianza().filter(v -> v < 0 || fresco).ifPresent(r::confiar);
+        e.cordura().filter(v -> v < 0 || fresco).ifPresent(v -> Cordura.sumar(jugadora, v));
         e.bandera().ifPresent(r.banderas::add);
-        e.cordura().ifPresent(v -> Cordura.sumar(jugadora, v));
-        e.dar().flatMap(BuiltInRegistries.ITEM::getOptional).ifPresent(item ->
-                jugadora.getInventory().placeItemBackInInventory(new ItemStack(item)));
+        e.dar().ifPresent(id -> BuiltInRegistries.ITEM.getOptional(id).ifPresent(item -> {
+            if (e.espera().isPresent() && !Esperas.usar(jugadora, clave(npc, id), e.espera().get())) return;
+            jugadora.getInventory().placeItemBackInInventory(new ItemStack(item));
+        }));
         if (e.autorizar()) r.banderas.add("autorizada");
         if (e.escoltar()) npc.escoltar(jugadora);
         if (e.hostil()) npc.volverHostil(jugadora);

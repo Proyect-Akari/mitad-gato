@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "tercerimpacto:block/tuberia"
+    },
+    "axis=z": {
+      "model": "tercerimpacto:block/tuberia",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "tercerimpacto:block/tuberia",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

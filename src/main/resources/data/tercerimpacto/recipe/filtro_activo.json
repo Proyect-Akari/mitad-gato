@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:charcoal",
+    "tercerimpacto:componente_electronico"
+  ],
+  "result": {
+    "id": "tercerimpacto:filtro_activo",
+    "count": 1
+  }
+}

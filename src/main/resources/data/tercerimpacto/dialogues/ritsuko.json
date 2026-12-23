@@ -79,19 +79,12 @@
       "texto": "Signos estables. Por ahora. ¿Qué necesitas?",
       "opciones": [
         {
-          "texto": "Las voces.",
-          "si": {
-            "cordura_max": 70
-          },
-          "ir": "voces"
+          "texto": "[Escribir] \"Hablemos.\"",
+          "ir": "charla0"
         },
         {
-          "texto": "[Escribir en un papel] \"Una placa.\"",
-          "si": {
-            "confianza_min": 10,
-            "sin_bandera": "tiene_placa"
-          },
-          "ir": "placa"
+          "texto": "[Pedir algo]",
+          "ir": "pedir"
         },
         {
           "texto": "[Mostrar el cuaderno]",
@@ -101,8 +94,17 @@
           "ir": "cuaderno"
         },
         {
-          "texto": "[Mirar al suelo]"
+          "texto": "[Mirar al suelo]",
+          "ir": "suelo"
+        },
+        {
+          "texto": "[Irte]"
         }
+      ],
+      "variantes": [
+        "Siéntate en la camilla. Orejas, pupilas, pulso. Luego hablas.",
+        "Llegas con polvo rojo hasta en las pestañas. ¿Qué quieres?",
+        "No toques esa centrífuga. Dime."
       ]
     },
     "voces": {
@@ -147,7 +149,389 @@
           "texto": "[Asentir apenas]"
         },
         {
-          "texto": "[Permanecer en silencio]"
+          "texto": "[Quedarte un rato]",
+          "ir": "diario"
+        }
+      ],
+      "variantes": [
+        "Las tres de la mañana no es hora de visitas. Tampoco de estar despierta yo.",
+        "Si vienes por las voces, dilo. Si vienes por compañía... siéntate."
+      ]
+    },
+    "suelo": {
+      "texto": "...El suelo no tiene la respuesta. Yo tampoco, casi nunca.",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "diario"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Puedes quedarte callada. Sigo trabajando igual."
+      ]
+    },
+    "pedir": {
+      "texto": "Sé concreta. Tengo poco de todo.",
+      "opciones": [
+        {
+          "texto": "[Pedir té medicado]",
+          "si": {
+            "cordura_max": 80,
+            "disponible": "tercerimpacto:te_medicado"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:te_medicado",
+            "espera": 9600
+          },
+          "ir": "dado"
+        },
+        {
+          "texto": "[Pedir té medicado] (en {min} min)",
+          "si": {
+            "cordura_max": 80,
+            "agotado": "tercerimpacto:te_medicado"
+          },
+          "ir": "no_te"
+        },
+        {
+          "texto": "[Pedir una ración]",
+          "si": {
+            "disponible": "tercerimpacto:racion_caliente"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:racion_caliente",
+            "espera": 6000
+          },
+          "ir": "dado"
+        },
+        {
+          "texto": "[Pedir una ración] (en {min} min)",
+          "si": {
+            "agotado": "tercerimpacto:racion_caliente"
+          },
+          "ir": "no_racion"
+        },
+        {
+          "texto": "[Escribir] \"Una placa.\"",
+          "si": {
+            "confianza_min": 10,
+            "sin_bandera": "tiene_placa"
+          },
+          "ir": "placa"
+        },
+        {
+          "texto": "[Perdí la placa]",
+          "si": {
+            "bandera": "tiene_placa"
+          },
+          "ir": "placa_otra"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "diario"
+        }
+      ],
+      "variantes": [
+        "Las raciones están contadas. El té, más todavía."
+      ]
+    },
+    "dado": {
+      "texto": "Toma. Y no lo desperdicies.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "ir": "pedir"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Ahí tienes. Come sentada, no de pie como un animal asustado.",
+        "Anótalo en tu cuaderno: hora y síntomas."
+      ]
+    },
+    "no_te": {
+      "texto": "No. Otra dosis tan pronto y te dormirías en mitad del páramo.",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "pedir"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Todavía tienes la anterior en la sangre. Espera."
+      ]
+    },
+    "no_racion": {
+      "texto": "Ya comiste. Lo vi.",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "pedir"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Hay más gente en este puesto, Akari. Vuelve luego."
+      ]
+    },
+    "placa_otra": {
+      "texto": "...Claro que la perdiste.",
+      "opciones": [
+        {
+          "texto": "[Extender la mano]",
+          "si": {
+            "disponible": "tercerimpacto:placa_provisional"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:placa_provisional",
+            "espera": 24000
+          },
+          "ir": "dado"
+        },
+        {
+          "texto": "[Extender la mano] (en {min} min)",
+          "si": {
+            "agotado": "tercerimpacto:placa_provisional"
+          },
+          "ir": "placa_no"
+        }
+      ],
+      "variantes": [
+        "Otra vez. Voy a empezar a descontarte muestras."
+      ]
+    },
+    "placa_no": {
+      "texto": "Acabo de imprimirte una. Búscala.",
+      "opciones": [
+        {
+          "texto": "[Bajar las orejas]",
+          "ir": "pedir"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "charla0": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "El Campo L.",
+          "ir": "t_campo"
+        },
+        {
+          "texto": "La tierra.",
+          "ir": "t_tierra"
+        },
+        {
+          "texto": "¿Por qué te fuiste?",
+          "ir": "t_madre"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "diario"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_campo": {
+      "texto": "No es veneno ni radiación. Es algo que le recuerda a tu cuerpo que puede dejar de tener forma. Por eso el traje, por eso el filtro. Sin excusas.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Si el polvo te sabe a metal, ya llevas demasiado. Busca un pilar o baja bajo tierra."
+      ]
+    },
+    "t_tierra": {
+      "texto": "Hay sustrato sin cristalizar en el fondo de la cuenca de drenaje. Oscuro, húmedo. Si me traes una muestra limpia, tal vez volvamos a sembrar algo.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Tres de cada cuatro muestras mueren. La cuarta es la razón por la que sigo aquí."
+      ]
+    },
+    "t_madre": {
+      "texto": "...Porque alguien tenía que entender lo que habíamos hecho. Y creí que estarías más a salvo sin mí. Me equivoqué en una de las dos cosas.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Hoy no. Esa pregunta necesita un día en el que yo pueda contestarla entera."
+      ]
+    },
+    "charla1": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "Mis orejas.",
+          "ir": "t_gatos"
+        },
+        {
+          "texto": "Misato.",
+          "ir": "t_misato"
+        },
+        {
+          "texto": "Asuka.",
+          "ir": "t_asuka"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "diario"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_gatos": {
+      "texto": "No son un defecto. Oyes cimientos ceder antes que nadie. Úsalas y deja de taparlas cuando estés sola.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Tu audición llega a frecuencias que mis equipos pierden. He tomado notas. No pongas esa cara."
+      ]
+    },
+    "t_misato": {
+      "texto": "Manda como quien no puede permitirse perder a nadie más. No le discutas de frente; dale algo que alimente a su gente.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_asuka": {
+      "texto": "Grita cuando le preocupa algo. Calcula cuánto te grita a ti.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Comparten techo porque se lo pedí. No se lo digas."
+      ]
+    },
+    "charla2": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "No puedo dormir.",
+          "ir": "t_sueño"
+        },
+        {
+          "texto": "La zona roja de cristal.",
+          "ir": "t_nucleo"
+        },
+        {
+          "texto": "La nave del cielo.",
+          "ir": "t_nave"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "diario"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_sueño": {
+      "texto": "Duerme cerca de un brasero, con la puerta cerrada y algo que huela a ti. Y si ves a alguien que no debería estar, no le contestes.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Fumar esa hierba calma, sí. Dormir arregla. No confundas una cosa con la otra."
+      ]
+    },
+    "t_nucleo": {
+      "texto": "El núcleo vitrificado. Ahí el Campo L entra el doble de rápido y las crestas cortan suelas. No vayas sin traje. No vayas, punto.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_nave": {
+      "texto": "Lleva años sin moverse de ahí. Mientras no se mueva, la aldea duerme. Cuando se mueva, no habrá dónde.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Irte]"
         }
       ]
     }

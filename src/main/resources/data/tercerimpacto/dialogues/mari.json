@@ -25,6 +25,10 @@
         {
           "texto": "[Permanecer en silencio]"
         }
+      ],
+      "variantes": [
+        "Uy, esas orejas van planas. Ven, lejos del ruido.",
+        "Estás mirando cosas que no están. Mírame a mí."
       ]
     },
     "saludo": {
@@ -32,17 +36,27 @@
       "opciones": [
         {
           "texto": "[Aceptar la taza]",
+          "si": {
+            "disponible": "tercerimpacto:te_medicado"
+          },
           "efectos": {
+            "dar": "tercerimpacto:te_medicado",
+            "espera": 9600,
             "cordura": 10,
             "confianza": 5
-          }
+          },
+          "ir": "taza"
         },
         {
-          "texto": "[Darle el cuaderno]",
+          "texto": "[Aceptar la taza] (en {min} min)",
           "si": {
-            "en_mano": "tercerimpacto:cuaderno_secreto"
+            "agotado": "tercerimpacto:te_medicado"
           },
-          "ir": "secreto"
+          "ir": "sin_te"
+        },
+        {
+          "texto": "[Sentarte y charlar]",
+          "ir": "charla0"
         },
         {
           "texto": "[Buscar el cuaderno]",
@@ -53,8 +67,21 @@
           "ir": "cuaderno"
         },
         {
-          "texto": "[Permanecer en silencio]"
+          "texto": "[Darle el cuaderno]",
+          "si": {
+            "en_mano": "tercerimpacto:cuaderno_secreto"
+          },
+          "ir": "secreto"
+        },
+        {
+          "texto": "[Algo para los nervios]",
+          "ir": "hierbas"
         }
+      ],
+      "variantes": [
+        "¡Ahí está mi gatita favorita! Bueno, la única.",
+        "Huelo polvo rojo. Has estado paseando donde no debes, ¿eh?",
+        "Siéntate, que el agua ya casi hierve."
       ]
     },
     "cuaderno": {
@@ -78,6 +105,312 @@
             "confianza": 15,
             "bandera": "secreto"
           }
+        }
+      ]
+    },
+    "taza": {
+      "texto": "Despacito, que quema.",
+      "opciones": [
+        {
+          "texto": "[Soplar el vapor]",
+          "ir": "saludo"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Manzanilla, casi. No preguntes por el \"casi\"."
+      ]
+    },
+    "sin_te": {
+      "texto": "La tetera está vacía. Dame un rato.",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "saludo"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Dos tazas seguidas y ronroneas hasta mañana. Luego."
+      ]
+    },
+    "hierbas": {
+      "texto": "Tengo hierba enrollada. No le digas a la doctora de dónde salió.",
+      "opciones": [
+        {
+          "texto": "[Extender la mano]",
+          "si": {
+            "confianza_min": 5,
+            "disponible": "tercerimpacto:cigarrillo_de_hierba"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:cigarrillo_de_hierba",
+            "espera": 7200
+          },
+          "ir": "liado"
+        },
+        {
+          "texto": "[Extender la mano] (en {min} min)",
+          "si": {
+            "confianza_min": 5,
+            "agotado": "tercerimpacto:cigarrillo_de_hierba"
+          },
+          "ir": "sin_hierba"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "saludo"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "liado": {
+      "texto": "Uno. Y siéntate donde corra aire.",
+      "opciones": [
+        {
+          "texto": "[Guardarlo]",
+          "ir": "saludo"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Recién liado. Las penas, de a una bocanada."
+      ]
+    },
+    "sin_hierba": {
+      "texto": "Las hojas todavía se están secando. Paciencia, hermanita.",
+      "opciones": [
+        {
+          "texto": "[Volver]",
+          "ir": "saludo"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "charla0": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "Cántame algo.",
+          "ir": "t_cantar"
+        },
+        {
+          "texto": "El páramo.",
+          "ir": "t_paramo"
+        },
+        {
+          "texto": "Los túneles.",
+          "ir": "t_tuneles"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "saludo"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_cantar": {
+      "texto": "Te la tarareo bajito. Sin letra: las letras hacen pensar.",
+      "opciones": [
+        {
+          "texto": "[Cerrar los ojos]",
+          "efectos": {
+            "cordura": 12
+          },
+          "ir": "saludo"
+        },
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Ni muerta. Bueno... un poquito. Cierra los ojos."
+      ]
+    },
+    "t_paramo": {
+      "texto": "Los coches de cristal son bonitos de lejos. De cerca tienen gente dentro de los recuerdos. No abras puertas.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Si las balizas ámbar parpadean, ahí hubo una barrera de NERV. Suele haber chatarra buena cerca."
+      ]
+    },
+    "t_tuneles": {
+      "texto": "Debajo de las ruinas hay corredores de servicio. Oscuros, mojados, sin polvo rojo. Tus ojos fueron hechos para eso.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Los búnkeres tienen botón fuera. Alguien dejó cosas y no volvió. Mala suerte para él, buena para ti."
+      ]
+    },
+    "charla1": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "¿Cómo era antes?",
+          "ir": "t_antes"
+        },
+        {
+          "texto": "La aldea.",
+          "ir": "t_aldea"
+        },
+        {
+          "texto": "[Mover la cola]",
+          "ir": "t_cola"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "saludo"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_antes": {
+      "texto": "Había estaciones. Ruido de cigarras hasta hartarte. Yo me quejaba. Qué tonta.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Tiendas abiertas de noche. Pan dulce. Gente aburrida. El aburrimiento era un lujo tremendo."
+      ]
+    },
+    "t_aldea": {
+      "texto": "Huele a sopa y a ropa tendida. Nadie te va a disparar ahí. Las luces las colgaron los niños.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_cola": {
+      "texto": "¡Ay, no hagas eso que me derrito! ...Otra vez.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla1"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ],
+      "variantes": [
+        "Eso es un \"te quiero\" en gato. No lo niegues."
+      ]
+    },
+    "charla2": {
+      "texto": "...¿Qué?",
+      "opciones": [
+        {
+          "texto": "Los gigantes.",
+          "ir": "t_unidad"
+        },
+        {
+          "texto": "El cristal rojo.",
+          "ir": "t_nucleo"
+        },
+        {
+          "texto": "Mi pelo.",
+          "ir": "t_pelo"
+        },
+        {
+          "texto": "[Otra cosa…]",
+          "ir": "charla0"
+        },
+        {
+          "texto": "[Volver]",
+          "ir": "saludo"
+        }
+      ],
+      "variantes": [
+        "Dime.",
+        "Te escucho. Con los ojos, al menos."
+      ]
+    },
+    "t_unidad": {
+      "texto": "Mi Unidad descansa. Ella también tiene pesadillas. Cuando suene la sirena, corre hacia abajo, no hacia afuera.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_nucleo": {
+      "texto": "Fui una vez. Volví con las botas hechas tiras y sin ganas de chistes. Imagínate.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Irte]"
+        }
+      ]
+    },
+    "t_pelo": {
+      "texto": "Negro con mechones crema. Te lo corto cuando quieras, pero las orejas no se tocan. Bueno, yo sí.",
+      "opciones": [
+        {
+          "texto": "[Seguir ahí]",
+          "ir": "charla2"
+        },
+        {
+          "texto": "[Irte]"
         }
       ]
     }

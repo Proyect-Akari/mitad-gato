@@ -59,6 +59,47 @@ public final class Contenido {
             BraseroBlock::new,
             () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).lightLevel(s -> 14).noOcclusion());
 
+    public static final DeferredBlock<Block> HORMIGON = BLOQUES.registerSimpleBlock("hormigon",
+            () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> HORMIGON_AGRIETADO = BLOQUES.registerSimpleBlock("hormigon_agrietado",
+            () -> BlockBehaviour.Properties.of().strength(1.6F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> ASFALTO = BLOQUES.registerSimpleBlock("asfalto",
+            () -> BlockBehaviour.Properties.of().strength(1.2F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> ASFALTO_RAYADO = BLOQUES.registerSimpleBlock("asfalto_rayado",
+            () -> BlockBehaviour.Properties.of().strength(1.2F).sound(SoundType.STONE));
+    public static final DeferredBlock<Block> VIGA_OXIDADA = BLOQUES.registerSimpleBlock("viga_oxidada",
+            () -> BlockBehaviour.Properties.of().strength(2.5F).sound(SoundType.IRON));
+    public static final DeferredBlock<Block> BALIZA_NERV = BLOQUES.registerSimpleBlock("baliza_nerv",
+            () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).lightLevel(s -> 10));
+    public static final DeferredBlock<Block> CHATARRA = BLOQUES.registerSimpleBlock("chatarra",
+            () -> BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.IRON));
+    public static final DeferredBlock<Block> CRISTALIZADO = BLOQUES.registerSimpleBlock("cristalizado",
+            () -> BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> SUSTRATO_OSCURO = BLOQUES.registerSimpleBlock("sustrato_oscuro",
+            () -> BlockBehaviour.Properties.of().strength(0.6F).sound(SoundType.ROOTED_DIRT));
+    public static final DeferredBlock<Block> CASCO_NAVE = BLOQUES.registerSimpleBlock("casco_nave",
+            () -> BlockBehaviour.Properties.of().strength(5.0F).sound(SoundType.METAL));
+    public static final DeferredBlock<Block> CASCO_NAVE_FRANJA = BLOQUES.registerSimpleBlock("casco_nave_franja",
+            () -> BlockBehaviour.Properties.of().strength(5.0F).sound(SoundType.METAL));
+    public static final DeferredBlock<Block> LUZ_NAVE = BLOQUES.registerSimpleBlock("luz_nave",
+            () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.GLASS).lightLevel(s -> 15));
+    public static final DeferredBlock<Block> LONA = BLOQUES.registerSimpleBlock("lona",
+            () -> BlockBehaviour.Properties.of().strength(0.4F).sound(SoundType.WOOL));
+    public static final DeferredBlock<Block> VIDRIO_ROJO = BLOQUES.registerSimpleBlock("vidrio_rojo",
+            () -> BlockBehaviour.Properties.of().strength(0.4F).sound(SoundType.GLASS).lightLevel(s -> 5).noOcclusion());
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> TUBERIA = BLOQUES.registerBlock("tuberia",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, () -> BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> CABLE = BLOQUES.registerBlock("cable",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, () -> BlockBehaviour.Properties.of().strength(0.3F).sound(SoundType.WOOL).noOcclusion().noCollision());
+    public static final DeferredBlock<Block> GUIRNALDA = BLOQUES.registerSimpleBlock("guirnalda",
+            () -> BlockBehaviour.Properties.of().strength(0.2F).sound(SoundType.LANTERN).lightLevel(s -> 12).noOcclusion().noCollision());
+    public static final DeferredBlock<com.tercerimpacto.campo.CortinaBlock> CORTINA = BLOQUES.registerBlock("cortina_anti_l",
+            com.tercerimpacto.campo.CortinaBlock::new, () -> BlockBehaviour.Properties.of().strength(0.3F).sound(SoundType.GLASS).lightLevel(s -> 6).noOcclusion().noCollision());
+
+    public static final DeferredItem<Item> FILTRO = ITEMS.registerItem("filtro_activo", Item::new,
+            () -> new Item.Properties().durability(600));
+    public static final DeferredItem<Item> COMPONENTE = ITEMS.registerSimpleItem("componente_electronico");
+
     public static final DeferredItem<RemedioItem> RACION = ITEMS.registerItem("racion_caliente",
             p -> new RemedioItem(p, 15, 0),
             () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8F).alwaysEdible().build()));
@@ -98,6 +139,24 @@ public final class Contenido {
 
     static {
         Ropa.cargar();
+        ITEMS.registerSimpleBlockItem(HORMIGON);
+        ITEMS.registerSimpleBlockItem(HORMIGON_AGRIETADO);
+        ITEMS.registerSimpleBlockItem(ASFALTO);
+        ITEMS.registerSimpleBlockItem(ASFALTO_RAYADO);
+        ITEMS.registerSimpleBlockItem(VIGA_OXIDADA);
+        ITEMS.registerSimpleBlockItem(BALIZA_NERV);
+        ITEMS.registerSimpleBlockItem(CHATARRA);
+        ITEMS.registerSimpleBlockItem(CRISTALIZADO);
+        ITEMS.registerSimpleBlockItem(SUSTRATO_OSCURO);
+        ITEMS.registerSimpleBlockItem(CASCO_NAVE);
+        ITEMS.registerSimpleBlockItem(CASCO_NAVE_FRANJA);
+        ITEMS.registerSimpleBlockItem(LUZ_NAVE);
+        ITEMS.registerSimpleBlockItem(LONA);
+        ITEMS.registerSimpleBlockItem(VIDRIO_ROJO);
+        ITEMS.registerSimpleBlockItem(TUBERIA);
+        ITEMS.registerSimpleBlockItem(CABLE);
+        ITEMS.registerSimpleBlockItem(GUIRNALDA);
+        ITEMS.registerSimpleBlockItem(CORTINA);
         ITEMS.registerSimpleBlockItem(SAL_ROJA);
         ITEMS.registerSimpleBlockItem(BRASERO);
         ITEMS.registerSimpleBlockItem(TIERRA_ROJA);

@@ -31,7 +31,12 @@ final class PruebaCliente {
             mc.setScreen(null);
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
-        if (ticks >= 720) mc.player.setXRot(20);
+        if (ticks >= 720 && ticks < 800) mc.player.setXRot(20);
+        if (ticks == 820) {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
         if (ticks == 780) marca("ESCENA 5");
     }
 

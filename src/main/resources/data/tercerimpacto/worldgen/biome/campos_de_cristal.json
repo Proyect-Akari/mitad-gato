@@ -3,10 +3,31 @@
   "temperature": 2.0,
   "downfall": 0.0,
   "attributes": {
-    "minecraft:visual/sky_color": "#8c1f1f",
-    "minecraft:visual/fog_color": "#a8342c",
+    "minecraft:visual/sky_color": "#7a1420",
+    "minecraft:visual/fog_color": "#8e1f28",
+    "minecraft:visual/fog_start_distance": 4.0,
+    "minecraft:visual/fog_end_distance": 90.0,
+    "minecraft:visual/water_fog_color": "#3a0508",
     "minecraft:visual/cloud_color": "#cc5a1210",
-    "minecraft:visual/water_fog_color": "#3a0508"
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "minecraft:dust",
+          "color": 11872300,
+          "scale": 1.0
+        },
+        "probability": 0.01
+      }
+    ],
+    "minecraft:audio/ambient_sounds": {
+      "loop": "minecraft:ambient.soul_sand_valley.loop",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    }
   },
   "effects": {
     "water_color": "#8a1016",
@@ -67,12 +88,11 @@
       "minecraft:disk_gravel"
     ],
     [],
-    [
-      "minecraft:spring_water",
-      "minecraft:spring_lava"
-    ],
     [],
-    []
+    [],
+    [
+      "tercerimpacto:nave"
+    ]
   ],
   "creature_spawn_probability": 0.0,
   "spawners": {

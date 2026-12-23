@@ -3,6 +3,17 @@
     "tercerimpacto:roca_petrificada",
     "tercerimpacto:cristal_l",
     "tercerimpacto:pilar_anti_l",
-    "tercerimpacto:brasero"
+    "tercerimpacto:brasero",
+    "tercerimpacto:hormigon",
+    "tercerimpacto:hormigon_agrietado",
+    "tercerimpacto:asfalto",
+    "tercerimpacto:asfalto_rayado",
+    "tercerimpacto:viga_oxidada",
+    "tercerimpacto:baliza_nerv",
+    "tercerimpacto:chatarra",
+    "tercerimpacto:cristalizado",
+    "tercerimpacto:casco_nave",
+    "tercerimpacto:casco_nave_franja",
+    "tercerimpacto:tuberia"
   ]
 }

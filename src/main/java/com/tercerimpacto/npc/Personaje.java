@@ -178,9 +178,9 @@ public class Personaje extends PathfinderMob {
     }
 
     private void regalar(ServerPlayer jugadora, Item item, String frase) {
-        Relacion r = relacion(jugadora);
-        if (level().getGameTime() - r.ultimoRegalo < 24000) return;
-        r.ultimoRegalo = level().getGameTime();
+        // Misma espera que en los diálogos.
+        String clave = rol().id + ":" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+        if (!com.tercerimpacto.dialogo.Esperas.usar(jugadora, clave, 12000)) return;
         jugadora.getInventory().placeItemBackInInventory(new ItemStack(item));
         decir(jugadora, frase);
     }

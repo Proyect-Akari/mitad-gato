@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:string",
+    "minecraft:torch",
+    "tercerimpacto:componente_electronico"
+  ],
+  "result": {
+    "id": "tercerimpacto:guirnalda",
+    "count": 4
+  }
+}

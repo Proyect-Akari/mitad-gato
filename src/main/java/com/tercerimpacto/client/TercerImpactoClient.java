@@ -79,7 +79,8 @@ public class TercerImpactoClient {
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers evento) {
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
-        Contenido.PERSONAJES.values().forEach(t -> evento.registerEntityRenderer(t.get(), PersonajeRenderer::new));
+        Contenido.PERSONAJES.forEach((rol, t) -> evento.registerEntityRenderer(t.get(),
+                contexto -> new PersonajeRenderer(contexto, rol != com.tercerimpacto.npc.Rol.GUARDIA)));
     }
 
     private static void capas(EntityRenderersEvent.AddLayers evento) {

@@ -16,8 +16,9 @@ public class PersonajeRenderer extends HumanoidMobRenderer<Personaje, PersonajeR
         Identifier textura;
     }
 
-    public PersonajeRenderer(EntityRendererProvider.Context contexto) {
-        super(contexto, new HumanoidModel<>(contexto.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+    public PersonajeRenderer(EntityRendererProvider.Context contexto, boolean brazosFinos) {
+        super(contexto, new HumanoidModel<>(contexto.bakeLayer(
+                brazosFinos ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER)), 0.5F);
     }
 
     @Override
