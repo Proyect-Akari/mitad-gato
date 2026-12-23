@@ -45,6 +45,10 @@ public class TercerImpacto {
             e.put(Contenido.VTOL.get(), com.tercerimpacto.vehiculo.Vtol.atributos().build());
         });
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.npc.Registro::tick);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.npc.Poblacion::tick);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.npc.Poblacion::sinMonstruos);
+        modBus.addListener((EntityAttributeCreationEvent e) ->
+                e.put(Contenido.HABITANTE.get(), com.tercerimpacto.npc.Habitante.atributos().build()));
         NeoForge.EVENT_BUS.addListener(Inicio::entrar);
         NeoForge.EVENT_BUS.addListener(Inicio::tick);
         NeoForge.EVENT_BUS.addListener(Inicio::botin);

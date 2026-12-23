@@ -175,6 +175,11 @@ public final class Contenido {
                     com.tercerimpacto.vehiculo.Vtol::new, MobCategory.MISC).sized(3.0F, 1.8F).clientTrackingRange(12)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("vtol"))));
 
+    public static final Supplier<EntityType<com.tercerimpacto.npc.Habitante>> HABITANTE = ENTIDADES.register(
+            "habitante", () -> EntityType.Builder.<com.tercerimpacto.npc.Habitante>of(
+                    com.tercerimpacto.npc.Habitante::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("habitante"))));
+
     public static final Map<Rol, Supplier<EntityType<Personaje>>> PERSONAJES = new EnumMap<>(Rol.class);
 
     static {

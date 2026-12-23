@@ -92,5 +92,6 @@
   "block.tercerimpacto.lampara_uv": "UV lamp",
   "block.tercerimpacto.naranjo": "Orange tree",
   "entity.tercerimpacto.todoterreno": "WILLE 4x4",
-  "entity.tercerimpacto.vtol": "WILLE VTOL"
+  "entity.tercerimpacto.vtol": "WILLE VTOL",
+  "entity.tercerimpacto.habitante": "Habitante de WILLE"
 }

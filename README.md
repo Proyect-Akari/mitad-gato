@@ -54,6 +54,7 @@ El **filtro activo** (hierro + carbón + componente electrónico) protege mientr
 - **Celular:** se entrega la primera vez que entras. Llama a los personajes, hace que te sigan, esperen o queden libres, pide suministros y te sube o baja de la nave. Si lo pierdes: 2 componentes, 1 lingote de hierro y 1 redstone (mira la receta en el juego).
 - **Personajes:** hay uno solo de cada uno; si muere, vuelve a los 5 minutos. Asuka, Mari y quien te siga te defienden de los monstruos.
 - **Tierra:** el neutralizador limpia 3x3 de suelo contaminado para poder plantar. Los naranjos salen de las bóvedas botánicas.
-- **Nave:** flota sobre la Primera Aldea de WILLE. `/locate biome tercerimpacto:aldea_wille` para encontrarla a pie.
+- **Aldea y nave:** hay una sola de cada una. Las coordenadas salen al entrar por primera vez; el celular te sube a la nave desde cualquier lugar.
+- **Habitantes (0.6.0):** la aldea y la nave tienen gente con oficios que junta material, fabrica y descansa. No están en el celular.
 - **Vehículos:** el VTOL deja suministros; el 4x4 se desbloquea con la confianza de Misato (40).
 - Las estructuras nuevas solo aparecen en terreno que no hayas explorado.

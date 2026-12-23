@@ -20,7 +20,6 @@ public final class Decorados {
         nuevo("tuneles", Tuneles::dibujar);
         nuevo("canones", Canones::dibujar);
         nuevo("frontera", Asentamiento::frontera);
-        nuevo("aldea", Asentamiento::aldea);
         nuevo("nave", Nave::dibujar);
     }
 

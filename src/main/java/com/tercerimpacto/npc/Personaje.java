@@ -93,7 +93,11 @@ public class Personaje extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
         goalSelector.addGoal(3, new SeguirGoal());
-        goalSelector.addGoal(4, new RutinaGoal());
+        // Cuando están libres, buscan material y fabrican cosas.
+        goalSelector.addGoal(4, new TareaGoal(this, this::oficio, () -> sector,
+                () -> rol() != Rol.GUARDIA && getTarget() == null && ficha().modo == Registro.Modo.LIBRE
+                        && (rutina == Rutina.TRABAJO || rutina == Rutina.PATRULLA)));
+        goalSelector.addGoal(5, new RutinaGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Monster.class, true) {
@@ -102,6 +106,16 @@ public class Personaje extends PathfinderMob {
                 return rol().combate && super.canUse();
             }
         });
+    }
+
+    private Oficio oficio() {
+        return switch (rol()) {
+            case RITSUKO -> Oficio.MEDICA;
+            case MISATO -> Oficio.OPERADORA;
+            case ASUKA -> Oficio.MECANICO;
+            case MARI -> Oficio.LENADOR;
+            default -> Oficio.SOLDADO;
+        };
     }
 
     private Registro.Ficha ficha() {

@@ -65,7 +65,7 @@ final class Prueba {
         if (ticks >= 900) recorrido(j, ticks - 900);
     }
 
-    private static final String[] PARADAS = {"desfile", "celular", "puesto", "aldea", "invernadero", "boveda", "vehiculos", "nave"};
+    private static final String[] PARADAS = {"desfile", "celular", "puesto", "aldea", "invernadero", "pasillo", "vehiculos", "nave"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
     private static BlockPos plataforma;
@@ -133,19 +133,6 @@ final class Prueba {
                 nivel.getChunk(p.getX() >> 4, p.getZ() >> 4);
                 return new BlockPos(p.getX(), nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), p.getZ());
             }
-            case "boveda": {
-                BlockPos p = adentro(nivel, "paramo_rojo", bioma(nivel, "paramo_rojo", origen));
-                if (p == null) return null;
-                int bx = Math.floorDiv(p.getX(), 80), bz = Math.floorDiv(p.getZ(), 80);
-                for (int a = -2; a <= 2; a++) {
-                    for (int b = -2; b <= 2; b++) {
-                        BlockPos cofre = new BlockPos((bx + a) * 80 + 33, 41, (bz + b) * 80 + 35);
-                        nivel.getChunk(cofre.getX() >> 4, cofre.getZ() >> 4);
-                        if (nivel.getBlockState(cofre).is(Blocks.CHEST)) return cofre;
-                    }
-                }
-                return null;
-            }
             default: return com.tercerimpacto.mundo.Nave.cercana(nivel, origen).orElse(null);
         }
     }
@@ -157,18 +144,12 @@ final class Prueba {
                 if (cargado) com.tercerimpacto.mundo.Puesto.construir(nivel, meta);
                 j.connection.teleport(x + 3.5, meta.getY() + 0.3, z + 2.5, 130, 18);
             }
-            case "boveda" -> j.connection.teleport(x + 4.8, 41.2, z + 0.5, 90, 18);
-            case "invernadero" -> j.connection.teleport(x + 0.5, meta.getY() + 8, z - 3.5, 160, 28);
-            case "nave" -> j.connection.teleport(x + 60.5, meta.getY() - 24, z + 60.5, 135, -18);
+            case "pasillo" -> j.connection.teleport(x - 40.5, meta.getY() + 15, z + 0.5, -90, 8);
+            case "invernadero" -> j.connection.teleport(x + 14.5, meta.getY() + 8, z + 5.5, -35, 28);
+            case "nave" -> j.connection.teleport(x + 100.5, meta.getY() - 20, z + 120.5, 140, -8);
             case "aldea" -> {
-                int y = 80;
-                if (cargado) {
-                    nivel.getChunk(x >> 4, z >> 4);
-                    // Altura del terreno sin contar la nave que flota encima.
-                    y = nivel.getChunkSource().getGenerator().getBaseHeight(x - 24, z + 28,
-                            Heightmap.Types.WORLD_SURFACE_WG, nivel, nivel.getChunkSource().randomState());
-                }
-                j.connection.teleport(x - 24.5, y + 15, z + 28.5, -135, 26);
+                int y = com.tercerimpacto.mundo.Sitio.centro(nivel).map(BlockPos::getY).orElse(80);
+                j.connection.teleport(x - 40.5, y + 30, z + 46.5, -138, 33);
             }
             case "vehiculos" -> j.connection.teleport(meta.getX() + 0.5, meta.getY() + 2, meta.getZ() + 12.5, 180, 14);
             default -> j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);

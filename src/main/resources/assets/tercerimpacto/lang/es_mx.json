@@ -92,5 +92,6 @@
   "block.tercerimpacto.lampara_uv": "Lámpara UV",
   "block.tercerimpacto.naranjo": "Naranjo",
   "entity.tercerimpacto.todoterreno": "Blindado 4x4 de WILLE",
-  "entity.tercerimpacto.vtol": "VTOL de WILLE"
+  "entity.tercerimpacto.vtol": "VTOL de WILLE",
+  "entity.tercerimpacto.habitante": "Habitante de WILLE"
 }

@@ -86,6 +86,7 @@ public class TercerImpactoClient {
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers evento) {
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
+        evento.registerEntityRenderer(Contenido.HABITANTE.get(), HabitanteRenderer::new);
         evento.registerEntityRenderer(Contenido.TODOTERRENO.get(),
                 c -> new VehiculoRenderer<>(c, VehiculoRenderer.COCHE, "todoterreno"));
         evento.registerEntityRenderer(Contenido.VTOL.get(), c -> new VehiculoRenderer<>(c, VehiculoRenderer.AVION, "vtol"));

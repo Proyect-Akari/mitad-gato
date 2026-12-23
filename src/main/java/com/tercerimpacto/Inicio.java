@@ -19,12 +19,15 @@ public final class Inicio {
         j.setData(Datos.INICIADA, true);
         j.getInventory().placeItemBackInInventory(new ItemStack(Contenido.CELULAR.get()));
         j.getInventory().placeItemBackInInventory(new ItemStack(Contenido.FILTRO.get()));
+        com.tercerimpacto.mundo.Sitio.centro((ServerLevel) j.level()).ifPresent(c -> j.displayClientMessage(
+                Component.literal("La aldea de WILLE está en x " + c.getX() + ", z " + c.getZ() + "."), false));
     }
 
     /** El puesto se levanta cuando la jugadora ya está en el suelo del Páramo. */
     public static void tick(PlayerTickEvent.Post evento) {
         if (!(evento.getEntity() instanceof ServerPlayer j) || j.tickCount != 60) return;
         if (System.getenv("TI_PRUEBA") != null || j.getData(Datos.PUESTO) || j.isSpectator()) return;
+        if (com.tercerimpacto.mundo.Sitio.dentro((ServerLevel) j.level(), j.blockPosition())) return;
         ServerLevel nivel = (ServerLevel) j.level();
         String bioma = nivel.getBiome(j.blockPosition()).getRegisteredName();
         if (!bioma.startsWith(TercerImpacto.MOD_ID)) return;
