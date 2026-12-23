@@ -25,7 +25,8 @@ Fan mod en desarrollo por fases. Va solo en la carpeta `mods`, sin otras librer�
 - Clic derecho para hablar. Los diálogos están en `data/tercerimpacto/dialogues/`.
 - Tienen horario, memoria y confianza. Guardias y Misato aturden a intrusas (nunca matan).
 - Pasás con la placa biométrica, o con gorra y bufanda puestas más la placa provisional.
-- Skins: son provisorias. Para usar las tuyas, un paquete de recursos con `assets/tercerimpacto/textures/entity/npc/<nombre>.png`.
+- Muchos temas de charla y frases al azar. Los regalos tienen espera: ración 5 min, hierba 6, té 8; filtro, calcetines y placa de repuesto 20.
+- Skins: fan skins de Planet Minecraft aportadas para este proyecto; el crédito es de sus autores. Se pueden cambiar con un paquete de recursos.
 
 ## Fumar y cordura
 Mantené clic derecho con el cigarrillo (3 s): la cordura vuelve a 100. Bajo 25 % la cámara tiembla y la visión se cierra.
@@ -33,3 +34,17 @@ Mantené clic derecho con el cigarrillo (3 s): la cordura vuelve a 100. Bajo 25 
 ## Rasgos felinos
 - **H**: transformarte / volver (orejas, cola, visión nocturna).
 - **R**: cuatro patas / dos patas (+25 % velocidad, salto ~1,6 bloques).
+
+## Furia
+Con menos de 60 de cordura suben la velocidad (hasta +40 %), el daño (hasta +6) y la velocidad de ataque (hasta +25 %). El máximo llega en 10.
+
+## Biomas (Fase 4)
+Requieren un mundo nuevo.
+- **Páramo Rojo:** polvo, viento, coches y edificios cristalizados, vigas.
+- **Ruinas de Tokio-3:** hormigón caído, carreteras partidas, barreras con balizas, chatarra.
+- **Embalse:** cañones de hormigón; en el fondo no hay Campo L y bajo el sedimento hay Sustrato Oscuro.
+- **Túneles:** a y=40 bajo las zonas rojas, en rejilla de 80 bloques, con pozos (marcados con balizas) y búnkeres.
+- **Bosque Recuperado** y **Aldea de WILLE:** sin contaminación, cortina Anti-L en la frontera, nave sobre la aldea.
+- **Núcleo Vitrificado:** el Campo L entra el doble, tormentas y crestas de cristal.
+
+El **filtro activo** (hierro + carbón + componente electrónico) protege mientras esté en el inventario: 10 minutos, 5 en el núcleo.
