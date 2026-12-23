@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 final class PruebaCliente {
     private static int ticks;
     private static int dialogo;
+    private static int celular;
 
     static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -27,6 +28,7 @@ final class PruebaCliente {
         if (ticks == 420) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (ticks == 440) marca("ESCENA 3");
         if (ticks == 520) mc.options.keyUse.setDown(false);
+        if (mc.screen instanceof CelularScreen && ++celular > 400) mc.setScreen(null);
         // La captura del diálogo espera a que la pantalla esté realmente abierta.
         if (dialogo == 0 && (mc.screen instanceof DialogoScreen || ticks >= 850)) dialogo = ticks;
         if (dialogo > 0 && ticks == dialogo + 80) marca("ESCENA 4");

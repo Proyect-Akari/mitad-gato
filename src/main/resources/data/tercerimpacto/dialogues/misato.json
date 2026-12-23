@@ -210,6 +210,25 @@
           "ir": "sin_equipo"
         },
         {
+          "texto": "[Pedir el 4x4]",
+          "ir": "entregado",
+          "si": {
+            "confianza_min": 40,
+            "disponible": "tercerimpacto:llave_4x4"
+          },
+          "efectos": {
+            "dar": "tercerimpacto:llave_4x4",
+            "espera": 24000
+          }
+        },
+        {
+          "texto": "[Preguntar por el 4x4]",
+          "ir": "sin_coche",
+          "si": {
+            "confianza_max": 39
+          }
+        },
+        {
           "texto": "[Volver]",
           "ir": "cachorro"
         }
@@ -385,6 +404,18 @@
       ],
       "variantes": [
         "Cuando acabe esto. Pon el agua si quieres ayudar."
+      ]
+    },
+    "sin_coche": {
+      "texto": "El blindado no es un juguete. Demuéstrame que vuelves viva unas cuantas veces y te doy la llave.",
+      "opciones": [
+        {
+          "texto": "[Asentir apenas]",
+          "ir": "cachorro"
+        },
+        {
+          "texto": "[Irte]"
+        }
       ]
     }
   }

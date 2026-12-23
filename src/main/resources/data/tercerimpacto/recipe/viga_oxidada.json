@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "tercerimpacto:roca_petrificada",
+    "tercerimpacto:roca_petrificada"
+  ],
+  "result": {
+    "id": "tercerimpacto:viga_oxidada",
+    "count": 4
+  }
+}

@@ -38,11 +38,17 @@ final class Tuneles {
                 boolean corredor = Math.abs(dx) <= 2 || Math.abs(dz) <= 2;
                 boolean bunker = dx >= 2 && dx <= 8 && dz >= 2 && dz <= 8 && l.azar(cx, cz, 1) < 0.45;
                 boolean pozo = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 && l.azar(cx, cz, 2) < 0.6;
-                if (!corredor && !bunker || !l.contaminado(x, z)) continue;
+                // Bóveda botánica sellada, en el cuadrante opuesto al búnker.
+                boolean boveda = dx <= -2 && dx >= -8 && dz <= -2 && dz >= -8 && l.azar(cx, cz, 9) < 0.3;
+                if (!corredor && !bunker && !boveda || !l.contaminado(x, z)) continue;
                 // En las cuencas bajas el túnel quedaría a la vista: ahí se corta.
                 if (l.suelo(x, z) < PISO + 9) continue;
                 if (bunker) sala(l, x, z, dx, dz);
-                if (corredor && !(bunker && dx >= 3 && dz >= 3)) pasillo(l, x, z, dx, dz, bunker, aire);
+                if (boveda) boveda(l, x, z, dx, dz);
+                if (corredor && !(bunker && dx >= 3 && dz >= 3) && !(boveda && dx <= -3 && dz <= -3)) {
+                    pasillo(l, x, z, dx, dz, bunker || boveda, aire);
+                    compuerta(l, x, z, dx, dz);
+                }
                 if (pozo) escalera(l, x, z, dx, dz);
             }
         }
@@ -108,6 +114,44 @@ final class Tuneles {
         if (dx == 4 && dz == 7) l.poner(x, PISO + 1, z, Blocks.BARREL.defaultBlockState());
         if (dx == 5 && dz == 7) l.poner(x, PISO + 1, z, Blocks.CRAFTING_TABLE.defaultBlockState());
         if ((dx == 4 || dx == 5) && dz == 7) l.poner(x, PISO + 2, z, Contenido.CHATARRA.get().defaultBlockState());
+    }
+
+    /** Compuertas abiertas a 20 bloques de cada cruce, listas para trabarlas. */
+    private static void compuerta(Lienzo l, int x, int z, int dx, int dz) {
+        boolean alX = dx == 20 && Math.abs(dz) <= 1, alZ = dz == 20 && Math.abs(dx) <= 1;
+        if (!alX && !alZ) return;
+        BlockState hoja = Contenido.COMPUERTA.get().defaultBlockState()
+                .setValue(DoorBlock.FACING, alX ? Direction.EAST : Direction.SOUTH).setValue(DoorBlock.OPEN, true);
+        l.poner(x, PISO + 1, z, hoja);
+        l.poner(x, PISO + 2, z, hoja.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        l.poner(x, PISO + 3, z, Contenido.VIGA_OXIDADA.get().defaultBlockState());
+    }
+
+    /** Bóveda botánica: luz violeta, naranjos injertados y semillas intactas. */
+    private static void boveda(Lienzo l, int x, int z, int dx, int dz) {
+        boolean pared = dx == -2 || dx == -8 || dz == -2 || dz == -8;
+        l.poner(x, PISO, z, muro(l, x, PISO, z));
+        l.poner(x, PISO + 4, z, muro(l, x, PISO + 4, z));
+        for (int y = PISO + 1; y <= PISO + 3; y++) {
+            l.poner(x, y, z, pared ? muro(l, x, y, z) : Blocks.CAVE_AIR.defaultBlockState());
+        }
+        if (dx == -2 && dz == -5) {
+            BlockState puerta = Contenido.COMPUERTA.get().defaultBlockState().setValue(DoorBlock.FACING, Direction.WEST);
+            l.poner(x, PISO + 1, z, puerta);
+            l.poner(x, PISO + 2, z, puerta.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        }
+        if ((dz == -7 || dz == -3) && dx <= -4 && dx >= -7) {
+            l.poner(x, PISO, z, Blocks.FARMLAND.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7));
+            l.poner(x, PISO + 1, z, Contenido.NARANJO.get().defaultBlockState()
+                    .setValue(com.tercerimpacto.tierra.NaranjoBlock.EDAD, Math.floorMod(x, 2) == 0 ? 3 : 2));
+            l.poner(x, PISO + 4, z, Contenido.LAMPARA_UV.get().defaultBlockState());
+        }
+        if (dx == -7 && dz == -5) {
+            l.poner(x, PISO + 1, z, Blocks.CHEST.defaultBlockState());
+            RandomizableContainer.setBlockEntityLootTable(l.nivel(), l.nivel().getRandom(), new BlockPos(x, PISO + 1, z),
+                    ResourceKey.create(Registries.LOOT_TABLE, TercerImpacto.id("chests/boveda")));
+        }
     }
 
     /** Pozo de acceso con escalera de mano hasta la superficie. */

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "tercerimpacto:casco_nave",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "tercerimpacto:casco_nave_franja",
+    "count": 1
+  }
+}

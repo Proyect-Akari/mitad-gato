@@ -14,6 +14,8 @@
     "tercerimpacto:cristalizado",
     "tercerimpacto:casco_nave",
     "tercerimpacto:casco_nave_franja",
-    "tercerimpacto:tuberia"
+    "tercerimpacto:tuberia",
+    "tercerimpacto:compuerta",
+    "tercerimpacto:ascensor"
   ]
 }

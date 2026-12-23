@@ -76,5 +76,21 @@
   "biome.tercerimpacto.nucleo_vitrificado": "Vitrified core",
   "item.tercerimpacto.filtro_activo": "Active filter",
   "item.tercerimpacto.componente_electronico": "Electronic part",
-  "mensaje.tercerimpacto.tormenta": "An L-particle storm rises."
+  "mensaje.tercerimpacto.tormenta": "An L-particle storm rises.",
+  "item.tercerimpacto.celular": "WILLE phone",
+  "item.tercerimpacto.neutralizador": "Soil neutralizer",
+  "item.tercerimpacto.naranja": "Orange",
+  "item.tercerimpacto.lata_de_cerveza": "Beer can",
+  "item.tercerimpacto.barra_de_valvula": "Corroded valve bar",
+  "item.tercerimpacto.llave_4x4": "4x4 key",
+  "item.tercerimpacto.reproductor_sdat": "SDAT player",
+  "item.tercerimpacto.semillas_selladas": "Sealed seeds",
+  "item.tercerimpacto.insignia_nerv": "NERV insignia",
+  "item.tercerimpacto.esqueje_naranjo": "Orange rootstock",
+  "block.tercerimpacto.compuerta": "Viaduct gate",
+  "block.tercerimpacto.ascensor": "Boarding pad",
+  "block.tercerimpacto.lampara_uv": "UV lamp",
+  "block.tercerimpacto.naranjo": "Orange tree",
+  "entity.tercerimpacto.todoterreno": "WILLE 4x4",
+  "entity.tercerimpacto.vtol": "WILLE VTOL"
 }

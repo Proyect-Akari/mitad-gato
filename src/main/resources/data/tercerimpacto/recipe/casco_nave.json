@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "tercerimpacto:viga_oxidada",
+    "tercerimpacto:viga_oxidada"
+  ],
+  "result": {
+    "id": "tercerimpacto:casco_nave",
+    "count": 4
+  }
+}

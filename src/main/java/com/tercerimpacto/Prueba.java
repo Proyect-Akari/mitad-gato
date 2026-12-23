@@ -65,7 +65,7 @@ final class Prueba {
         if (ticks >= 900) recorrido(j, ticks - 900);
     }
 
-    private static final String[] PARADAS = {"desfile", "ruinas", "frontera", "aldea", "nucleo", "embalse", "tunel", "nave"};
+    private static final String[] PARADAS = {"desfile", "celular", "puesto", "aldea", "invernadero", "boveda", "vehiculos", "nave"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
     private static BlockPos plataforma;
@@ -76,14 +76,27 @@ final class Prueba {
         if (parada >= PARADAS.length) return;
         ServerLevel nivel = (ServerLevel) j.level();
         int fase = t % ESPERA;
+        String nombre = PARADAS[parada];
         if (fase == 0) {
             j.setGameMode(GameType.SPECTATOR);
-            nivel.setDayTime(PARADAS[parada].equals("aldea") ? 12300 : 6000);
-            meta = buscar(nivel, PARADAS[parada]);
-            LOG.info("PARADA {} en {}", PARADAS[parada], meta);
-            if (meta != null) mirar(j, nivel, PARADAS[parada], false);
+            nivel.setDayTime(nombre.equals("aldea") ? 12300 : 6000);
+            meta = buscar(nivel, nombre);
+            LOG.info("PARADA {} en {}", nombre, meta);
+            if (meta != null) mirar(j, nivel, nombre, false);
         }
-        if (fase == 120 && meta != null) mirar(j, nivel, PARADAS[parada], true);
+        if (fase == 120 && meta != null) mirar(j, nivel, nombre, true);
+        if (fase == 100 && nombre.equals("celular")) {
+            j.getInventory().placeItemBackInInventory(new ItemStack(Contenido.CELULAR.get()));
+            com.tercerimpacto.celular.Celular.abrir(j);
+        }
+        if (fase == 200 && nombre.equals("vehiculos") && meta != null) {
+            BlockPos p = plataforma.offset(-4, 0, 3);
+            Contenido.TODOTERRENO.get().spawn(nivel, p, EntitySpawnReason.COMMAND);
+            var v = com.tercerimpacto.vehiculo.Vtol.enviar(j);
+            if (v != null) v.snapTo(plataforma.getX() + 3, plataforma.getY() + 3, plataforma.getZ() - 3, 45, 0);
+            var asuka = com.tercerimpacto.npc.Registro.traer(nivel, Rol.ASUKA, plataforma.offset(0, 0, 3));
+            if (asuka != null) asuka.ordenar(j, com.tercerimpacto.npc.Registro.Modo.SEGUIR);
+        }
         if (fase == ESPERA - 60) LOG.info("ESCENA {}", parada + 5);
     }
 
@@ -113,71 +126,50 @@ final class Prueba {
     private static BlockPos buscar(ServerLevel nivel, String parada) {
         BlockPos origen = new BlockPos(0, 70, 0);
         switch (parada) {
-            case "desfile": return plataforma;
-            case "ruinas": return bioma(nivel, "ruinas_tokio3", origen);
-            case "nucleo": return bioma(nivel, "nucleo_vitrificado", origen);
-            case "embalse": {
-                BlockPos p = adentro(nivel, "embalse", bioma(nivel, "embalse", origen));
+            case "desfile", "celular", "vehiculos": return plataforma;
+            case "puesto": {
+                BlockPos p = adentro(nivel, "paramo_rojo", bioma(nivel, "paramo_rojo", origen));
                 if (p == null) return null;
-                int desvio = Math.floorMod(p.getX() + (int) Math.round(9 * Math.sin(p.getZ() / 31.0)), 56) - 28;
-                return p.offset(-desvio, 0, 0);
+                nivel.getChunk(p.getX() >> 4, p.getZ() >> 4);
+                return new BlockPos(p.getX(), nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), p.getZ());
             }
-            case "tunel": {
-                BlockPos p = bioma(nivel, "ruinas_tokio3", origen);
+            case "boveda": {
+                BlockPos p = adentro(nivel, "paramo_rojo", bioma(nivel, "paramo_rojo", origen));
                 if (p == null) return null;
-                return new BlockPos(Math.floorDiv(p.getX(), 80) * 80 + 40, 41, Math.floorDiv(p.getZ(), 80) * 80 + 30);
-            }
-            case "aldea": {
-                BlockPos p = bioma(nivel, "aldea_wille", origen);
-                return p == null ? null : p.offset(24, 0, 24);
-            }
-            case "nave": {
-                var generador = nivel.getChunkSource().getGenerator();
-                for (int r = 0; r < 12; r++) {
-                    for (int x = -r; x <= r; x++) {
-                        for (int z = -r; z <= r; z++) {
-                            var c = com.tercerimpacto.mundo.Nave.centro(nivel, generador, x, z);
-                            if (c.isPresent()) return c.get();
-                        }
+                int bx = Math.floorDiv(p.getX(), 80), bz = Math.floorDiv(p.getZ(), 80);
+                for (int a = -2; a <= 2; a++) {
+                    for (int b = -2; b <= 2; b++) {
+                        BlockPos cofre = new BlockPos((bx + a) * 80 + 33, 41, (bz + b) * 80 + 35);
+                        nivel.getChunk(cofre.getX() >> 4, cofre.getZ() >> 4);
+                        if (nivel.getBlockState(cofre).is(Blocks.CHEST)) return cofre;
                     }
                 }
                 return null;
             }
-            default: {
-                BlockPos p = bioma(nivel, "bosque_recuperado", origen);
-                if (p == null) return null;
-                TagKey<Biome> sucio = TagKey.create(Registries.BIOME, TercerImpacto.id("contaminado"));
-                for (int d = 0; d < 1200; d += 2) {
-                    if (nivel.getBiome(p.offset(d, 0, 0)).is(sucio)) return p.offset(d, 0, 0);
-                    if (nivel.getBiome(p.offset(-d, 0, 0)).is(sucio)) return p.offset(-d, 0, 0);
-                }
-                return p;
-            }
+            default: return com.tercerimpacto.mundo.Nave.cercana(nivel, origen).orElse(null);
         }
     }
 
     private static void mirar(ServerPlayer j, ServerLevel nivel, String parada, boolean cargado) {
         int x = meta.getX(), z = meta.getZ();
-        int suelo = 90;
-        if (cargado) {
-            nivel.getChunk(x >> 4, z >> 4);
-            suelo = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        }
         switch (parada) {
-            case "desfile" -> j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);
-            case "tunel" -> j.connection.teleport(x + 0.5, 41.0, z + 0.5, 0, 5);
-            case "nave" -> j.connection.teleport(x + 48.5, meta.getY() - 24, z + 48.5, 135, -18);
-            case "embalse" -> j.connection.teleport(x + 0.5, Math.max(suelo + 12, 74), z - 14.5, 0, 40);
-            case "frontera" -> {
-                boolean este = !nivel.getBiome(meta.offset(-6, 0, 0)).is(TagKey.create(Registries.BIOME,
-                        TercerImpacto.id("contaminado")));
-                // Desde el lado rojo mirando hacia el verde.
-                j.connection.teleport(x + (este ? 18 : -18), suelo + 8, z - 10, este ? 62 : -62, 16);
+            case "puesto" -> {
+                if (cargado) com.tercerimpacto.mundo.Puesto.construir(nivel, meta);
+                j.connection.teleport(x + 3.5, meta.getY() + 0.3, z + 2.5, 130, 18);
             }
-            default -> {
-                if (cargado) suelo = Math.max(suelo, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z - 18));
-                j.connection.teleport(x + 0.5, suelo + 14, z - 18.5, 0, 28);
+            case "boveda" -> j.connection.teleport(x + 4.8, 41.2, z + 0.5, 90, 18);
+            case "invernadero" -> j.connection.teleport(x + 0.5, meta.getY() + 8, z - 3.5, 160, 28);
+            case "nave" -> j.connection.teleport(x + 60.5, meta.getY() - 24, z + 60.5, 135, -18);
+            case "aldea" -> {
+                int y = 80;
+                if (cargado) {
+                    nivel.getChunk(x >> 4, z >> 4);
+                    y = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + 10, z);
+                }
+                j.connection.teleport(x - 24.5, y + 15, z + 28.5, -135, 26);
             }
+            case "vehiculos" -> j.connection.teleport(meta.getX() + 0.5, meta.getY() + 2, meta.getZ() + 12.5, 180, 14);
+            default -> j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);
         }
     }
 }

@@ -51,6 +51,13 @@ public class TercerImpactoClient {
         modBus.addListener(TercerImpactoClient::estados);
         modBus.addListener(TercerImpactoClient::renderizadores);
         modBus.addListener(Sentidos::registrarHud);
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(
+                com.tercerimpacto.celular.AbrirCelularPayload.TYPE,
+                (paquete, contexto) -> net.minecraft.client.Minecraft.getInstance().setScreen(new CelularScreen(paquete))));
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
+            e.registerLayerDefinition(VehiculoRenderer.COCHE, VehiculoRenderer::coche);
+            e.registerLayerDefinition(VehiculoRenderer.AVION, VehiculoRenderer::avion);
+        });
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(AbrirDialogoPayload.TYPE,
                 (paquete, contexto) -> Minecraft.getInstance().setScreen(new DialogoScreen(paquete))));
         NeoForge.EVENT_BUS.addListener(Efectos::camara);
@@ -79,6 +86,9 @@ public class TercerImpactoClient {
 
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers evento) {
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
+        evento.registerEntityRenderer(Contenido.TODOTERRENO.get(),
+                c -> new VehiculoRenderer<>(c, VehiculoRenderer.COCHE, "todoterreno"));
+        evento.registerEntityRenderer(Contenido.VTOL.get(), c -> new VehiculoRenderer<>(c, VehiculoRenderer.AVION, "vtol"));
         Contenido.PERSONAJES.forEach((rol, t) -> evento.registerEntityRenderer(t.get(),
                 contexto -> new PersonajeRenderer(contexto, rol != com.tercerimpacto.npc.Rol.GUARDIA)));
     }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "tercerimpacto:asfalto",
+    "minecraft:yellow_dye"
+  ],
+  "result": {
+    "id": "tercerimpacto:asfalto_rayado",
+    "count": 1
+  }
+}

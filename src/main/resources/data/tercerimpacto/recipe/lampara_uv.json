@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tercerimpacto:componente_electronico",
+    "minecraft:glass",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "tercerimpacto:lampara_uv",
+    "count": 2
+  }
+}

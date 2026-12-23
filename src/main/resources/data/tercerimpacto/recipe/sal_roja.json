@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "tercerimpacto:cristalizado"
+  ],
+  "result": {
+    "id": "tercerimpacto:sal_roja",
+    "count": 2
+  }
+}

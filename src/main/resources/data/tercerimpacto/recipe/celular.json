@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tercerimpacto:componente_electronico",
+    "tercerimpacto:componente_electronico",
+    "minecraft:iron_ingot",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "tercerimpacto:celular",
+    "count": 1
+  }
+}

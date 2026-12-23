@@ -76,5 +76,21 @@
   "biome.tercerimpacto.nucleo_vitrificado": "Núcleo Vitrificado",
   "item.tercerimpacto.filtro_activo": "Filtro activo",
   "item.tercerimpacto.componente_electronico": "Componente electrónico",
-  "mensaje.tercerimpacto.tormenta": "Se levanta una tormenta de partículas L."
+  "mensaje.tercerimpacto.tormenta": "Se levanta una tormenta de partículas L.",
+  "item.tercerimpacto.celular": "Celular de WILLE",
+  "item.tercerimpacto.neutralizador": "Neutralizador de suelo",
+  "item.tercerimpacto.naranja": "Naranja",
+  "item.tercerimpacto.lata_de_cerveza": "Lata de cerveza",
+  "item.tercerimpacto.barra_de_valvula": "Barra de válvula corroída",
+  "item.tercerimpacto.llave_4x4": "Llave del blindado 4x4",
+  "item.tercerimpacto.reproductor_sdat": "Reproductor SDAT",
+  "item.tercerimpacto.semillas_selladas": "Semillas selladas",
+  "item.tercerimpacto.insignia_nerv": "Insignia de NERV",
+  "item.tercerimpacto.esqueje_naranjo": "Portainjerto de naranjo",
+  "block.tercerimpacto.compuerta": "Compuerta de viaducto",
+  "block.tercerimpacto.ascensor": "Plataforma de embarque",
+  "block.tercerimpacto.lampara_uv": "Lámpara UV",
+  "block.tercerimpacto.naranjo": "Naranjo",
+  "entity.tercerimpacto.todoterreno": "Blindado 4x4 de WILLE",
+  "entity.tercerimpacto.vtol": "VTOL de WILLE"
 }

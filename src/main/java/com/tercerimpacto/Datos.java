@@ -54,5 +54,11 @@ public final class Datos {
                     .copyOnDeath()
                     .build());
 
+    public static final Supplier<AttachmentType<Boolean>> INICIADA = TIPOS.register("iniciada",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("valor")).copyOnDeath().build());
+
+    public static final Supplier<AttachmentType<Boolean>> PUESTO = TIPOS.register("puesto",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("valor")).copyOnDeath().build());
+
     private Datos() { }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "tercerimpacto:viga_oxidada"
+  ],
+  "result": {
+    "id": "tercerimpacto:barra_de_valvula",
+    "count": 1
+  }
+}

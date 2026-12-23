@@ -1,14 +1,13 @@
 package com.tercerimpacto.npc;
 
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.world.entity.LivingEntity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -48,10 +47,6 @@ import com.tercerimpacto.dialogo.Conversaciones;
 
 /** NPC con horario, memoria persistente y reacciones. */
 public class Personaje extends PathfinderMob {
-    private static final Codec<Map<UUID, Relacion>> MEMORIA =
-            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Relacion.CODEC);
-
-    private final Map<UUID, Relacion> memoria = new HashMap<>();
     private BlockPos sector;
     private BlockPos ultimaVista;
     private Rutina rutina = Rutina.TRABAJO;
@@ -63,8 +58,12 @@ public class Personaje extends PathfinderMob {
     public Personaje(EntityType<? extends PathfinderMob> tipo, Level nivel) {
         super(tipo, nivel);
         setPersistenceRequired();
-        if (rol() == Rol.GUARDIA && !nivel.isClientSide()) {
-            setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+        if (!nivel.isClientSide()) {
+            Rol r = rol();
+            if (r == Rol.GUARDIA) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+            if (r == Rol.ASUKA || r == Rol.MARI) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+            if (r == Rol.ASUKA || r == Rol.MARI) getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(7.0);
+            for (EquipmentSlot s : EquipmentSlot.values()) setDropChance(s, 0.0F);
         }
     }
 
@@ -84,14 +83,17 @@ public class Personaje extends PathfinderMob {
     }
 
     public Relacion relacion(Player jugadora) {
-        return memoria.computeIfAbsent(jugadora.getUUID(), id -> new Relacion());
+        Registro registro = Registro.de(level().getServer());
+        registro.setDirty();
+        return registro.ficha(rol()).memoria.computeIfAbsent(jugadora.getUUID(), id -> new Relacion());
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
-        goalSelector.addGoal(3, new RutinaGoal());
+        goalSelector.addGoal(3, new SeguirGoal());
+        goalSelector.addGoal(4, new RutinaGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Monster.class, true) {
@@ -100,6 +102,82 @@ public class Personaje extends PathfinderMob {
                 return rol().combate && super.canUse();
             }
         });
+    }
+
+    private Registro.Ficha ficha() {
+        return Registro.de(level().getServer()).ficha(rol());
+    }
+
+    private ServerPlayer duenia() {
+        Registro.Ficha f = ficha();
+        return f.duenia == null ? null : level().getServer().getPlayerList().getPlayer(f.duenia);
+    }
+
+    /** Orden recibida por el celular. */
+    public void ordenar(ServerPlayer jugadora, Registro.Modo modo) {
+        Registro registro = Registro.de(level().getServer());
+        Registro.Ficha f = registro.ficha(rol());
+        f.modo = modo;
+        f.duenia = jugadora.getUUID();
+        if (modo == Registro.Modo.QUIETO) {
+            sector = blockPosition();
+            f.casa = sector;
+        }
+        registro.setDirty();
+        getNavigation().stop();
+        setTarget(null);
+    }
+
+    private class SeguirGoal extends Goal {
+        SeguirGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (ficha().modo == Registro.Modo.LIBRE || getTarget() != null) return false;
+            return ficha().modo == Registro.Modo.QUIETO || duenia() != null;
+        }
+
+        @Override
+        public void tick() {
+            if (ficha().modo == Registro.Modo.QUIETO) {
+                getNavigation().stop();
+                return;
+            }
+            ServerPlayer d = duenia();
+            if (d == null) return;
+            getLookControl().setLookAt(d);
+            if (distanceToSqr(d) > 12) {
+                if (tickCount % 10 == 0 || getNavigation().isDone()) getNavigation().moveTo(d, d.isSprinting() ? 1.5 : 1.15);
+            } else {
+                getNavigation().stop();
+            }
+        }
+    }
+
+    /** Asuka, Mari y quien la acompañe atacan lo que amenace a la jugadora. */
+    private void proteger(ServerLevel nivel) {
+        boolean guardaespaldas = rol() == Rol.ASUKA || rol() == Rol.MARI || ficha().modo == Registro.Modo.SEGUIR;
+        ServerPlayer d = duenia();
+        if (d == null) d = (ServerPlayer) nivel.getNearestPlayer(this, 16);
+        if (!guardaespaldas || rol() == Rol.RITSUKO || d == null || d.level() != nivel) return;
+        if (getTarget() != null && getTarget().isAlive()) return;
+        ServerPlayer protegida = d;
+        LivingEntity amenaza = protegida.getLastHurtByMob();
+        if (amenaza == null || !amenaza.isAlive() || amenaza instanceof Personaje || distanceToSqr(amenaza) > 576) {
+            amenaza = nivel.getEntitiesOfClass(Monster.class, protegida.getBoundingBox().inflate(14, 6, 14), Monster::isAlive)
+                    .stream().min(java.util.Comparator.comparingDouble(protegida::distanceToSqr)).orElse(null);
+        }
+        if (amenaza != null) setTarget(amenaza);
+    }
+
+    @Override
+    public void die(DamageSource fuente) {
+        super.die(fuente);
+        if (level() instanceof ServerLevel nivel && getUUID().equals(ficha().uuid)) {
+            Registro.de(nivel.getServer()).murio(nivel, rol());
+        }
     }
 
     /** Va al punto que corresponde a su estado actual. */
@@ -192,6 +270,23 @@ public class Personaje extends PathfinderMob {
         if (enfriamiento > 0) enfriamiento--;
         if (ticksEscolta > 0 && --ticksEscolta == 0) escoltada = null;
         if (tickCount % 10 != 0) return;
+
+        // Solo puede existir uno de cada personaje.
+        Registro registro = Registro.de(nivel.getServer());
+        Registro.Ficha f = registro.ficha(rol());
+        if (f.uuid == null && f.vuelve == 0) {
+            f.uuid = getUUID();
+            registro.setDirty();
+        } else if (!getUUID().equals(f.uuid)) {
+            discard();
+            return;
+        }
+        if (f.casa == null) {
+            f.casa = sector;
+            registro.setDirty();
+        }
+        if (tickCount % 40 == 0 && getHealth() < getMaxHealth()) heal(1.0F);
+        proteger(nivel);
 
         rutina = alerta >= 30 ? Rutina.ALERTA
                 : escoltada != null ? Rutina.ESCOLTA
@@ -312,7 +407,7 @@ public class Personaje extends PathfinderMob {
             if (rol() == Rol.ASUKA) reducir(jugadora, 3.0F);
             return false;
         }
-        return super.hurtServer(nivel, fuente, Math.min(cantidad, getHealth() - 1.0F));
+        return super.hurtServer(nivel, fuente, cantidad);
     }
 
     @Override
@@ -323,7 +418,6 @@ public class Personaje extends PathfinderMob {
     @Override
     protected void addAdditionalSaveData(ValueOutput salida) {
         super.addAdditionalSaveData(salida);
-        salida.store("memoria", MEMORIA, memoria);
         salida.store("routineState", Codec.STRING, rutina.name());
         salida.putInt("alertLevel", alerta);
         if (sector != null) salida.store("sector", BlockPos.CODEC, sector);
@@ -333,8 +427,6 @@ public class Personaje extends PathfinderMob {
     @Override
     protected void readAdditionalSaveData(ValueInput entrada) {
         super.readAdditionalSaveData(entrada);
-        memoria.clear();
-        entrada.read("memoria", MEMORIA).ifPresent(memoria::putAll);
         entrada.read("routineState", Codec.STRING).ifPresent(s -> rutina = Rutina.valueOf(s));
         alerta = entrada.getIntOr("alertLevel", 0);
         sector = entrada.read("sector", BlockPos.CODEC).orElse(null);

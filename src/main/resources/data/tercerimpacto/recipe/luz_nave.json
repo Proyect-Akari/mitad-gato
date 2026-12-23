@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "tercerimpacto:casco_nave",
+    "tercerimpacto:cristal_l",
+    "tercerimpacto:componente_electronico"
+  ],
+  "result": {
+    "id": "tercerimpacto:luz_nave",
+    "count": 2
+  }
+}

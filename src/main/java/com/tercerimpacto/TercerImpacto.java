@@ -39,6 +39,18 @@ public class TercerImpacto {
         Datos.TIPOS.register(modBus);
         com.tercerimpacto.mundo.Decorados.registrar(modBus);
         modBus.addListener(Conversaciones::registrarPaquetes);
+        modBus.addListener(com.tercerimpacto.celular.Celular::registrarPaquetes);
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(Contenido.TODOTERRENO.get(), com.tercerimpacto.vehiculo.Todoterreno.atributos().build());
+            e.put(Contenido.VTOL.get(), com.tercerimpacto.vehiculo.Vtol.atributos().build());
+        });
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.npc.Registro::tick);
+        NeoForge.EVENT_BUS.addListener(Inicio::entrar);
+        NeoForge.EVENT_BUS.addListener(Inicio::tick);
+        NeoForge.EVENT_BUS.addListener(Inicio::botin);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.tierra.Cultivos::crecer);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.mundo.Nave::zumbido);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.vehiculo.Vtol::patrulla);
         modBus.addListener((EntityAttributeCreationEvent e) ->
                 Contenido.PERSONAJES.values().forEach(t -> e.put(t.get(), Personaje.atributos().build())));
         NeoForge.EVENT_BUS.addListener(Dialogos::registrar);

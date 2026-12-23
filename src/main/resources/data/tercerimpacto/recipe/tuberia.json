@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:copper_ingot",
+    "tercerimpacto:viga_oxidada"
+  ],
+  "result": {
+    "id": "tercerimpacto:tuberia",
+    "count": 4
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dirt",
+    "minecraft:charcoal",
+    "minecraft:bone_meal"
+  ],
+  "result": {
+    "id": "tercerimpacto:sustrato_oscuro",
+    "count": 1
+  }
+}

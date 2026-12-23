@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:gravel",
+    "minecraft:gravel",
+    "minecraft:coal",
+    "tercerimpacto:roca_petrificada"
+  ],
+  "result": {
+    "id": "tercerimpacto:asfalto",
+    "count": 4
+  }
+}

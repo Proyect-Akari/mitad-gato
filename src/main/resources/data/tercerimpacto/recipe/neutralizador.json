@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone_meal",
+    "tercerimpacto:sal_roja",
+    "minecraft:charcoal"
+  ],
+  "result": {
+    "id": "tercerimpacto:neutralizador",
+    "count": 4
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "tercerimpacto:componente_electronico",
+    "tercerimpacto:componente_electronico",
+    "minecraft:iron_block",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "tercerimpacto:ascensor",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:gravel",
+    "minecraft:gravel",
+    "minecraft:sand",
+    "tercerimpacto:roca_petrificada"
+  ],
+  "result": {
+    "id": "tercerimpacto:hormigon",
+    "count": 4
+  }
+}

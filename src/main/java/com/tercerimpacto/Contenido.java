@@ -100,6 +100,45 @@ public final class Contenido {
             () -> new Item.Properties().durability(600));
     public static final DeferredItem<Item> COMPONENTE = ITEMS.registerSimpleItem("componente_electronico");
 
+    public static final DeferredBlock<com.tercerimpacto.tierra.CompuertaBlock> COMPUERTA = BLOQUES.registerBlock("compuerta",
+            com.tercerimpacto.tierra.CompuertaBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(6.0F, 20.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<com.tercerimpacto.tierra.AscensorBlock> ASCENSOR = BLOQUES.registerBlock("ascensor",
+            com.tercerimpacto.tierra.AscensorBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(5.0F, 1200.0F).sound(SoundType.METAL).lightLevel(s -> 12));
+    public static final DeferredBlock<Block> LAMPARA_UV = BLOQUES.registerSimpleBlock("lampara_uv",
+            () -> BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.GLASS).lightLevel(s -> 15));
+    public static final DeferredBlock<com.tercerimpacto.tierra.NaranjoBlock> NARANJO = BLOQUES.registerBlock("naranjo",
+            com.tercerimpacto.tierra.NaranjoBlock::new,
+            () -> BlockBehaviour.Properties.of().instabreak().sound(SoundType.GRASS).noCollision().noOcclusion().randomTicks());
+
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> ESQUEJE = ITEMS.registerItem("esqueje_naranjo",
+            p -> new net.minecraft.world.item.BlockItem(NARANJO.get(), p));
+    public static final DeferredItem<com.tercerimpacto.celular.Celular> CELULAR = ITEMS.registerItem("celular",
+            com.tercerimpacto.celular.Celular::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<com.tercerimpacto.tierra.NeutralizadorItem> NEUTRALIZADOR =
+            ITEMS.registerItem("neutralizador", com.tercerimpacto.tierra.NeutralizadorItem::new);
+    public static final DeferredItem<RemedioItem> NARANJA = ITEMS.registerItem("naranja",
+            p -> new RemedioItem(p, 8, 0),
+            () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible().build()));
+    public static final DeferredItem<RemedioItem> CERVEZA = ITEMS.registerItem("lata_de_cerveza",
+            p -> new RemedioItem(p, 10, 0),
+            () -> new Item.Properties().stacksTo(16).food(
+                    new FoodProperties.Builder().nutrition(2).alwaysEdible().build(), Consumables.DEFAULT_DRINK));
+    public static final DeferredItem<Item> BARRA_VALVULA = ITEMS.registerSimpleItem("barra_de_valvula");
+    public static final DeferredItem<com.tercerimpacto.vehiculo.LlaveItem> LLAVE = ITEMS.registerItem("llave_4x4",
+            com.tercerimpacto.vehiculo.LlaveItem::new, () -> new Item.Properties().stacksTo(1));
+    public static final DeferredItem<com.tercerimpacto.tierra.UsoItem> REPRODUCTOR =
+            uso("reproductor_sdat", com.tercerimpacto.tierra.UsoItem.Tipo.REPRODUCTOR);
+    public static final DeferredItem<com.tercerimpacto.tierra.UsoItem> SEMILLAS =
+            uso("semillas_selladas", com.tercerimpacto.tierra.UsoItem.Tipo.SEMILLAS);
+    public static final DeferredItem<Item> INSIGNIA = ITEMS.registerSimpleItem("insignia_nerv");
+
+    private static DeferredItem<com.tercerimpacto.tierra.UsoItem> uso(String nombre, com.tercerimpacto.tierra.UsoItem.Tipo tipo) {
+        return ITEMS.registerItem(nombre, p -> new com.tercerimpacto.tierra.UsoItem(p, tipo),
+                () -> new Item.Properties().stacksTo(16));
+    }
+
     public static final DeferredItem<RemedioItem> RACION = ITEMS.registerItem("racion_caliente",
             p -> new RemedioItem(p, 15, 0),
             () -> new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8F).alwaysEdible().build()));
@@ -124,7 +163,17 @@ public final class Contenido {
 
     public static final DeferredItem<Item> PLACA_PROVISIONAL = ITEMS.registerSimpleItem("placa_provisional");
     public static final DeferredItem<Item> PLACA_BIOMETRICA = ITEMS.registerSimpleItem("placa_biometrica");
-    public static final DeferredItem<Item> CUADERNO = ITEMS.registerSimpleItem("cuaderno_secreto");
+    public static final DeferredItem<com.tercerimpacto.tierra.UsoItem> CUADERNO = uso("cuaderno_secreto", com.tercerimpacto.tierra.UsoItem.Tipo.CUADERNO);
+
+    public static final Supplier<EntityType<com.tercerimpacto.vehiculo.Todoterreno>> TODOTERRENO = ENTIDADES.register(
+            "todoterreno", () -> EntityType.Builder.<com.tercerimpacto.vehiculo.Todoterreno>of(
+                    com.tercerimpacto.vehiculo.Todoterreno::new, MobCategory.MISC).sized(2.1F, 1.9F).clientTrackingRange(10)
+                    .passengerAttachments(1.1F)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("todoterreno"))));
+    public static final Supplier<EntityType<com.tercerimpacto.vehiculo.Vtol>> VTOL = ENTIDADES.register(
+            "vtol", () -> EntityType.Builder.<com.tercerimpacto.vehiculo.Vtol>of(
+                    com.tercerimpacto.vehiculo.Vtol::new, MobCategory.MISC).sized(3.0F, 1.8F).clientTrackingRange(12)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("vtol"))));
 
     public static final Map<Rol, Supplier<EntityType<Personaje>>> PERSONAJES = new EnumMap<>(Rol.class);
 
@@ -157,6 +206,9 @@ public final class Contenido {
         ITEMS.registerSimpleBlockItem(CABLE);
         ITEMS.registerSimpleBlockItem(GUIRNALDA);
         ITEMS.registerSimpleBlockItem(CORTINA);
+        ITEMS.registerSimpleBlockItem(COMPUERTA);
+        ITEMS.registerSimpleBlockItem(ASCENSOR);
+        ITEMS.registerSimpleBlockItem(LAMPARA_UV);
         ITEMS.registerSimpleBlockItem(SAL_ROJA);
         ITEMS.registerSimpleBlockItem(BRASERO);
         ITEMS.registerSimpleBlockItem(TIERRA_ROJA);
