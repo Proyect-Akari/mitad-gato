@@ -5,8 +5,8 @@
   "attributes": {
     "minecraft:visual/sky_color": "#b4c2cf",
     "minecraft:visual/fog_color": "#cbd3d9",
-    "minecraft:visual/fog_start_distance": 64.0,
-    "minecraft:visual/fog_end_distance": 256.0,
+    "minecraft:visual/fog_start_distance": 256.0,
+    "minecraft:visual/fog_end_distance": 704.0,
     "minecraft:visual/water_fog_color": "#050533",
     "minecraft:visual/cloud_color": "#cc5a1210"
   },
