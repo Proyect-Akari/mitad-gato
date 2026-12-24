@@ -719,6 +719,8 @@ final class Interior {
                     r.poner(i, 2, f / 2, Blocks.BREWING_STAND);
                 }
                 r.m(0, 1, f / 2, LAVABO, EAST);
+                r.m(0, 1, f / 2 + 2, SINTETIZADOR, EAST);
+                r.m(0, 1, f / 2 + 3, DESTILADOR, EAST);
                 r.cofre(28, f / 2, "medico", WEST);
             }
             case "farmacia" -> {
@@ -751,6 +753,14 @@ final class Interior {
                     r.m(i, 2, 3, TANQUE, puerta);
                     r.m(i, 1, f - 5, TANQUE, puerta);
                     r.m(i, 2, f - 5, TANQUE, puerta);
+                }
+                // Banco de química: destilar, centrifugar y sintetizar.
+                for (int i : new int[] {10, 17}) {
+                    r.m(i, 1, 7, DESTILADOR, puerta);
+                    r.m(i, 1, 9, CENTRIFUGA, puerta);
+                    r.m(i, 1, 11, SINTETIZADOR, puerta);
+                    r.m(i, 1, 12, MESA, puerta);
+                    r.poner(i, 2, 12, Blocks.BREWING_STAND);
                 }
                 r.cofre(28, 0, "medico", WEST);
             }

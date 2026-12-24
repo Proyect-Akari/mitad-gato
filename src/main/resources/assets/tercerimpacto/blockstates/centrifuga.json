@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "tercerimpacto:block/centrifuga"}, "facing=east": {"model": "tercerimpacto:block/centrifuga", "y": 90}, "facing=south": {"model": "tercerimpacto:block/centrifuga", "y": 180}, "facing=west": {"model": "tercerimpacto:block/centrifuga", "y": 270}}}

@@ -33,6 +33,7 @@ public class TercerImpacto {
 
     public TercerImpacto(IEventBus modBus) {
         com.tercerimpacto.enemigo.Enemigos.cargar();
+        com.tercerimpacto.progreso.Quimica.cargar();
         Contenido.BLOQUES.register(modBus);
         Contenido.ITEMS.register(modBus);
         Contenido.PESTANAS.register(modBus);

@@ -137,6 +137,7 @@ public class MuebleBlock extends HorizontalDirectionalBlock {
             return;
         }
         Cordura.sumar(j, cordura);
+        com.tercerimpacto.progreso.Progreso.accion(j, "dormir");
         j.heal(vida);
         j.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, false, false));
         sonar(nivel, pos, SoundEvents.WOOL_PLACE, 0.6F);
@@ -205,6 +206,7 @@ public class MuebleBlock extends HorizontalDirectionalBlock {
                     CampoL.sumar(j, -40);
                     Cordura.sumar(j, 5);
                     j.clearFire();
+                    com.tercerimpacto.progreso.Progreso.accion(j, "ducha");
                     decir(j, "El agua se lleva el polvo rojo.");
                 } else {
                     decir(j, "Agua fría. Ya estás limpia.");

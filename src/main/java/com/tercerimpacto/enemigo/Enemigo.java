@@ -92,6 +92,10 @@ public abstract class Enemigo extends Monster {
                 alCampo *= 1 + 0.25F * com.tercerimpacto.progreso.Progreso.ver(p, "mej_campo")
                         + com.tercerimpacto.progreso.Progreso.ver(p, "sincro") / 100.0F;
             }
+            if (fuente.getEntity() instanceof net.minecraft.server.level.ServerPlayer p
+                    && com.tercerimpacto.progreso.Progreso.ver(p, "disruptor") > com.tercerimpacto.progreso.Progreso.segundos(p)) {
+                alCampo *= 3;
+            }
             campo = Math.max(0, campo - alCampo);
             destellar();
             if (campo <= 0) {

@@ -93,7 +93,7 @@ final class Prueba {
                     .forEach(com.tercerimpacto.enemigo.Enemigo::destellar);
         }
         if (fase == 100 && nombre.equals("terminal")) {
-            com.tercerimpacto.progreso.Terminales.abrir(j, "investigacion", j.blockPosition());
+            com.tercerimpacto.progreso.Terminales.abrir(j, "misiones", j.blockPosition());
         }
         if (fase == 200 && nombre.equals("vehiculos") && meta != null) {
             BlockPos p = plataforma.offset(-4, 0, 3);

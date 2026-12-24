@@ -106,6 +106,8 @@ public final class Progreso {
         modificar(j, Attributes.MAX_HEALTH, "mejora_vida", ver(j, "mej_vida") * 2);
         modificar(j, Attributes.MOVEMENT_SPEED, "mejora_agil", ver(j, "mej_agil") * 0.004);
         modificar(j, Attributes.ATTACK_DAMAGE, "sincronia", ver(j, "sincro") / 20 * 0.5);
+        Misiones.evento(j, "bioma:" + j.level().getBiome(j.blockPosition()).getRegisteredName(), 1);
+        if (aBordo(j)) Misiones.evento(j, "accion:abordo", 1);
         if (j.tickCount % 1200 == 0 && ver(j, "mej_mente") > 0) Cordura.sumar(j, ver(j, "mej_mente"));
         if (j.tickCount % 200 == 0 && aBordo(j)) {
             for (String s : SISTEMAS) if (integridad(j, s) < 70) return;
@@ -126,13 +128,19 @@ public final class Progreso {
         }
     }
 
+    /** Para que otros sistemas avisen de algo que cuenta en los encargos. */
+    public static void accion(ServerPlayer j, String que) {
+        Misiones.evento(j, "accion:" + que, 1);
+    }
+
     public static void muerte(LivingDeathEvent evento) {
-        if (!(evento.getEntity() instanceof Enemigo e) || !(evento.getSource().getEntity() instanceof ServerPlayer j)) return;
-        String id = e.getType().toShortString();
+        if (!(evento.getSource().getEntity() instanceof ServerPlayer j)) return;
+        String id = evento.getEntity().getType().toShortString();
+        Misiones.evento(j, "baja:" + id, 1);
+        if (!(evento.getEntity() instanceof Enemigo e)) return;
         sumar(j, "baja_" + id, 1);
         int valor = (int) e.getMaxHealth();
         premiar(j, Math.max(2, valor / 4), Math.max(1, valor / 6));
-        Misiones.baja(j, id);
     }
 
     private Progreso() { }
