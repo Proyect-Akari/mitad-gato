@@ -65,7 +65,7 @@ final class Prueba {
         if (ticks >= 900) recorrido(j, ticks - 900);
     }
 
-    private static final String[] PARADAS = {"desfile", "celular", "comedor", "puente", "laboratorio", "pilotos", "sincro", "descanso"};
+    private static final String[] PARADAS = {"desfile", "celular", "comedor", "puente", "laboratorio", "pilotos", "sincro", "enemigos"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
     private static BlockPos plataforma;
@@ -83,9 +83,15 @@ final class Prueba {
             nivel.setDayTime(6000);
             meta = buscar(nivel, nombre);
             LOG.info("PARADA {} en {}", nombre, meta);
-            if (meta != null) mirar(j, nivel, nombre, false);
+            if (meta != null && !nombre.equals("enemigos")) mirar(j, nivel, nombre, false);
+            if (nombre.equals("enemigos")) j.connection.teleport(plataforma.getX() + 0.5, plataforma.getY() + 2.5, plataforma.getZ() + 9.5, 180, 6);
         }
-        if (fase == 120 && meta != null) mirar(j, nivel, nombre, true);
+        if (fase == 120 && meta != null && !nombre.equals("enemigos")) mirar(j, nivel, nombre, true);
+        if (fase == 130 && nombre.equals("enemigos")) desfileEnemigos(j, nivel);
+        if (nombre.equals("enemigos") && fase > 130) {
+            nivel.getEntitiesOfClass(com.tercerimpacto.enemigo.Latigo.class, j.getBoundingBox().inflate(40))
+                    .forEach(com.tercerimpacto.enemigo.Enemigo::destellar);
+        }
         if (fase == 100 && nombre.equals("celular")) {
             j.getInventory().placeItemBackInInventory(new ItemStack(Contenido.CELULAR.get()));
             com.tercerimpacto.celular.Celular.abrir(j);
@@ -99,6 +105,26 @@ final class Prueba {
             if (asuka != null) asuka.ordenar(j, com.tercerimpacto.npc.Registro.Modo.SEGUIR);
         }
         if (fase == (parada == PARADAS.length - 1 ? 3 * ESPERA - 60 : ESPERA - 60)) LOG.info("ESCENA {}", parada + 5);
+    }
+
+    private static void desfileEnemigos(ServerPlayer j, ServerLevel nivel) {
+        BlockPos base = plataforma;
+        nivel.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, j.getBoundingBox().inflate(32)).forEach(m -> m.discard());
+        int i = 0;
+        for (var tipo : com.tercerimpacto.enemigo.Enemigos.TODOS) {
+            // Dos filas: los chicos delante, los Ángeles detrás.
+            boolean chico = i < 3 || i == 7;
+            int orden = i == 7 ? 3 : chico ? i : i - 3;
+            var e = tipo.get().spawn(nivel, base.offset(orden * 4 - 6, chico ? 0 : 1, chico ? -1 : -7), EntitySpawnReason.COMMAND);
+            if (e instanceof net.minecraft.world.entity.Mob m) {
+                m.setNoAi(true);
+                m.setYRot(0);
+                m.setYHeadRot(0);
+                m.setYBodyRot(0);
+            }
+            i++;
+        }
+        j.connection.teleport(base.getX() + 0.5, base.getY() + 2.5, base.getZ() + 9.5, 180, 6);
     }
 
     private static BlockPos bioma(ServerLevel nivel, String nombre, BlockPos desde) {
@@ -127,7 +153,7 @@ final class Prueba {
     private static BlockPos buscar(ServerLevel nivel, String parada) {
         BlockPos origen = new BlockPos(0, 70, 0);
         switch (parada) {
-            case "desfile", "celular": return plataforma;
+            case "desfile", "celular", "enemigos": return plataforma;
             case "puesto": {
                 BlockPos p = adentro(nivel, "paramo_rojo", bioma(nivel, "paramo_rojo", origen));
                 if (p == null) return null;

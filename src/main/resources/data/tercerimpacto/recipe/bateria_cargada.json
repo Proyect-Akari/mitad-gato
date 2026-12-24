@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:fragmento_de_nucleo",
+    "tercerimpacto:componente_electronico",
+    "minecraft:copper_ingot",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "tercerimpacto:bateria_cargada",
+    "count": 2
+  }
+}

@@ -32,6 +32,7 @@ public class TercerImpacto {
     }
 
     public TercerImpacto(IEventBus modBus) {
+        com.tercerimpacto.enemigo.Enemigos.cargar();
         Contenido.BLOQUES.register(modBus);
         Contenido.ITEMS.register(modBus);
         Contenido.PESTANAS.register(modBus);
@@ -73,6 +74,8 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(Gato::tick);
         NeoForge.EVENT_BUS.addListener(Gato::tamano);
         NeoForge.EVENT_BUS.addListener(CampoL::tick);
+        modBus.addListener(com.tercerimpacto.enemigo.Enemigos::atributos);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.enemigo.Aparicion::tick);
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> LOG.info("Bioma en el origen: {}",
                 e.getServer().overworld().getBiome(new BlockPos(0, 80, 0)).getRegisteredName()));
     }

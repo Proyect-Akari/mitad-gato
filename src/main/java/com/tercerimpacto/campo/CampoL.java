@@ -42,8 +42,11 @@ public final class CampoL {
         BlockPos pos = jugadora.blockPosition();
         var bioma = nivel.getBiome(pos);
         boolean nucleo = bioma.is(NUCLEO);
+        // Un dron de anomalía cerca ciega los Pilares Anti-L.
+        boolean interferencia = !nivel.getEntitiesOfClass(com.tercerimpacto.enemigo.Dron.class,
+                jugadora.getBoundingBox().inflate(16)).isEmpty();
         boolean contaminado = bioma.is(CONTAMINADO)
-                && !CampoLData.de(nivel).purificado(pos, nivel.getGameTime())
+                && (interferencia || !CampoLData.de(nivel).purificado(pos, nivel.getGameTime()))
                 // Bajo tierra, sin cielo, el viento tóxico no llega.
                 && !(pos.getY() < 60 && nivel.getBrightness(LightLayer.SKY, pos) == 0)
                 // El fondo de la cuenca de drenaje está a resguardo.
@@ -55,9 +58,11 @@ public final class CampoL {
 
         int antes = jugadora.getData(Datos.EXPOSICION);
         int ahora = sumar(jugadora, expuesta ? (nucleo ? 2 : 1) : -5);
-        if (ahora == 0 && antes == 0) return;
+        if (interferencia) {
+            jugadora.displayClientMessage(Component.literal("§cL-Field: ???  · interferencia"), true);
+        } else if (ahora == 0 && antes == 0) return;
 
-        jugadora.displayClientMessage(Component.translatable("mensaje.tercerimpacto.exposicion", ahora), true);
+        if (!interferencia) jugadora.displayClientMessage(Component.translatable("mensaje.tercerimpacto.exposicion", ahora), true);
         if (ahora >= 60) {
             jugadora.addEffect(new MobEffectInstance(MobEffects.HUNGER, 60, 0, true, false, true));
             jugadora.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false, true));

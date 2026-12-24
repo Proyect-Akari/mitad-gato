@@ -57,6 +57,7 @@ public class TercerImpactoClient {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             e.registerLayerDefinition(VehiculoRenderer.COCHE, VehiculoRenderer::coche);
             e.registerLayerDefinition(VehiculoRenderer.AVION, VehiculoRenderer::avion);
+            for (String n : ENEMIGOS) e.registerLayerDefinition(EnemigoRenderer.capa(n), () -> EnemigoRenderer.modelo(n));
         });
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(AbrirDialogoPayload.TYPE,
                 (paquete, contexto) -> Minecraft.getInstance().setScreen(new DialogoScreen(paquete))));
@@ -84,7 +85,16 @@ public class TercerImpactoClient {
         }
     }
 
+    private static final String[] ENEMIGOS = {"errante", "rastrero", "serafin", "octaedro", "orbe", "zancudo", "latigo", "dron"};
+
+    @SuppressWarnings("unchecked")
     private static void renderizadores(EntityRenderersEvent.RegisterRenderers evento) {
+        for (int i = 0; i < ENEMIGOS.length; i++) {
+            String n = ENEMIGOS[i];
+            var tipo = (net.minecraft.world.entity.EntityType<com.tercerimpacto.enemigo.Enemigo>)
+                    com.tercerimpacto.enemigo.Enemigos.TODOS.get(i).get();
+            evento.registerEntityRenderer(tipo, c -> new EnemigoRenderer<>(c, n));
+        }
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
         evento.registerEntityRenderer(com.tercerimpacto.mueble.Muebles.ASIENTO.get(),
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
