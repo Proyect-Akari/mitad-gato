@@ -48,6 +48,8 @@ jobs:
           printf 'onboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:6\ntutorialStep:none\n' > run/options.txt
           Xvfb :99 -screen 0 960x540x24 >/dev/null 2>&1 &
           export DISPLAY=:99
+          python3 -I .github/scripts/gemini_falso.py >falso.log 2>&1 &
+          export TI_IA_URL=http://127.0.0.1:8765/
           ./gradlew runClient > client.log 2>&1 &
           n=1
           for i in $(seq 1 1400); do
@@ -70,6 +72,8 @@ jobs:
             echo "::error title=Cliente::$msg"
             exit 1
           fi
+          grep -hE 'CHEQUEO |IA sin respuesta' client.log | sed 's/.*CHEQUEO /::notice title=Chequeo::/'
+          sed 's/^/::notice title=Falso::/' falso.log | head -3
           grep -h 'PERSONAJE ' client.log | tail -10 | sed 's/.*PERSONAJE /::notice title=Estado::/'
           echo "::notice title=Cliente::El juego abrio el mundo y dibujo a Akari sin errores"
       - name: Publicar hoja 1

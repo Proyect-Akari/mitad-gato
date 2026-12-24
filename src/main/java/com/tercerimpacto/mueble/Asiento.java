@@ -18,7 +18,7 @@ public class Asiento extends Entity {
         noPhysics = true;
     }
 
-    static void sentar(Level nivel, BlockPos pos, Player jugadora, double altura) {
+    public static void sentar(Level nivel, BlockPos pos, Player jugadora, double altura) {
         if (nivel.isClientSide() || jugadora.isPassenger() || !nivel.getEntitiesOfClass(Asiento.class,
                 new net.minecraft.world.phys.AABB(pos)).isEmpty()) return;
         Asiento a = new Asiento(Muebles.ASIENTO.get(), nivel);

@@ -61,6 +61,21 @@ final class Prueba {
                     new ItemStack(Contenido.CIGARRILLO.get(), 16));
         }
         if (ticks > 20 && ticks < 300) j.setData(Datos.CORDURA, 8);
+        if (ticks == 40) {
+            BlockPos silla = plataforma.offset(-3, 0, 1);
+            nivel.setBlockAndUpdate(silla, com.tercerimpacto.mueble.Muebles.BLOQUES.get(com.tercerimpacto.mueble.Mueble.SILLA)
+                    .get().defaultBlockState());
+            com.tercerimpacto.mueble.Asiento.sentar(nivel, silla, j, 0.35);
+        }
+        if (ticks == 90) {
+            LOG.info("CHEQUEO silla sentada={}", j.isPassenger());
+            j.stopRiding();
+            j.teleportTo(plataforma.getX() + 0.5, plataforma.getY(), plataforma.getZ() + 0.5);
+        }
+        if (ticks == 700 && ritsuko != null) com.tercerimpacto.ia.Charla.hablar(j, ritsuko, "hola, me seguís?");
+        if (ticks == 820 && ritsuko != null) {
+            LOG.info("CHEQUEO ia modo={}", com.tercerimpacto.npc.Registro.de(nivel.getServer()).ficha(Rol.RITSUKO).modo);
+        }
         if (ticks == 620 && ritsuko != null) Conversaciones.abrir(j, ritsuko);
         if (ticks >= 900) recorrido(j, ticks - 900);
     }

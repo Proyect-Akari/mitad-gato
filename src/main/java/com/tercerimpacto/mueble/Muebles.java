@@ -29,7 +29,7 @@ public final class Muebles {
             Contenido.ITEMS.registerSimpleBlockItem(bloque);
         }
         ASIENTO = Contenido.ENTIDADES.register("asiento", () -> EntityType.Builder.<Asiento>of(Asiento::new, MobCategory.MISC)
-                .sized(0.1F, 0.1F).noSave().noSummon()
+                .sized(0.1F, 0.1F).noSummon()
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("asiento"))));
     }
 
