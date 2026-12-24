@@ -132,6 +132,14 @@ public final class Charla {
         // Una orden nueva reemplaza a la anterior y libera al personaje de "seguir" o "esperar".
         if (pedido && npc instanceof Personaje p) p.ordenar(j, Registro.Modo.LIBRE);
         if (npc.isSleeping()) npc.stopSleeping();
+        // Seguir o esperar solos se cumplen en el acto en los personajes con nombre.
+        if (pedido && npc instanceof Personaje p && nuevos.size() == 1) {
+            String tipo = nuevos.get(0).tipo();
+            if (tipo.equals("seguir") || tipo.equals("esperar")) {
+                p.ordenar(j, tipo.equals("seguir") ? Registro.Modo.SEGUIR : Registro.Modo.QUIETO);
+                nuevos.clear();
+            }
+        }
         t.encargos().reemplazar(nuevos);
     }
 

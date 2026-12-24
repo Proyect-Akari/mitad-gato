@@ -101,7 +101,7 @@ public class Personaje extends PathfinderMob implements Trabajador {
         goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new DormirGoal(this, this::cama,
                 () -> rutina == Rutina.DORMIR && persigue == null && getTarget() == null
-                        && ficha().modo == Registro.Modo.LIBRE && !encargos.ocupado()));
+                        && ficha().modo == Registro.Modo.LIBRE && !encargos.pedido()));
         goalSelector.addGoal(2, new EncargoGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
         goalSelector.addGoal(3, new CuidarGoal());

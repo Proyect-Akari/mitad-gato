@@ -114,7 +114,7 @@ public class Habitante extends PathfinderMob implements Trabajador {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
-        goalSelector.addGoal(1, new DormirGoal(this, this::cama, () -> horaDeDormir() && getTarget() == null && !encargos.ocupado()));
+        goalSelector.addGoal(1, new DormirGoal(this, this::cama, () -> horaDeDormir() && getTarget() == null && !encargos.pedido()));
         goalSelector.addGoal(2, new EncargoGoal(this));
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.3) {

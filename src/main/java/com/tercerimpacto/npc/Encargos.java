@@ -28,6 +28,11 @@ public final class Encargos {
         return !cola.isEmpty();
     }
 
+    /** Lo que alguien pidió no se corta para ir a dormir; la iniciativa propia sí. */
+    boolean pedido() {
+        return !cola.isEmpty() && cola.peek().solicitante() != null;
+    }
+
     public void reemplazar(List<Encargo> nuevos) {
         cola.clear();
         cola.addAll(nuevos);
