@@ -377,6 +377,11 @@ public final class Nave {
         for (int d : QUILLAS) Interior.quilla(o.mover(d));
     }
 
+    /** Para la prueba automática: {u0, cubierta, v de la puerta, sentido, largo} de una sala. */
+    public static int[] sala(String tipo) {
+        return Interior.ubicar(tipo);
+    }
+
     static int manga(int u) {
         return ancho(u);
     }

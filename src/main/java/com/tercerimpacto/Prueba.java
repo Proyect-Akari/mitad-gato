@@ -65,7 +65,7 @@ final class Prueba {
         if (ticks >= 900) recorrido(j, ticks - 900);
     }
 
-    private static final String[] PARADAS = {"desfile", "terminal", "comedor", "puente", "laboratorio", "pilotos", "sincro", "enemigos"};
+    private static final String[] PARADAS = {"desfile", "terminal", "aldea", "cabana", "comedor", "puente", "laboratorio", "enemigos"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
     private static BlockPos plataforma;
@@ -80,7 +80,8 @@ final class Prueba {
         String nombre = PARADAS[parada];
         if (fase == 0) {
             j.setGameMode(GameType.SPECTATOR);
-            nivel.setDayTime(6000);
+            nivel.setDayTime(nombre.equals("cabana") ? 16000 : 6000);
+            if (nombre.equals("aldea")) soltarPersonajes(nivel);
             meta = buscar(nivel, nombre);
             LOG.info("PARADA {} en {}", nombre, meta);
             if (meta != null && !nombre.equals("enemigos")) mirar(j, nivel, nombre, false);
@@ -159,23 +160,48 @@ final class Prueba {
                 nivel.getChunk(p.getX() >> 4, p.getZ() >> 4);
                 return new BlockPos(p.getX(), nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), p.getZ());
             }
+            case "aldea", "cabana": return com.tercerimpacto.mundo.Nave.cercana(nivel, origen)
+                    .map(p -> com.tercerimpacto.mundo.Sitio.centro(nivel).orElse(p)).orElse(null);
             default: return com.tercerimpacto.mundo.Nave.cercana(nivel, origen).orElse(null);
         }
     }
 
-    /** Cámaras dentro del arca: u, cubierta, v, giro e inclinación. */
+    /** Borra el desfile para que los personajes aparezcan solos, como en una partida nueva. */
+    private static void soltarPersonajes(ServerLevel nivel) {
+        var registro = com.tercerimpacto.npc.Registro.de(nivel.getServer());
+        for (Rol rol : Rol.values()) {
+            var ficha = registro.ficha(rol);
+            var p = com.tercerimpacto.npc.Registro.buscar(nivel.getServer(), ficha.uuid);
+            if (p != null) p.discard();
+            ficha.uuid = null;
+            ficha.casa = null;
+        }
+    }
+
+    /** Cámaras: la aldea desde arriba, la cabaña de noche y salas del arca. */
     private static void mirar(ServerPlayer j, ServerLevel nivel, String parada, boolean cargado) {
-        int x = meta.getX(), z = meta.getZ();
-        double[] c = switch (parada) {
-            case "comedor" -> new double[] {-59.0, 3, 17.0, -40, 28};
-            case "puente" -> new double[] {33.0, 4, -34.0, -65, 22};
-            case "laboratorio" -> new double[] {0.5, 2, -17.0, 125, 26};
-            case "pilotos" -> new double[] {44.5, 3, 16.5, 0, 34};
-            case "sincro" -> new double[] {-29.0, 2, -7.5, -50, 28};
-            case "descanso" -> new double[] {-118.0, 3, -7.5, -38, 28};
-            default -> null;
-        };
-        if (c != null) j.connection.teleport(x + c[0], meta.getY() + c[1] * 7 + 2.4, z + c[2], (float) c[3], (float) c[4]);
-        else j.connection.teleport(x + 0.5, meta.getY(), z + 1.8, 180, 6);
+        int x = meta.getX(), y = meta.getY(), z = meta.getZ();
+        if (parada.equals("aldea")) {
+            j.connection.teleport(x - 48.0, y + 34.0, z + 62.0, -143, 32);
+            return;
+        }
+        if (parada.equals("cabana")) {
+            j.connection.teleport(x + 53.0, y + 1.2, z - 9.0, 180, 24);
+            if (cargado) {
+                for (Personaje p : nivel.getEntitiesOfClass(Personaje.class, j.getBoundingBox().inflate(90))) {
+                    LOG.info("PERSONAJE {} dormido={} en {}", p.rol(), p.isSleeping(), p.blockPosition());
+                }
+            }
+            return;
+        }
+        int[] sala = com.tercerimpacto.mundo.Nave.sala(parada);
+        if (sala == null) {
+            j.connection.teleport(x + 0.5, y, z + 1.8, 180, 6);
+            return;
+        }
+        // Desde un rincón junto a la puerta, mirando en diagonal al fondo.
+        double u = sala[0] + 1.8, v = sala[2] + sala[3] * 2.2;
+        float giro = (float) Math.toDegrees(Math.atan2(-Math.min(sala[4] - 4, 24), sala[3] * 13));
+        j.connection.teleport(x + u, y + sala[1] * 7 + 3.6, z + v, giro, 27);
     }
 }

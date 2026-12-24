@@ -48,6 +48,15 @@ record Obra(Lienzo l, BlockPos c, int minX, int minZ) {
         poner(u, h, v, bloque.defaultBlockState());
     }
 
+    /** Cama de verdad: pie en (u,h,v) y cabecera un bloque hacia {@code haciaCabeza}. */
+    void cama(int u, int h, int v, Block cama, Direction haciaCabeza) {
+        BlockState e = cama.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, haciaCabeza);
+        poner(u, h, v, e.setValue(net.minecraft.world.level.block.BedBlock.PART,
+                net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+        poner(u + haciaCabeza.getStepX(), h, v + haciaCabeza.getStepZ(), e.setValue(
+                net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+    }
+
     void mueble(int u, int h, int v, com.tercerimpacto.mueble.Mueble m, Direction mira) {
         poner(u, h, v, com.tercerimpacto.mueble.Muebles.BLOQUES.get(m).get().defaultBlockState()
                 .setValue(com.tercerimpacto.mueble.MuebleBlock.FACING, mira));

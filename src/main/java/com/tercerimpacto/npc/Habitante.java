@@ -41,6 +41,9 @@ public class Habitante extends PathfinderMob {
     public Habitante(EntityType<? extends PathfinderMob> tipo, Level nivel) {
         super(tipo, nivel);
         setPersistenceRequired();
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation camino) {
+            camino.setCanOpenDoors(true);
+        }
         for (EquipmentSlot s : EquipmentSlot.values()) setDropChance(s, 0.0F);
     }
 
@@ -49,7 +52,7 @@ public class Habitante extends PathfinderMob {
                 .add(Attributes.MAX_HEALTH, 20.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
                 .add(Attributes.ATTACK_DAMAGE, 4.0)
-                .add(Attributes.FOLLOW_RANGE, 32.0);
+                .add(Attributes.FOLLOW_RANGE, 56.0);
     }
 
     public void asignar(Oficio oficio, BlockPos casa, int puesto) {
@@ -74,8 +77,22 @@ public class Habitante extends PathfinderMob {
         return hora < 12500 || hora > 23500;
     }
 
+    /** Quienes viven en tierra duermen de noche; soldados y operadoras hacen guardia. */
+    private boolean horaDeDormir() {
+        long hora = level().getDayTime() % 24000;
+        return hora >= 14000 && hora < 23500 && oficio() != Oficio.SOLDADO && oficio() != Oficio.OPERADORA;
+    }
+
+    private BlockPos cama() {
+        var camas = com.tercerimpacto.mundo.Lugares.ALDEANOS;
+        // Los puestos de tierra son los primeros de la lista y caben todos.
+        return puesto >= 0 && puesto < Poblacion.EN_TIERRA ? DormirGoal.cabecera(this, camas[puesto % camas.length]) : null;
+    }
+
     @Override
     protected void registerGoals() {
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new DormirGoal(this, this::cama, () -> horaDeDormir() && getTarget() == null));
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.3) {
             @Override
@@ -85,7 +102,7 @@ public class Habitante extends PathfinderMob {
         });
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
         goalSelector.addGoal(3, new TareaGoal(this, this::oficio, () -> casa,
-                () -> getTarget() == null && (deDia() || oficio() == Oficio.OPERADORA || oficio() == Oficio.SOLDADO)));
+                () -> getTarget() == null && !isSleeping() && (deDia() || oficio() == Oficio.OPERADORA || oficio() == Oficio.SOLDADO)));
         goalSelector.addGoal(4, new VolverGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -105,7 +122,7 @@ public class Habitante extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            return casa != null && getNavigation().isDone() && getRandom().nextInt(80) == 0;
+            return casa != null && !isSleeping() && getNavigation().isDone() && getRandom().nextInt(80) == 0;
         }
 
         @Override

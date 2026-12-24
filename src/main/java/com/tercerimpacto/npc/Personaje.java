@@ -54,10 +54,16 @@ public class Personaje extends PathfinderMob {
     private UUID escoltada;
     private int ticksEscolta;
     private int enfriamiento;
+    private UUID persigue;
+    private int sinVer;
+    private int reposo;
 
     public Personaje(EntityType<? extends PathfinderMob> tipo, Level nivel) {
         super(tipo, nivel);
         setPersistenceRequired();
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation camino) {
+            camino.setCanOpenDoors(true);
+        }
         if (!nivel.isClientSide()) {
             Rol r = rol();
             if (r == Rol.GUARDIA) setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
@@ -72,7 +78,7 @@ public class Personaje extends PathfinderMob {
                 .add(Attributes.MAX_HEALTH, 40.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.25)
                 .add(Attributes.ATTACK_DAMAGE, 4.0)
-                .add(Attributes.FOLLOW_RANGE, 32.0);
+                .add(Attributes.FOLLOW_RANGE, 80.0);
     }
 
     public Rol rol() {
@@ -91,11 +97,16 @@ public class Personaje extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new DormirGoal(this, this::cama,
+                () -> rutina == Rutina.DORMIR && persigue == null && getTarget() == null
+                        && ficha().modo == Registro.Modo.LIBRE));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
+        goalSelector.addGoal(3, new CuidarGoal());
         goalSelector.addGoal(3, new SeguirGoal());
         // Cuando están libres, buscan material y fabrican cosas.
-        goalSelector.addGoal(4, new TareaGoal(this, this::oficio, () -> sector,
-                () -> rol() != Rol.GUARDIA && getTarget() == null && ficha().modo == Registro.Modo.LIBRE
+        goalSelector.addGoal(4, new TareaGoal(this, this::oficio, () -> lugar(Rutina.TRABAJO),
+                () -> persigue == null && rol() != Rol.GUARDIA && getTarget() == null && ficha().modo == Registro.Modo.LIBRE
                         && (rutina == Rutina.TRABAJO || rutina == Rutina.PATRULLA)));
         goalSelector.addGoal(5, new RutinaGoal());
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -106,6 +117,124 @@ public class Personaje extends PathfinderMob {
                 return rol().combate && super.canUse();
             }
         });
+    }
+
+    private com.tercerimpacto.mundo.Lugares.Cama camaPropia() {
+        return switch (rol()) {
+            case RITSUKO -> com.tercerimpacto.mundo.Lugares.RITSUKO;
+            case MISATO -> com.tercerimpacto.mundo.Lugares.MISATO;
+            case ASUKA -> com.tercerimpacto.mundo.Lugares.ASUKA;
+            case MARI -> com.tercerimpacto.mundo.Lugares.MARI;
+            default -> com.tercerimpacto.mundo.Lugares.GUARDIA;
+        };
+    }
+
+    private BlockPos cama() {
+        return DormirGoal.cabecera(this, camaPropia());
+    }
+
+    /** Sitio de la aldea para cada momento; fuera de la aldea se queda alrededor de su sector. */
+    private BlockPos lugar(Rutina cual) {
+        if (sector == null) return null;
+        var centro = level() instanceof ServerLevel nivel ? com.tercerimpacto.mundo.Sitio.centro(nivel).orElse(null) : null;
+        if (centro == null || !centro.closerThan(blockPosition(), 110) || !centro.closerThan(sector, 90)) {
+            return switch (cual) {
+                case TRABAJO -> sector.offset(4, 0, 0);
+                case COMEDOR -> sector.offset(0, 0, 4);
+                default -> sector;
+            };
+        }
+        int[] p = switch (cual) {
+            case TRABAJO -> switch (rol()) {
+                case RITSUKO -> new int[] {-23, 11};
+                case MISATO -> new int[] {7, -5};
+                case ASUKA -> new int[] {-23, -11};
+                case MARI -> new int[] {-46, -15};
+                default -> new int[] {0, 46};
+            };
+            case COMEDOR -> new int[] {18 + rol().ordinal() * 2, -12};
+            case PATRULLA -> rol() == Rol.GUARDIA ? new int[] {0, 45} : new int[] {0, 0};
+            default -> new int[] {-3 + rol().ordinal() * 2, 3};
+        };
+        return centro.offset(p[0], 0, p[1]);
+    }
+
+    /** Asuka y Mari salen detrás de Akari cuando la ven, y la pierden si se aleja o se esconde. */
+    private class CuidarGoal extends Goal {
+        CuidarGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return persigue != null && getTarget() == null && protegida() != null;
+        }
+
+        @Override
+        public void tick() {
+            ServerPlayer j = protegida();
+            if (j == null) return;
+            getLookControl().setLookAt(j);
+            double d = distanceToSqr(j);
+            if (d > 16) {
+                if (tickCount % 10 == 0 || getNavigation().isDone()) {
+                    // Aprieta el paso si quedó atrás, pero una carrera sostenida la deja atrás.
+                    getNavigation().moveTo(j, d > 144 ? 1.35 : 1.1);
+                }
+            } else {
+                getNavigation().stop();
+            }
+        }
+    }
+
+    private ServerPlayer protegida() {
+        if (persigue == null) return null;
+        ServerPlayer j = level().getServer().getPlayerList().getPlayer(persigue);
+        return j != null && j.level() == level() && j.isAlive() && !j.isSpectator() ? j : null;
+    }
+
+    /** Se llama cada medio segundo. */
+    private void vigilarAkari(ServerLevel nivel) {
+        if (rol() != Rol.ASUKA && rol() != Rol.MARI) return;
+        if (ficha().modo != Registro.Modo.LIBRE) {
+            persigue = null;
+            return;
+        }
+        if (persigue != null) {
+            ServerPlayer j = protegida();
+            if (j == null) {
+                persigue = null;
+                return;
+            }
+            double distancia = distanceTo(j);
+            boolean ve = distancia < 8 || hasLineOfSight(j);
+            sinVer = ve ? 0 : sinVer + (j.isCrouching() ? 2 : 1);
+            // La pierde por distancia o tras unos ocho segundos sin verla.
+            if (distancia > 64 || sinVer > 16) {
+                decir(j, rol() == Rol.ASUKA ? "¿Dónde se metió esta gata idiota...?" : "Se me escurrió, gatita. Ya aparecerás.");
+                persigue = null;
+                reposo = 60;
+                getNavigation().stop();
+            }
+            return;
+        }
+        if (reposo > 0) {
+            reposo--;
+            return;
+        }
+        for (ServerPlayer j : nivel.players()) {
+            if (j.isCreative() || j.isSpectator() || !j.isAlive()) continue;
+            double alcance = j.isCrouching() ? 16 : 48;
+            double distancia = distanceTo(j);
+            // Dormida solo se despierta si le pasan muy cerca.
+            if (rutina == Rutina.DORMIR && distancia > 6) continue;
+            if (distancia > alcance || (distancia > 10 && !hasLineOfSight(j))) continue;
+            persigue = j.getUUID();
+            sinVer = 0;
+            decir(j, rol() == Rol.ASUKA ? "¡Akari! Ahí estás. No te muevas de mi vista."
+                    : "Te encontré, gatita. Hoy te acompaño.");
+            return;
+        }
     }
 
     private Oficio oficio() {
@@ -174,6 +303,7 @@ public class Personaje extends PathfinderMob {
     private void proteger(ServerLevel nivel) {
         boolean guardaespaldas = rol() == Rol.ASUKA || rol() == Rol.MARI || ficha().modo == Registro.Modo.SEGUIR;
         ServerPlayer d = duenia();
+        if (protegida() != null) d = protegida();
         if (d == null) d = (ServerPlayer) nivel.getNearestPlayer(this, 16);
         if (!guardaespaldas || rol() == Rol.RITSUKO || d == null || d.level() != nivel) return;
         if (getTarget() != null && getTarget().isAlive()) return;
@@ -205,7 +335,7 @@ public class Personaje extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            return sector != null && getTarget() == null;
+            return sector != null && getTarget() == null && !isSleeping() && rutina != Rutina.DORMIR;
         }
 
         @Override
@@ -221,17 +351,14 @@ public class Personaje extends PathfinderMob {
                 ir(ultimaVista, 1.15);
                 return;
             }
-            BlockPos destino = switch (rutina) {
-                case TRABAJO -> sector.offset(4, 0, 0);
-                case COMEDOR -> sector.offset(0, 0, 4);
-                case PATRULLA -> {
-                    int r = rol() == Rol.GUARDIA ? 8 : 5;
-                    BlockPos punto = sector.offset(esquina < 2 ? r : -r, 0, esquina == 1 || esquina == 2 ? r : -r);
-                    if (getNavigation().isDone()) esquina = (esquina + 1) % 4;
-                    yield punto;
-                }
-                default -> sector;
-            };
+            BlockPos base = lugar(rutina);
+            if (base == null) return;
+            BlockPos destino = base;
+            if (rutina == Rutina.PATRULLA) {
+                int r = rol() == Rol.GUARDIA ? 8 : 10;
+                destino = base.offset(esquina < 2 ? r : -r, 0, esquina == 1 || esquina == 2 ? r : -r);
+                if (getNavigation().isDone()) esquina = (esquina + 1) % 4;
+            }
             if (distanceToSqr(Vec3.atBottomCenterOf(destino)) > 4) ir(destino, 0.8);
         }
 
@@ -300,6 +427,7 @@ public class Personaje extends PathfinderMob {
             registro.setDirty();
         }
         if (tickCount % 40 == 0 && getHealth() < getMaxHealth()) heal(1.0F);
+        vigilarAkari(nivel);
         proteger(nivel);
 
         rutina = alerta >= 30 ? Rutina.ALERTA
@@ -309,7 +437,7 @@ public class Personaje extends PathfinderMob {
         boolean vio = false;
         for (ServerPlayer jugadora : nivel.players()) {
             if (jugadora.isCreative() || jugadora.isSpectator() || distanceToSqr(jugadora) > 400) continue;
-            if (rutina == Rutina.DESCANSO && distanceTo(jugadora) > 4) continue;
+            if ((rutina == Rutina.DORMIR || isSleeping()) && distanceTo(jugadora) > 4) continue;
             if (!percibe(jugadora)) continue;
             ultimaVista = jugadora.blockPosition();
             Relacion r = relacion(jugadora);

@@ -51,5 +51,6 @@ record Sala(Obra o, int u, int s, int puerta, int dir, int ancho, int fondo) {
 
     void cofre(int i, int k, String tabla, Direction mira) {
         o.cofre(u + i, s + 1, v(k), tabla, mira);
+        poner(i, 2, k, net.minecraft.world.level.block.Blocks.AIR);
     }
 }

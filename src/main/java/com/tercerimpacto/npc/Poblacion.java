@@ -22,6 +22,7 @@ import com.tercerimpacto.mundo.Sitio;
 
 /** Mantiene poblados la aldea y la nave: un puesto, una persona. */
 public class Poblacion extends SavedData {
+    static final int EN_TIERRA = 13;
     private static final int REEMPLAZO = 12000;
     private static final long OCUPADO = -1;
 
@@ -43,7 +44,7 @@ public class Poblacion extends SavedData {
             new Puesto(ALMACENERO, -105, AIRE + C, -13), new Puesto(COCINERA, -75, AIRE + 3 * C, -13),
             new Puesto(MEDICA, -105, AIRE + 2 * C, -13), new Puesto(AGRICULTORA, -15, AIRE + 2 * C, 13),
             new Puesto(SOLDADO, -120, AIRE + 3 * C, 13), new Puesto(SOLDADO, 0, AIRE + 4 * C, 13),
-            new Puesto(SOLDADO, 175, AIRE + C, 0), new Puesto(SOLDADO, -30, AIRE + 5 * C, 26),
+            new Puesto(SOLDADO, 175, AIRE + C, 12), new Puesto(SOLDADO, -30, AIRE + 5 * C, 26),
             new Puesto(MECANICO, 90, AIRE + C, 6), new Puesto(COCINERA, -35, AIRE + 3 * C, 13),
             new Puesto(MEDICA, -77, AIRE + 2 * C, 13), new Puesto(TECNICO, -160, AIRE + 2 * C, -13),
     };

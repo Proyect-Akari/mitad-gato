@@ -92,8 +92,9 @@ public class MuebleBlock extends HorizontalDirectionalBlock {
     protected InteractionResult useWithoutItem(BlockState estado, Level nivel, BlockPos pos, Player jugadora,
             BlockHitResult golpe) {
         switch (mueble) {
-            case SILLA, BUTACA -> Asiento.sentar(nivel, pos, jugadora, 0.45);
-            case SOFA -> Asiento.sentar(nivel, pos, jugadora, 0.3);
+            case SILLA -> Asiento.sentar(nivel, pos, jugadora, 0.35);
+            case BUTACA -> Asiento.sentar(nivel, pos, jugadora, 0.42);
+            case SOFA -> Asiento.sentar(nivel, pos, jugadora, 0.25);
             default -> {
                 if (jugadora instanceof ServerPlayer j) usar((ServerLevel) nivel, pos, j);
             }
@@ -166,7 +167,7 @@ public class MuebleBlock extends HorizontalDirectionalBlock {
         int exposicion = j.getData(Datos.EXPOSICION);
         String terminal = com.tercerimpacto.progreso.Terminales.de(mueble);
         if (terminal != null) {
-            if (mueble == Mueble.CAPSULA) Asiento.sentar(nivel, pos, j, 0.45);
+            if (mueble == Mueble.CAPSULA) Asiento.sentar(nivel, pos, j, 0.35);
             com.tercerimpacto.progreso.Terminales.abrir(j, terminal, pos);
             return;
         }

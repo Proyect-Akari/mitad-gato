@@ -119,14 +119,34 @@ public class Registro extends SavedData {
                 rol.nombre + " cayó. WILLE la recupera: volverá en 5 minutos."), false);
     }
 
+    /** La primera vez, cada personaje aparece al lado de su cama en cuanto la aldea está cargada. */
+    private static void estrenar(ServerLevel nivel, Rol rol) {
+        var centro = com.tercerimpacto.mundo.Sitio.centro(nivel);
+        if (centro.isEmpty()) return;
+        var c = switch (rol) {
+            case RITSUKO -> com.tercerimpacto.mundo.Lugares.RITSUKO;
+            case MISATO -> com.tercerimpacto.mundo.Lugares.MISATO;
+            case ASUKA -> com.tercerimpacto.mundo.Lugares.ASUKA;
+            case MARI -> com.tercerimpacto.mundo.Lugares.MARI;
+            default -> com.tercerimpacto.mundo.Lugares.GUARDIA;
+        };
+        // Un paso hacia el centro de la habitación.
+        int lado = rol == Rol.RITSUKO || rol == Rol.MISATO || rol == Rol.GUARDIA ? 1 : 0;
+        BlockPos pos = centro.get().offset(c.u() + lado, 0, lado == 1 ? c.v() : c.v() + 2);
+        if (nivel.isPositionEntityTicking(pos)) traer(nivel, rol, pos);
+    }
+
     public static void tick(ServerTickEvent.Post evento) {
         MinecraftServer servidor = evento.getServer();
         if (servidor.getTickCount() % 40 != 0) return;
         Registro r = de(servidor);
         long ahora = servidor.overworld().getGameTime();
         for (Rol rol : Rol.values()) {
-            Ficha f = r.fichas.get(rol.id);
-            if (f == null) continue;
+            Ficha f = r.ficha(rol);
+            if (f.uuid == null && f.vuelve == 0 && f.casa == null) {
+                estrenar(servidor.overworld(), rol);
+                continue;
+            }
             ServerPlayer duenia = f.duenia == null ? null : servidor.getPlayerList().getPlayer(f.duenia);
             if (f.vuelve > 0) {
                 if (ahora < f.vuelve) continue;
