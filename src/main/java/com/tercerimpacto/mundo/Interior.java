@@ -375,6 +375,24 @@ final class Interior {
                         if (k % 3 == 1) silla(r, j - 1, k, EAST);
                     }
                 }
+                // Puestos de operadores a ambos costados, con la alfombra de mando al medio.
+                r.caja(3, 0, cm - 1, w - 6, 0, cm + 1, Blocks.RED_WOOL);
+                for (int i = 4; i < w - 14; i += 2) {
+                    r.m(i, 1, 1, i % 8 == 0 ? MONITOR_VITAL : CONSOLA, atras);
+                    r.mFondo(i, 1, i % 6 == 0 ? SERVIDOR : CONSOLA);
+                    if (i % 4 == 0) {
+                        silla(r, i, 2, puerta);
+                        silla(r, i, f - 2, atras);
+                        r.m(i, 3, f - 1, PANTALLA, puerta);
+                        r.m(i, 3, 0, MONITOR, atras);
+                    }
+                }
+                for (int i = 20; i < w - 22; i += 9) {
+                    mesa(r, i, 3, i + 3, 3, CONSOLA, true);
+                    mesa(r, i, f - 5, i + 3, f - 5, CONSOLA, true);
+                }
+                for (int i = 6; i < w - 4; i += 6) r.poner(i, 0, 3, b(Contenido.LUZ_NAVE));
+                for (int i = 6; i < w - 4; i += 6) r.poner(i, 0, f - 4, b(Contenido.LUZ_NAVE));
                 r.caja(10, 1, cm - 3, 16, 1, cm + 3, b(Contenido.CASCO_NAVE_FRANJA));
                 r.m(14, 2, cm, BUTACA, EAST);
                 r.m(13, 2, cm - 2, MONITOR_VITAL, EAST);
@@ -621,15 +639,26 @@ final class Interior {
                     r.mFondo(i, 1, i % 4 == 0 ? ANALIZADOR : i % 4 == 1 ? MICROSCOPIO : i % 4 == 2 ? CONSOLA : MESA);
                     if (i % 4 == 0) r.m(i, 3, f - 1, PANTALLA, puerta);
                 }
-                // Isla central de trabajo.
-                for (int k = 4; k <= f - 5; k++) {
-                    r.m(cw, 1, k, k % 3 == 0 ? MICROSCOPIO : MESA, WEST);
-                    r.m(cw + 1, 1, k, k % 3 == 1 ? ANALIZADOR : MESA, EAST);
-                    if (k % 3 == 0) {
-                        silla(r, cw - 1, k, EAST);
-                        silla(r, cw + 2, k, WEST);
+                // Islas de trabajo repartidas a lo largo, desparejas, con mamparas de vidrio entre ellas.
+                for (int c = 7, n = 0; c < w - 6; c += 8 + azar(c, h) % 3, n++) {
+                    int desde = 3 + azar(c, n) % 3, hasta = f - 4 - azar(n, c) % 3;
+                    for (int k = desde; k <= hasta; k++) {
+                        r.m(c, 1, k, k % 3 == 0 ? MICROSCOPIO : MESA, WEST);
+                        r.m(c + 1, 1, k, k % 3 == 1 ? ANALIZADOR : MESA, EAST);
+                        if (k % 3 == 0) {
+                            silla(r, c - 1, k, EAST);
+                            silla(r, c + 2, k, WEST);
+                        }
+                    }
+                    r.poner(c, 2, desde, Blocks.BREWING_STAND);
+                    r.poner(c + 1, 2, hasta, Blocks.FLOWER_POT);
+                    if (n % 2 == 1 && c + 5 < w - 2) {
+                        r.caja(c + 4, 1, f - 7, c + 4, 3, f - 2, Blocks.LIGHT_BLUE_STAINED_GLASS);
+                        r.m(c + 4, 1, 2, TANQUE, puerta);
+                        r.m(c + 4, 2, 2, TANQUE, puerta);
                     }
                 }
+                for (int i = 2; i < w - 2; i += 7) r.poner(i, 0, cm, b(Contenido.LUZ_NAVE));
                 // Banco de química contra una pared.
                 r.m(0, 1, 4, DESTILADOR, EAST);
                 r.m(0, 1, 6, CENTRIFUGA, EAST);

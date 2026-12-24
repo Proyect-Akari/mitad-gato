@@ -88,6 +88,11 @@ final class Prueba {
             if (nombre.equals("enemigos")) j.connection.teleport(plataforma.getX() + 0.5, plataforma.getY() + 2.5, plataforma.getZ() + 9.5, 180, 6);
         }
         if (fase == 120 && meta != null && !nombre.equals("enemigos")) mirar(j, nivel, nombre, true);
+        if (nombre.equals("cabana") && (fase == 130 || fase == 450)) {
+            for (Personaje q : nivel.getEntitiesOfClass(Personaje.class, j.getBoundingBox().inflate(120))) {
+                LOG.info("PERSONAJE {} dormido={} en {}", q.rol(), q.isSleeping(), q.blockPosition().subtract(meta));
+            }
+        }
         if (fase == 130 && nombre.equals("enemigos")) desfileEnemigos(j, nivel);
         if (nombre.equals("enemigos") && fase > 130) {
             nivel.getEntitiesOfClass(com.tercerimpacto.enemigo.Latigo.class, j.getBoundingBox().inflate(40))
@@ -186,12 +191,7 @@ final class Prueba {
             return;
         }
         if (parada.equals("cabana")) {
-            j.connection.teleport(x + 53.0, y + 1.2, z - 9.0, 180, 24);
-            if (cargado) {
-                for (Personaje p : nivel.getEntitiesOfClass(Personaje.class, j.getBoundingBox().inflate(90))) {
-                    LOG.info("PERSONAJE {} dormido={} en {}", p.rol(), p.isSleeping(), p.blockPosition());
-                }
-            }
+            j.connection.teleport(x + 53.0, y + 1.6, z - 14.0, 180, 30);
             return;
         }
         int[] sala = com.tercerimpacto.mundo.Nave.sala(parada);
