@@ -30,7 +30,8 @@ import com.tercerimpacto.mundo.Sitio;
 public class EncargoGoal extends Goal {
     private final PathfinderMob npc;
     private final Trabajador quien;
-    private final Encargos encargos;
+    /** Se toma al usarlo: las metas se registran antes de que exista la mochila. */
+    private Encargos encargos;
 
     private Encargo actual;
     private int version;
@@ -45,12 +46,12 @@ public class EncargoGoal extends Goal {
     public <T extends PathfinderMob & Trabajador> EncargoGoal(T npc) {
         this.npc = npc;
         this.quien = npc;
-        this.encargos = npc.encargos();
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     @Override
     public boolean canUse() {
+        encargos = quien.encargos();
         return encargos.ocupado() && npc.getTarget() == null && !npc.isSleeping();
     }
 
