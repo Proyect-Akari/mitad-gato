@@ -209,7 +209,47 @@ final class Interior {
             for (int k = 3; k < fondo; k += 6) sala.poner(i, 6, k, b(Contenido.LUZ_NAVE));
         }
         sala.caja(0, 5, fondo - 1, 28, 5, fondo - 1, eje(b(Contenido.TUBERIA), Direction.Axis.X));
+        ambientar(sala, tipo);
         amueblar(sala, tipo);
+    }
+
+    /** Detalle común a todas las salas, en paredes y esquinas; el mobiliario propio va encima. */
+    private static void ambientar(Sala r, String tipo) {
+        int f = r.fondo();
+        boolean habitable = switch (tipo) {
+            case "comandancia", "misato", "pilotos", "oficiales", "dormitorio", "comedor", "descanso" -> true;
+            default -> false;
+        };
+        // Luces colgantes.
+        for (int i = 3; i <= 25; i += 11) {
+            for (int k = 3; k < f - 2; k += 7) {
+                r.poner(i, 6, k, Blocks.IRON_CHAIN);
+                r.poner(i, 5, k, farol());
+            }
+        }
+        // Paredes laterales: muebles abajo, pantallas y tuberías arriba.
+        for (int k = 1; k < f - 1; k++) {
+            for (int i : new int[] {0, 28}) {
+                Direction mira = i == 0 ? EAST : WEST;
+                switch (k % 6) {
+                    case 1 -> r.m(i, 1, k, habitable ? TAQUILLA : CAJA_MILITAR, mira);
+                    case 2 -> {
+                        if (habitable) r.poner(i, 1, k, Blocks.BOOKSHELF);
+                        else r.m(i, 1, k, CONSOLA, mira);
+                        r.poner(i, 2, k, habitable ? Blocks.POTTED_FERN : Blocks.AIR);
+                    }
+                    case 4 -> r.poner(i, 1, k, Blocks.BARREL);
+                    default -> { }
+                }
+                if (k % 4 == 0) r.m(i, 3, k, k % 8 == 0 ? MONITOR : PANTALLA, mira);
+            }
+        }
+        // Pared de la puerta, a los lados de la entrada.
+        for (int i = 2; i <= 26; i += 4) {
+            if (i >= 10 && i <= 17) continue;
+            r.m(i, 1, 0, habitable ? SILLA : i % 8 == 2 ? EXTINTOR : CAJA_MILITAR, r.alFondo());
+            r.m(i, 3, 0, PANTALLA, r.alFondo());
+        }
     }
 
     /** Alfombra o piso distinto, dejando el paso central. */
@@ -479,40 +519,46 @@ final class Interior {
                 r.cofre(28, f - 1, "almacen", puerta);
             }
             case "pilotos" -> {
-                // Tres rincones: Asuka a popa, Mari a proa y Akari al fondo.
+                // Asuka a popa, Mari a proa y Akari al fondo; el centro es el estar común.
                 int c = 12;
-                r.caja(0, 1, c, 11, 4, c, b(Contenido.LONA));
-                r.caja(16, 1, c, 28, 4, c, b(Contenido.LONA));
-                r.caja(0, 0, 0, 11, 0, c - 1, Blocks.RED_WOOL);
-                r.caja(16, 0, 0, 28, 0, c - 1, Blocks.PINK_WOOL);
-                r.caja(0, 0, c + 1, 28, 0, f - 1, Blocks.GREEN_WOOL);
-                for (int lado : new int[] {0, 1}) {
-                    int i = lado == 0 ? 1 : 26;
-                    Direction hacia = lado == 0 ? EAST : WEST;
-                    int paso = lado == 0 ? 1 : -1;
-                    r.m(i, 1, 2, LITERA, hacia);
-                    r.m(i, 1, 6, TAQUILLA, hacia);
-                    r.m(i, 1, 7, TAQUILLA, hacia);
-                    r.m(i + 4 * paso, 1, 10, MESA, puerta);
-                    r.m(i + 5 * paso, 1, 10, lado == 0 ? CONSOLA : RADIO, puerta);
-                    r.m(i + 4 * paso, 1, 9, SILLA, atras);
-                    r.m(i + 8 * paso, 1, 5, SOFA, puerta);
-                    r.m(i + 2 * paso, 1, 0, lado == 0 ? MONITOR : NEVERA, atras);
+                piso(r, Blocks.SPRUCE_PLANKS);
+                r.caja(0, 0, 0, 10, 0, c - 1, Blocks.RED_WOOL);
+                r.caja(18, 0, 0, 28, 0, c - 1, Blocks.PINK_WOOL);
+                r.caja(0, 0, c + 1, 10, 0, f - 1, Blocks.GREEN_WOOL);
+                for (int i : new int[] {11, 17}) {
+                    r.caja(i, 1, 0, i, 5, f - 1, b(Contenido.CASCO_NAVE));
+                    for (int k : new int[] {4, c + 4}) r.caja(i, 1, k, i, 3, k + 1, Blocks.AIR);
                 }
-                r.poner(6, 1, 2, Blocks.POTTED_POPPY);
-                r.caja(20, 1, 1, 22, 3, 1, Blocks.BOOKSHELF);
-                r.m(3, 1, f - 2, LITERA, puerta);
-                r.m(5, 1, f - 1, TAQUILLA, puerta);
-                r.m(8, 1, f - 1, MESA, puerta);
-                r.m(9, 1, f - 1, RADIO, puerta);
-                r.m(8, 1, f - 2, SILLA, atras);
-                r.m(19, 1, f - 3, SOFA, puerta);
-                r.m(20, 1, f - 3, SOFA, puerta);
-                r.m(24, 1, f - 1, LAVABO, puerta);
-                r.m(26, 1, f - 1, DUCHA, puerta);
-                r.poner(12, 1, f - 1, Blocks.POTTED_AZURE_BLUET);
-                r.cofre(0, f - 1, "cabana", EAST);
-                r.cofre(28, 9, "almacen", WEST);
+                r.caja(0, 1, c, 10, 5, c, b(Contenido.CASCO_NAVE));
+                r.caja(5, 1, c, 6, 3, c, Blocks.AIR);
+                camarote(r, 0, 1, Blocks.RED_CARPET, CONSOLA);
+                camarote(r, 18, 1, Blocks.PINK_CARPET, RADIO);
+                camarote(r, 0, c + 1, Blocks.GREEN_CARPET, MONITOR);
+                // Baño propio junto al pasillo de proa.
+                r.caja(18, 1, c, 28, 5, c, b(Contenido.CASCO_NAVE));
+                r.caja(22, 1, c, 23, 3, c, Blocks.AIR);
+                r.caja(18, 0, c + 1, 28, 0, f - 1, Blocks.LIGHT_BLUE_TERRACOTTA);
+                for (int i = 19; i <= 27; i += 2) {
+                    r.mFondo(i, 1, DUCHA);
+                    r.caja(i + 1, 1, f - 3, i + 1, 3, f - 1, Blocks.QUARTZ_BLOCK);
+                }
+                for (int i = 19; i <= 23; i += 2) r.m(i, 1, c + 2, LAVABO, r.alFondo());
+                r.m(27, 1, c + 3, LAVADORA, WEST);
+                r.m(27, 1, c + 4, LAVADORA, WEST);
+                // Estar común.
+                r.caja(12, 1, 6, 12, 1, 9, Blocks.RED_CARPET);
+                r.m(12, 1, 10, SOFA, EAST);
+                r.m(12, 1, 11, SOFA, EAST);
+                r.m(16, 1, 10, NEVERA, WEST);
+                r.m(16, 1, 11, CAFETERA, WEST);
+                r.m(16, 1, 13, MESA, WEST);
+                r.m(16, 1, 14, RACIONES, WEST);
+                r.mFondo(12, 1, TAQUILLA);
+                r.mFondo(15, 3, PANTALLA);
+                r.poner(12, 1, 1, Blocks.POTTED_AZURE_BLUET);
+                r.poner(16, 1, 1, Blocks.POTTED_CACTUS);
+                r.cofre(1, f - 1, "cabana", r.aPuerta());
+                r.cofre(27, 8, "almacen", WEST);
             }
             case "oficiales", "dormitorio" -> {
                 boolean oficial = tipo.equals("oficiales");
@@ -603,6 +649,27 @@ final class Interior {
                 r.poner(27, 1, f - 1, Blocks.JUKEBOX);
                 r.poner(0, 1, 0, Blocks.POTTED_FERN);
                 r.poner(28, 1, 0, Blocks.POTTED_BAMBOO);
+                // Biombos de estanterías con plantas, barra y mesas pequeñas.
+                for (int i : new int[] {10, 17}) {
+                    for (int k = 2; k < f - 3; k++) {
+                        if (k % 5 == 4) continue;
+                        r.poner(i, 1, k, Blocks.BOOKSHELF);
+                        r.poner(i, 2, k, k % 3 == 0 ? Blocks.POTTED_FERN : k % 3 == 1 ? Blocks.FLOWER_POT : Blocks.AIR);
+                    }
+                }
+                for (int i : new int[] {2, 8, 18, 24}) {
+                    for (int k = 9; k < f - 9; k += 4) {
+                        r.m(i + 1, 1, k, MESA, puerta);
+                        r.m(i, 1, k, SILLA, EAST);
+                        r.m(i + 2, 1, k, SILLA, WEST);
+                    }
+                }
+                for (int i = 8; i <= 9; i++) r.m(i, 1, f - 2, MESA, puerta);
+                r.mFondo(9, 1, CAFETERA);
+                r.mFondo(8, 1, RACIONES);
+                r.poner(19, 1, 1, Blocks.NOTE_BLOCK);
+                r.poner(20, 1, 1, Blocks.CARTOGRAPHY_TABLE);
+                r.poner(8, 1, 1, Blocks.CHISELED_BOOKSHELF);
             }
             case "duchas" -> {
                 piso(r, Blocks.LIGHT_BLUE_TERRACOTTA);
@@ -737,6 +804,31 @@ final class Interior {
             }
             default -> { }
         }
+    }
+
+    /** Un dormitorio de 11 x 11: cama, escritorio, armarios, estantes y cosas tiradas. */
+    private static void camarote(Sala r, int i, int k, Block alfombra, com.tercerimpacto.mueble.Mueble aparato) {
+        Direction puerta = r.aPuerta(), atras = r.alFondo();
+        r.m(i + 1, 1, k + 1, LITERA, EAST);
+        r.m(i + 1, 1, k + 2, LITERA, EAST);
+        r.m(i + 1, 1, k + 4, TAQUILLA, EAST);
+        r.m(i + 1, 1, k + 5, TAQUILLA, EAST);
+        r.poner(i + 1, 1, k + 7, Blocks.BOOKSHELF);
+        r.poner(i + 1, 2, k + 7, Blocks.BOOKSHELF);
+        r.poner(i + 1, 1, k + 8, Blocks.CHISELED_BOOKSHELF);
+        r.m(i + 4, 1, k + 9, MESA, puerta);
+        r.m(i + 5, 1, k + 9, aparato, puerta);
+        r.m(i + 4, 1, k + 8, SILLA, atras);
+        r.poner(i + 3, 1, k + 9, Blocks.BARREL);
+        r.m(i + 8, 1, k + 7, SOFA, puerta);
+        r.m(i + 9, 1, k + 7, SOFA, puerta);
+        r.caja(i + 4, 1, k + 3, i + 7, 1, k + 5, alfombra.defaultBlockState());
+        r.m(i + 6, 1, k + 4, MESA, puerta);
+        r.poner(i + 8, 1, k + 1, Blocks.POTTED_POPPY);
+        r.m(i + 9, 1, k + 1, CAJA_MILITAR, puerta);
+        r.poner(i + 3, 1, k + 1, Blocks.FLOWER_POT);
+        r.poner(i + 5, 4, k + 4, farol());
+        r.caja(i + 5, 5, k + 4, i + 5, 6, k + 4, Blocks.IRON_CHAIN);
     }
 
     private static void aeronave(Sala r, int i, int k) {
