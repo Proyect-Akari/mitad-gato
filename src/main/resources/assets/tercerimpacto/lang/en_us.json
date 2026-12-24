@@ -122,5 +122,6 @@
   "block.tercerimpacto.barril_lcl": "Bidón de LCL",
   "block.tercerimpacto.caja_militar": "Caja de suministros",
   "block.tercerimpacto.panel_ascensor": "Ascensor entre cubiertas",
-  "block.tercerimpacto.extintor": "Extintor"
+  "block.tercerimpacto.extintor": "Extintor",
+  "block.tercerimpacto.conducto": "Ventilation Duct"
 }

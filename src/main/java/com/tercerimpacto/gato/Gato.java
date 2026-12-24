@@ -6,6 +6,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.neoforged.neoforge.event.VanillaGameEvent;
@@ -34,7 +38,28 @@ public final class Gato {
     }
 
     public static void tick(PlayerTickEvent.Post evento) {
+        ajustarPostura(evento.getEntity()); // en cliente y servidor
         if (evento.getEntity() instanceof ServerPlayer player) actualizar(player);
+    }
+
+    /** En cuatro patas mide menos de un bloque y cabe por huecos de uno de alto. */
+    private static void ajustarPostura(Player player) {
+        boolean baja = player.hasData(Datos.CUATRO_PATAS) && player.getData(Datos.CUATRO_PATAS)
+                && !player.isPassenger() && !player.isFallFlying() && !player.isSleeping()
+                && !player.isInWater() && !player.isSpectator();
+        Pose deseada = baja ? Pose.STANDING : null;
+        if (player.getForcedPose() != deseada) {
+            player.setForcedPose(deseada);
+            if (deseada != null) player.setPose(deseada);
+            player.refreshDimensions();
+        }
+    }
+
+    public static void tamano(EntityEvent.Size evento) {
+        if (evento.getEntity() instanceof Player player && player.getForcedPose() == Pose.STANDING
+                && evento.getPose() != Pose.SLEEPING) {
+            evento.setNewSize(EntityDimensions.scalable(0.6F, 0.95F).withEyeHeight(0.75F));
+        }
     }
 
     private static void procesar(ServerPlayer player, int accion) {

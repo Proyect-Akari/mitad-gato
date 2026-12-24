@@ -71,6 +71,7 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(Gato::pasosSilenciosos);
         modBus.addListener(Gato::registrarPaquetes);
         NeoForge.EVENT_BUS.addListener(Gato::tick);
+        NeoForge.EVENT_BUS.addListener(Gato::tamano);
         NeoForge.EVENT_BUS.addListener(CampoL::tick);
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> LOG.info("Bioma en el origen: {}",
                 e.getServer().overworld().getBiome(new BlockPos(0, 80, 0)).getRegisteredName()));

@@ -72,6 +72,20 @@ final class Interior {
             }
         }
         for (int u : new int[] {-121, -1, 45}) escalera(o, u, -12, 1, TECHO + 1);
+        for (int u : new int[] {-150, -90, -30, 30}) conducto(o, u);
+    }
+
+    /** Conducto de ventilación a estribor: une las cinco cubiertas con una corriente de aire. */
+    private static void conducto(Obra o, int u) {
+        o.caja(u - 1, 1, 13, u + 1, TECHO - 1, 14, b(Contenido.CASCO_NAVE));
+        o.caja(u, 1, 13, u, TECHO - 1, 13, b(Contenido.CONDUCTO));
+        for (int p = 0; p < 5; p++) {
+            int s = p * C;
+            o.poner(u, s, 12, b(Contenido.LUZ_NAVE));
+            o.poner(u - 1, s + 3, 13, b(Contenido.CASCO_NAVE_FRANJA));
+            o.poner(u, s + 3, 13, b(Contenido.CONDUCTO));
+            o.cartel(u - 1, s + 3, 12, NORTH, "CONDUCTO " + (5 - p), "arriba / abajo");
+        }
     }
 
     private static void escalera(Obra o, int u, int v, int desde, int hasta) {

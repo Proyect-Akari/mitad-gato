@@ -106,6 +106,10 @@ public final class Contenido {
     public static final DeferredBlock<com.tercerimpacto.tierra.AscensorBlock> ASCENSOR = BLOQUES.registerBlock("ascensor",
             com.tercerimpacto.tierra.AscensorBlock::new,
             () -> BlockBehaviour.Properties.of().strength(5.0F, 1200.0F).sound(SoundType.METAL).lightLevel(s -> 12));
+    public static final DeferredBlock<com.tercerimpacto.tierra.ConductoBlock> CONDUCTO = BLOQUES.registerBlock("conducto",
+            com.tercerimpacto.tierra.ConductoBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(-1.0F, 3600000.0F).noCollision().noOcclusion().noLootTable()
+                    .lightLevel(s -> 10));
     public static final DeferredBlock<Block> LAMPARA_UV = BLOQUES.registerSimpleBlock("lampara_uv",
             () -> BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.GLASS).lightLevel(s -> 15));
     public static final DeferredBlock<com.tercerimpacto.tierra.NaranjoBlock> NARANJO = BLOQUES.registerBlock("naranjo",
