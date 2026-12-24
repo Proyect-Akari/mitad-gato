@@ -65,7 +65,7 @@ final class Prueba {
         if (ticks >= 900) recorrido(j, ticks - 900);
     }
 
-    private static final String[] PARADAS = {"desfile", "celular", "comedor", "puente", "laboratorio", "pilotos", "sincro", "enemigos"};
+    private static final String[] PARADAS = {"desfile", "terminal", "comedor", "puente", "laboratorio", "pilotos", "sincro", "enemigos"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
     private static BlockPos plataforma;
@@ -92,9 +92,8 @@ final class Prueba {
             nivel.getEntitiesOfClass(com.tercerimpacto.enemigo.Latigo.class, j.getBoundingBox().inflate(40))
                     .forEach(com.tercerimpacto.enemigo.Enemigo::destellar);
         }
-        if (fase == 100 && nombre.equals("celular")) {
-            j.getInventory().placeItemBackInInventory(new ItemStack(Contenido.CELULAR.get()));
-            com.tercerimpacto.celular.Celular.abrir(j);
+        if (fase == 100 && nombre.equals("terminal")) {
+            com.tercerimpacto.progreso.Terminales.abrir(j, "investigacion", j.blockPosition());
         }
         if (fase == 200 && nombre.equals("vehiculos") && meta != null) {
             BlockPos p = plataforma.offset(-4, 0, 3);
@@ -153,7 +152,7 @@ final class Prueba {
     private static BlockPos buscar(ServerLevel nivel, String parada) {
         BlockPos origen = new BlockPos(0, 70, 0);
         switch (parada) {
-            case "desfile", "celular", "enemigos": return plataforma;
+            case "desfile", "terminal", "enemigos": return plataforma;
             case "puesto": {
                 BlockPos p = adentro(nivel, "paramo_rojo", bioma(nivel, "paramo_rojo", origen));
                 if (p == null) return null;

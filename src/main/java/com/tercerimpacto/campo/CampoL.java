@@ -57,6 +57,9 @@ public final class CampoL {
         if (nucleo && contaminado) tormenta(jugadora, nivel);
 
         int antes = jugadora.getData(Datos.EXPOSICION);
+        if (expuesta && jugadora.getRandom().nextFloat() < 0.15F * com.tercerimpacto.progreso.Progreso.ver(jugadora, "mej_filtro")) {
+            return;
+        }
         int ahora = sumar(jugadora, expuesta ? (nucleo ? 2 : 1) : -5);
         if (interferencia) {
             jugadora.displayClientMessage(Component.literal("§cL-Field: ???  · interferencia"), true);

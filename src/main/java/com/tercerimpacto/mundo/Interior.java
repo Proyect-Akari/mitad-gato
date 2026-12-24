@@ -22,27 +22,27 @@ import com.tercerimpacto.tierra.NaranjoBlock;
 
 /** Todo lo que hay dentro del arca: salas con uso propio, pasillos y accesos. */
 final class Interior {
-    private static final int C = Nave.CUBIERTA, TECHO = 5 * C, CUERPO = -180, FRENTE = 60;
+    private static final int C = Nave.CUBIERTA, TECHO = 5 * C, CUERPO = -360, FRENTE = 270, TRAMOS = 21;
 
     /** Qué hay en cada tramo de 30 bloques, de popa a proa. Cubierta 0 = hangar ventral. */
     private static final String[][] BABOR = {
-            {"almacen", "armeria", "tanques", "tanques", "carga", "hangar", "hangar", "reserva"},
-            {"carga", "tanques", "gimnasio", "carga", "armeria", "almacen", "memorial", "reserva"},
-            {"control", "farmacia", "enfermeria", "enfermeria", "sincro", "tanques", "laboratorio", "laboratorio"},
-            {"duchas", "dormitorio", "dormitorio", "cocina", "descanso", "oficiales", "misato", "pilotos"},
-            {"servidores", "control", "registro", "servidores", "mando", "comunicaciones", "mando", "puente"}};
+            {"maquinas", "maquinas", "tanques", "carga", "almacen", "reserva", "almacen", "armeria", "tanques", "tanques", "carga", "hangar", "hangar", "reserva", "almacen", "hangar", "hangar", "carga", "armeria", "maquinas", "reserva"},
+            {"carga", "almacen", "tanques", "carga", "armeria", "gimnasio", "carga", "tanques", "gimnasio", "carga", "armeria", "almacen", "memorial", "reserva", "gimnasio", "memorial", "armeria", "carga", "hangar", "almacen", "reserva"},
+            {"invernadero", "invernadero", "laboratorio", "enfermeria", "farmacia", "celda", "control", "farmacia", "enfermeria", "enfermeria", "sincro", "tanques", "laboratorio", "laboratorio", "sincro", "laboratorio", "invernadero", "enfermeria", "tanques", "control", "sincro"},
+            {"dormitorio", "duchas", "comedor", "cocina", "lavanderia", "descanso", "duchas", "dormitorio", "dormitorio", "cocina", "descanso", "oficiales", "misato", "pilotos", "dormitorio", "comedor", "descanso", "pilotos", "oficiales", "duchas", "cocina"},
+            {"servidores", "control", "registro", "comunicaciones", "informes", "mapas", "servidores", "control", "registro", "servidores", "mando", "comunicaciones", "mando", "mando", "reunion", "mando", "registro", "mapas", "control", "comandancia", "puente"}};
     private static final String[][] ESTRIBOR = {
-            {"maquinas", "carga", "gimnasio", "almacen", "armeria", "hangar", "hangar", "reserva"},
-            {"almacen", "carga", "memorial", "tanques", "almacen", "descanso", "almacen", "reserva"},
-            {"duchas", "celda", "celda", "sincro", "invernadero", "invernadero", "invernadero", "informes"},
-            {"duchas", "dormitorio", "dormitorio", "lavanderia", "comedor", "comedor", "oficiales", "pilotos"},
-            {"control", "duchas", "comunicaciones", "registro", "informes", "mapas", "mapas", "puente"}};
+            {"maquinas", "tanques", "carga", "almacen", "reserva", "maquinas", "maquinas", "carga", "gimnasio", "almacen", "armeria", "hangar", "hangar", "reserva", "hangar", "hangar", "carga", "armeria", "maquinas", "reserva", "almacen"},
+            {"almacen", "tanques", "carga", "armeria", "gimnasio", "carga", "almacen", "carga", "memorial", "tanques", "almacen", "descanso", "almacen", "reserva", "memorial", "armeria", "carga", "hangar", "almacen", "reserva", "gimnasio"},
+            {"invernadero", "laboratorio", "enfermeria", "farmacia", "celda", "invernadero", "duchas", "celda", "celda", "sincro", "invernadero", "invernadero", "invernadero", "informes", "laboratorio", "invernadero", "enfermeria", "tanques", "control", "sincro", "sincro"},
+            {"duchas", "comedor", "cocina", "lavanderia", "descanso", "dormitorio", "duchas", "dormitorio", "dormitorio", "lavanderia", "comedor", "comedor", "oficiales", "pilotos", "comedor", "descanso", "pilotos", "oficiales", "duchas", "cocina", "dormitorio"},
+            {"control", "registro", "comunicaciones", "informes", "mapas", "servidores", "control", "duchas", "comunicaciones", "registro", "informes", "mapas", "mapas", "mando", "mando", "registro", "mapas", "control", "comandancia", "reunion", "puente"}};
     private static final String[][] CENTRAL = {
-            {"maquinas", "carga", "reserva", "carga", "carga", "bahia", "carga", "almacen"},
-            {"maquinas", "carga", "almacen", "gimnasio", "carga", "memorial", "armeria", "almacen"},
-            {"maquinas", "servidores", "enfermeria", "laboratorio", "invernadero", "sincro", "laboratorio", "informes"},
-            {"maquinas", "lavanderia", "descanso", "dormitorio", "comedor", "descanso", "oficiales", "memorial"},
-            {"servidores", "control", "comandancia", "reunion", "reunion", "mapas", "mando", "puente"}};
+            {"tanques", "carga", "almacen", "reserva", "maquinas", "maquinas", "maquinas", "carga", "reserva", "carga", "carga", "bahia", "carga", "almacen", "hangar", "carga", "armeria", "maquinas", "reserva", "almacen", "hangar"},
+            {"tanques", "carga", "armeria", "gimnasio", "carga", "almacen", "maquinas", "carga", "almacen", "gimnasio", "carga", "memorial", "armeria", "almacen", "armeria", "carga", "hangar", "almacen", "reserva", "gimnasio", "memorial"},
+            {"laboratorio", "enfermeria", "farmacia", "celda", "invernadero", "invernadero", "maquinas", "servidores", "enfermeria", "laboratorio", "invernadero", "sincro", "laboratorio", "informes", "invernadero", "enfermeria", "tanques", "control", "sincro", "sincro", "laboratorio"},
+            {"comedor", "cocina", "lavanderia", "descanso", "dormitorio", "duchas", "maquinas", "lavanderia", "descanso", "dormitorio", "comedor", "descanso", "oficiales", "memorial", "descanso", "pilotos", "oficiales", "duchas", "cocina", "dormitorio", "comedor"},
+            {"registro", "comunicaciones", "informes", "mapas", "servidores", "control", "servidores", "control", "comandancia", "reunion", "reunion", "mapas", "mando", "mando", "registro", "mapas", "control", "comandancia", "reunion", "mando", "puente"}};
 
     private static BlockState b(DeferredBlock<? extends Block> bloque) {
         return bloque.get().defaultBlockState();
@@ -59,20 +59,21 @@ final class Interior {
     static void cubiertas(Obra o) {
         for (int p = 0; p < 5; p++) {
             int s = p * C;
-            for (int u = -249; u <= FRENTE; u++) {
+            for (int u = -429; u <= FRENTE; u++) {
                 int w = Nave.manga(u) - 1;
                 o.caja(u, s, -w, u, s, w, b(Contenido.HORMIGON));
             }
             pasillos(o, p, s);
-            for (int i = 0; i < 8; i++) {
+            for (int i = 0; i < TRAMOS; i++) {
                 int u0 = CUERPO + i * 30;
+                if (!o.toca(u0, u0 + 30)) continue;
                 sala(o, u0, s, -15, -1, 23, BABOR[p][i], p);
                 sala(o, u0, s, 15, 1, 23, ESTRIBOR[p][i], p);
                 sala(o, u0, s, -9, 1, 17, CENTRAL[p][i], p);
             }
         }
-        for (int u : new int[] {-121, -1, 45}) escalera(o, u, -12, 1, TECHO + 1);
-        for (int u : new int[] {-150, -90, -30, 30}) conducto(o, u);
+        for (int u : new int[] {-301, -181, -121, -1, 45, 165, 255}) escalera(o, u, -12, 1, TECHO + 1);
+        for (int u : new int[] {-330, -270, -210, -150, -90, -30, 30, 90, 150, 210}) conducto(o, u);
     }
 
     /** Conducto de ventilación a estribor: une las cinco cubiertas con una corriente de aire. */
@@ -96,17 +97,17 @@ final class Interior {
     private static void pasillos(Obra o, int p, int s) {
         for (int lado : new int[] {-1, 1}) {
             int dentro = lado * 10, fuera = lado * 14;
-            o.caja(-220, s, Math.min(dentro, fuera), FRENTE - 1, s, Math.max(dentro, fuera), b(Contenido.ASFALTO));
-            o.caja(-180, s, lado * 12, FRENTE - 1, s, lado * 12, b(Contenido.ASFALTO_RAYADO));
+            o.caja(-400, s, Math.min(dentro, fuera), FRENTE - 1, s, Math.max(dentro, fuera), b(Contenido.ASFALTO));
+            o.caja(CUERPO, s, lado * 12, FRENTE - 1, s, lado * 12, b(Contenido.ASFALTO_RAYADO));
             Direction deDentro = lado > 0 ? SOUTH : NORTH, deFuera = deDentro.getOpposite();
-            for (int u = -180; u < FRENTE; u += 6) {
+            for (int u = CUERPO; u < FRENTE; u += 6) {
                 // Costillas del techo, tuberías y cables.
                 o.caja(u, s + 6, Math.min(dentro, fuera), u, s + 6, Math.max(dentro, fuera), b(Contenido.VIGA_OXIDADA));
                 o.poner(u + 3, s + 6, lado * 12, b(Contenido.LUZ_NAVE));
             }
-            o.caja(-180, s + 5, fuera, FRENTE - 1, s + 5, fuera, eje(b(Contenido.TUBERIA), Direction.Axis.X));
-            o.caja(-180, s + 6, lado * 11, FRENTE - 1, s + 6, lado * 11, eje(b(Contenido.CABLE), Direction.Axis.X));
-            for (int i = 0; i < 8; i++) {
+            o.caja(CUERPO, s + 5, fuera, FRENTE - 1, s + 5, fuera, eje(b(Contenido.TUBERIA), Direction.Axis.X));
+            o.caja(CUERPO, s + 6, lado * 11, FRENTE - 1, s + 6, lado * 11, eje(b(Contenido.CABLE), Direction.Axis.X));
+            for (int i = 0; i < TRAMOS; i++) {
                 int u0 = CUERPO + i * 30;
                 o.mueble(u0 + 4, s + 1, dentro, EXTINTOR, deDentro);
                 o.mueble(u0 + 22, s + 3, dentro, i % 3 == 0 ? MONITOR : PANTALLA, deDentro);

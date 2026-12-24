@@ -37,6 +37,7 @@ public class TercerImpacto {
         Contenido.ITEMS.register(modBus);
         Contenido.PESTANAS.register(modBus);
         Contenido.ENTIDADES.register(modBus);
+        java.util.Objects.requireNonNull(com.tercerimpacto.progreso.Progreso.DATOS); // registra antes del bus
         Datos.TIPOS.register(modBus);
         com.tercerimpacto.mundo.Decorados.registrar(modBus);
         modBus.addListener(Conversaciones::registrarPaquetes);
@@ -74,6 +75,9 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(Gato::tick);
         NeoForge.EVENT_BUS.addListener(Gato::tamano);
         NeoForge.EVENT_BUS.addListener(CampoL::tick);
+        modBus.addListener(com.tercerimpacto.progreso.Terminales::registrarPaquetes);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.progreso.Progreso::tick);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.progreso.Progreso::muerte);
         modBus.addListener(com.tercerimpacto.enemigo.Enemigos::atributos);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.enemigo.Aparicion::tick);
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> LOG.info("Bioma en el origen: {}",

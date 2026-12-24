@@ -15,6 +15,16 @@ import com.tercerimpacto.TercerImpacto;
 
 /** Dibuja una construcción en coordenadas propias, recortada al chunk que se genera. */
 record Obra(Lienzo l, BlockPos c, int minX, int minZ) {
+    /** La misma obra desplazada a lo largo de la eslora. */
+    Obra mover(int du) {
+        return new Obra(l, c.offset(du, 0, 0), minX, minZ);
+    }
+
+    /** ¿Toca este chunk el tramo u0..u1? */
+    boolean toca(int u0, int u1) {
+        return c.getX() + u1 >= minX && c.getX() + u0 < minX + 16;
+    }
+
     void poner(int u, int h, int v, BlockState estado) {
         int x = c.getX() + u, z = c.getZ() + v;
         if (x >= minX && x < minX + 16 && z >= minZ && z < minZ + 16) l.poner(x, c.getY() + h, z, estado);

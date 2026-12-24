@@ -19,15 +19,18 @@ import com.tercerimpacto.Contenido;
 
 /**
  * El arca aérea, única en el mundo, suspendida sobre la aldea. Sigue los planos
- * de la jugadora: unos 530 bloques de eslora y cinco cubiertas habitables.
+ * de la jugadora: casi mil bloques de eslora y cinco cubiertas habitables.
  * u crece hacia la proa (este); v hacia estribor (sur); h=0 es el hangar ventral.
  */
 public final class Nave {
     public static final int ALTURA = 144;
     /** Separación entre suelos de cubierta. */
     public static final int CUBIERTA = 7;
-    private static final int POPA = -250, CUERPO = -180, FRENTE = 60, PROA = 260;
+    private static final int POPA = -430, CUERPO = -360, FRENTE = 270, PROA = 510;
     private static final int MANGA = 40, TECHO = 5 * CUBIERTA;
+
+    /** Desplazamientos de las piezas que se repiten a lo largo del casco. */
+    private static final int[] ALAS = {-200, 0, 210}, TORRES = {-230, 0, 180}, QUILLAS = {-240, 0, 200};
 
     public static Optional<BlockPos> cercana(ServerLevel nivel, BlockPos desde) {
         return Sitio.centro(nivel).map(c -> c.atY(ALTURA));
@@ -60,7 +63,7 @@ public final class Nave {
         ServerLevel nivel = (ServerLevel) j.level();
         if (j.getY() < ALTURA - 60 || j.getY() > ALTURA + 100) return;
         var c = Sitio.centro(nivel);
-        if (c.isPresent() && c.get().atY(j.getBlockY()).distSqr(j.blockPosition()) < 290 * 290) {
+        if (c.isPresent() && c.get().atY(j.getBlockY()).distSqr(j.blockPosition()) < 540 * 540) {
             j.level().playSound(null, j.blockPosition(), SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.6F, 0.5F);
         }
     }
@@ -70,16 +73,16 @@ public final class Nave {
         if (centro.isEmpty()) return false;
         BlockPos c = centro.get();
         int du = o.getX() + 8 - c.getX(), dv = o.getZ() + 8 - c.getZ();
-        if (du < -300 || du > 275 || Math.abs(dv) > 170) return false;
+        if (du < -490 || du > 540 || Math.abs(dv) > 170) return false;
         if (Math.abs(du) <= 80 && Math.abs(dv) <= 72) Aldea.principal(new Obra(l, c, o.getX(), o.getZ()));
         Obra n = new Obra(l, c.atY(ALTURA), o.getX(), o.getZ());
         casco(n);
         proa(n);
-        popa(n);
-        alas(n);
+        popa(n.mover(-180));
+        for (int d : ALAS) alas(n.mover(d));
         cubiertaDeVuelo(n);
-        ciudadela(n);
-        quilla(n);
+        for (int d : TORRES) ciudadela(n.mover(d));
+        for (int d : QUILLAS) quilla(n.mover(d));
         interior(n);
         return true;
     }
@@ -208,20 +211,20 @@ public final class Nave {
             o.caja(u, suelo - 1 - m / 2, -m, u, suelo + 2 + m / 3, m, hueso);
         }
         // Tajamar ventral que baja hacia delante.
-        for (int u = 170; u <= PROA; u++) {
-            int bajo = -4 - (u - 170) * 28 / (PROA - 170);
+        for (int u = PROA - 90; u <= PROA; u++) {
+            int bajo = -4 - (u - PROA + 90) * 28 / 90;
             o.caja(u, bajo, -1, u, suelo - 2, 1, hueso);
             o.caja(u, bajo, -1, u, bajo + 3, 1, b(Contenido.CASCO_NAVE_FRANJA));
         }
         // Grúas amarillas del hangar.
-        for (int u : new int[] {95, 150, 200}) {
-            int v = u == 150 ? -12 : 12;
+        for (int u : new int[] {FRENTE + 35, FRENTE + 90, FRENTE + 140}) {
+            int v = u == FRENTE + 90 ? -12 : 12;
             o.caja(u, suelo + 1, v, u + 1, suelo + 16, v + 1, Blocks.YELLOW_CONCRETE);
             o.caja(u, suelo + 16, Math.min(v, -v / 2), u, suelo + 16, Math.max(v, -v / 2), Blocks.YELLOW_CONCRETE);
             barra(o, u, suelo + 16, -v / 2, u, suelo + 8, -v / 2, b(Contenido.CABLE));
         }
         // Contenedores y aeronaves estacionadas.
-        for (int u = 80; u <= 190; u += 26) {
+        for (int u = FRENTE + 20; u <= FRENTE + 130; u += 26) {
             int m = ancho(u) - 8;
             o.caja(u, suelo + 1, -m, u + 5, suelo + 3, -m + 3, Blocks.BROWN_TERRACOTTA);
             o.caja(u + 8, suelo + 1, m - 3, u + 13, suelo + 3, m, Blocks.CYAN_TERRACOTTA);
@@ -286,15 +289,15 @@ public final class Nave {
     }
 
     private static void cubiertaDeVuelo(Obra o) {
-        o.caja(-215, TECHO, -32, FRENTE, TECHO, 32, b(Contenido.ASFALTO));
-        for (int v : new int[] {-24, -8, 24}) o.caja(-205, TECHO, v, FRENTE - 4, TECHO, v, Blocks.YELLOW_CONCRETE);
-        for (int u = -200; u <= 50; u += 12) {
+        o.caja(POPA + 35, TECHO, -32, FRENTE, TECHO, 32, b(Contenido.ASFALTO));
+        for (int v : new int[] {-24, -8, 24}) o.caja(POPA + 45, TECHO, v, FRENTE - 4, TECHO, v, Blocks.YELLOW_CONCRETE);
+        for (int u = POPA + 50; u <= FRENTE - 10; u += 12) {
             o.caja(u, TECHO, 8, u + 5, TECHO, 8, Blocks.WHITE_CONCRETE);
             o.poner(u, TECHO + 1, -32, b(Contenido.BALIZA_NERV));
             o.poner(u, TECHO + 1, 32, b(Contenido.BALIZA_NERV));
         }
         // Torretas y grúas.
-        int[][] torretas = {{46, -20}, {46, 20}, {-112, -20}, {-150, 20}};
+        int[][] torretas = {{256, -20}, {256, 20}, {46, -20}, {46, 20}, {-112, -20}, {-150, 20}, {-350, -20}, {-350, 20}};
         for (int[] t : torretas) {
             o.caja(t[0] - 4, TECHO + 1, t[1] - 4, t[0] + 4, TECHO + 3, t[1] + 4, b(Contenido.CASCO_NAVE));
             o.caja(t[0] - 2, TECHO + 4, t[1] - 2, t[0] + 2, TECHO + 5, t[1] + 2, b(Contenido.CASCO_NAVE));
@@ -367,11 +370,11 @@ public final class Nave {
 
     private static void interior(Obra o) {
         Interior.cubiertas(o);
-        Interior.popa(o);
-        Interior.ciudadela(o);
-        Interior.hangarDeProa(o);
-        Interior.alas(o);
-        Interior.quilla(o);
+        Interior.popa(o.mover(-180));
+        Interior.hangarDeProa(o.mover(210));
+        for (int d : TORRES) Interior.ciudadela(o.mover(d));
+        for (int d : ALAS) Interior.alas(o.mover(d));
+        for (int d : QUILLAS) Interior.quilla(o.mover(d));
     }
 
     static int manga(int u) {

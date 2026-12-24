@@ -61,6 +61,8 @@ public class TercerImpactoClient {
         });
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(AbrirDialogoPayload.TYPE,
                 (paquete, contexto) -> Minecraft.getInstance().setScreen(new DialogoScreen(paquete))));
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(
+                com.tercerimpacto.progreso.TerminalPayload.TYPE, (paquete, contexto) -> TerminalScreen.recibir(paquete)));
         NeoForge.EVENT_BUS.addListener(Efectos::camara);
         NeoForge.EVENT_BUS.addListener(Efectos::niebla);
         NeoForge.EVENT_BUS.addListener(Efectos::mano);

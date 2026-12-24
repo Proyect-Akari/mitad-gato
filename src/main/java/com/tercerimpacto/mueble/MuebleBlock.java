@@ -163,28 +163,13 @@ public class MuebleBlock extends HorizontalDirectionalBlock {
     private void usar(ServerLevel nivel, BlockPos pos, ServerPlayer j) {
         int cordura = j.getData(Datos.CORDURA);
         int exposicion = j.getData(Datos.EXPOSICION);
+        String terminal = com.tercerimpacto.progreso.Terminales.de(mueble);
+        if (terminal != null) {
+            if (mueble == Mueble.CAPSULA) Asiento.sentar(nivel, pos, j, 0.45);
+            com.tercerimpacto.progreso.Terminales.abrir(j, terminal, pos);
+            return;
+        }
         switch (mueble) {
-            case CONSOLA -> {
-                sonar(nivel, pos, SoundEvents.NOTE_BLOCK_BIT.value(), 1.6F);
-                decir(j, "ARCA // altitud " + pos.getY() + " // tu sincronía mental: " + cordura + "% // exposición L: " + exposicion + "%");
-            }
-            case PANTALLA -> {
-                sonar(nivel, pos, SoundEvents.NOTE_BLOCK_BIT.value(), 1.2F);
-                decir(j, al(nivel, List.of("Campo L en el Páramo: estable en rojo.", "Aldea: cosecha de arroz al 63%.",
-                        "Motores 1 a 4 en régimen. Motor 5 vibrando.", "Sin patrones de onda desconocidos. Por ahora.",
-                        "Pilares Anti-L: cobertura suficiente sobre la aldea.")));
-            }
-            case MONITOR -> {
-                sonar(nivel, pos, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F);
-                decir(j, al(nivel, List.of("ALERTA ARCHIVADA: patrón rojo en el sector 7.", "EMERGENCIA NIVEL 2: simulacro.",
-                        "SEÑAL PERDIDA. Última lectura: cielo abierto.")));
-            }
-            case MESA_TACTICA -> {
-                humo(nivel, pos, ParticleTypes.ELECTRIC_SPARK, 30, 1.2);
-                sonar(nivel, pos, SoundEvents.BEACON_POWER_SELECT, 1.8F);
-                var c = com.tercerimpacto.mundo.Sitio.centro(nivel);
-                decir(j, c.map(p -> "Holograma: aldea en x " + p.getX() + ", z " + p.getZ() + ".").orElse("Holograma sin señal."));
-            }
             case LITERA -> descansar(nivel, pos, j, 15, 4);
             case CAMILLA -> {
                 if (!Esperas.usar(j, "mueble:camilla", 3600)) {
@@ -202,51 +187,17 @@ public class MuebleBlock extends HorizontalDirectionalBlock {
                 decir(j, "Pulso estable. Vida " + Math.round(j.getHealth()) + "/" + Math.round(j.getMaxHealth())
                         + " · cordura " + cordura + "% · contaminación " + exposicion + "%");
             }
-            case ANALIZADOR -> {
-                humo(nivel, pos, ParticleTypes.WITCH, 8, 1.1);
-                sonar(nivel, pos, SoundEvents.BREWING_STAND_BREW, 1.6F);
-                ItemStack mano = j.getMainHandItem();
-                if (mano.is(Contenido.SAL_ROJA.get().asItem()) && mano.getCount() >= 4) {
-                    mano.shrink(4);
-                    j.getInventory().placeItemBackInInventory(new ItemStack(Contenido.COMPONENTE.get()));
-                    decir(j, "La sal roja deja un residuo útil: un componente.");
-                } else {
-                    decir(j, "Sin muestra. (Con 4 de sal roja en la mano recupera un componente.)");
-                }
-            }
-            case MICROSCOPIO -> {
-                sonar(nivel, pos, SoundEvents.SPYGLASS_USE, 1.0F);
-                decir(j, al(nivel, List.of("Células con un núcleo que late solo.", "Cristales rojos creciendo en la muestra.",
-                        "Semilla sana. Contra todo pronóstico.", "El patrón se parece demasiado a uno humano.")));
-            }
             case TANQUE, BARRIL_LCL -> {
                 humo(nivel, pos, ParticleTypes.BUBBLE_POP, 16, 1.1);
                 sonar(nivel, pos, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.8F);
                 decir(j, "Líquido ámbar, tibio. Huele a sangre.");
             }
-            case CAPSULA -> {
-                Asiento.sentar(nivel, pos, j, 0.45);
-                if (!Esperas.usar(j, "mueble:capsula", 6000)) {
-                    decir(j, "La cápsula todavía se está purgando.");
-                    return;
-                }
-                int sincronia = Math.max(8, cordura - 10 + nivel.getRandom().nextInt(21));
-                j.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 2400, 0));
-                j.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 2400, 0));
-                humo(nivel, pos, ParticleTypes.GLOW, 40, 1.0);
-                sonar(nivel, pos, SoundEvents.BEACON_ACTIVATE, 0.6F);
-                decir(j, "Conexión iniciada. Índice de sincronización: " + sincronia + "%");
-            }
-            case RACIONES -> dar(nivel, pos, j, Contenido.RACION.get(), 6000, "Una ración caliente cae en la bandeja.",
-                    "Cupo agotado. Vuelve más tarde.");
             case CAFETERA -> dar(nivel, pos, j, Contenido.TE.get(), 12000, "Té medicado, recién hecho.",
                     "La máquina gotea. Aún no hay otro.");
             case NEVERA -> dar(nivel, pos, j, Contenido.CERVEZA.get(), 8000, "Una lata helada. Misato no lo sabrá.",
                     "Solo queda hielo.");
             case TAQUILLA -> dar(nivel, pos, j, al(nivel, List.of("a", "b", "c")).equals("a") ? Contenido.CIGARRILLO.get()
                     : Contenido.COMPONENTE.get(), 12000, "Encuentras algo olvidado al fondo.", "Nada más que polvo y una foto vieja.");
-            case CAJA_MILITAR -> dar(nivel, pos, j, Contenido.RACION.get(), 24000, "Suministros de reserva.",
-                    "Caja vacía.");
             case DUCHA -> {
                 humo(nivel, pos, ParticleTypes.FALLING_WATER, 60, 1.9);
                 sonar(nivel, pos, SoundEvents.WEATHER_RAIN, 1.2F);
@@ -268,23 +219,6 @@ public class MuebleBlock extends HorizontalDirectionalBlock {
             case LAVADORA -> {
                 sonar(nivel, pos, SoundEvents.MINECART_INSIDE, 1.6F);
                 decir(j, "El tambor gira con un traqueteo hipnótico.");
-            }
-            case SERVIDOR -> {
-                sonar(nivel, pos, SoundEvents.BEACON_AMBIENT, 1.8F);
-                humo(nivel, pos, ParticleTypes.ENCHANT, 20, 1.3);
-                decir(j, al(nivel, List.of("MAGNUS: dos votos a favor, uno en contra.", "MAGNUS: acceso denegado.",
-                        "MAGNUS: la pregunta no admite respuesta.")));
-            }
-            case GENERADOR -> {
-                sonar(nivel, pos, SoundEvents.BEACON_POWER_SELECT, 0.5F);
-                humo(nivel, pos, ParticleTypes.SMOKE, 12, 1.1);
-                decir(j, "Carga auxiliar al " + (70 + nivel.getRandom().nextInt(30)) + "%.");
-            }
-            case RADIO -> {
-                sonar(nivel, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.6F + nivel.getRandom().nextFloat());
-                humo(nivel, pos, ParticleTypes.NOTE, 4, 0.9);
-                if (Esperas.usar(j, "mueble:radio", 2400)) Cordura.sumar(j, 8);
-                decir(j, "Pista 25... otra vez la 26. La cinta vuelve a empezar.");
             }
             case PANEL_ASCENSOR -> cambiarCubierta(nivel, j);
             case EXTINTOR -> {
