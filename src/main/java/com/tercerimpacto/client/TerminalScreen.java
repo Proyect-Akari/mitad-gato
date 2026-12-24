@@ -20,6 +20,15 @@ public class TerminalScreen extends Screen {
         this.datos = datos;
     }
 
+    private static final java.util.regex.Pattern OBJETO = java.util.regex.Pattern.compile("\\{([a-z0-9_]+:[a-z0-9_]+)\\}");
+
+    /** Cambia cada {mod:objeto} por su nombre en el idioma del juego. */
+    private static String traducir(String texto) {
+        return OBJETO.matcher(texto).replaceAll(m -> java.util.regex.Matcher.quoteReplacement(
+                new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.Identifier.parse(m.group(1)))).getHoverName().getString()));
+    }
+
     public static void recibir(TerminalPayload datos) {
         Minecraft.getInstance().setScreen(datos.terminal().equals("juego_sincro") ? new SincroScreen()
                 : new TerminalScreen(datos));
@@ -38,7 +47,7 @@ public class TerminalScreen extends Screen {
         for (int i = 0; i < datos.botones().size(); i++) {
             String[] b = datos.botones().get(i).split("\\|");
             int valor = datos.valores().get(i);
-            Button boton = Button.builder(Component.literal(b[1]), x -> ClientPacketDistributor.sendToServer(
+            Button boton = Button.builder(Component.literal(traducir(b[1])), x -> ClientPacketDistributor.sendToServer(
                     new OrdenTerminalPayload(datos.terminal(), b[0], valor)))
                     .bounds(izq() + 6 + i % 2 * 156, y + i / 2 * BOTON, 152, 14).build();
             boton.active = b[2].equals("1");
@@ -54,7 +63,7 @@ public class TerminalScreen extends Screen {
         g.fill(x, y, x + ANCHO, y + 16, 0xFF5E1C1A);
         g.drawString(font, datos.titulo(), x + 8, y + 4, 0xFFFFB454);
         for (int i = 0; i < datos.lineas().size(); i++) {
-            g.drawString(font, datos.lineas().get(i), x + 8, y + 22 + i * LINEA, 0xFFE6E2D8);
+            g.drawString(font, traducir(datos.lineas().get(i)), x + 8, y + 22 + i * LINEA, 0xFFE6E2D8);
         }
         super.render(g, mouseX, mouseY, parcial);
     }

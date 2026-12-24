@@ -86,7 +86,7 @@ public final class Terminales {
     }
 
     private static String nombre(String id) {
-        return new ItemStack(objeto(id)).getHoverName().getString();
+        return "{" + id + "}"; // el cliente lo traduce a su idioma
     }
 
     private static boolean tiene(ServerPlayer j, Object[] costo) {
