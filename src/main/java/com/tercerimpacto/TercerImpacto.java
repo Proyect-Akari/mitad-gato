@@ -61,6 +61,7 @@ public class TercerImpacto {
         modBus.addListener((EntityAttributeCreationEvent e) ->
                 Contenido.PERSONAJES.values().forEach(t -> e.put(t.get(), Personaje.atributos().build())));
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.ia.Charla::chat);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.ia.Charla::iniciativa);
         NeoForge.EVENT_BUS.addListener(Dialogos::registrar);
         NeoForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock e) -> {
             if (e.getEntity() instanceof ServerPlayer j && e.getLevel().getBlockState(e.getPos()).getBlock() instanceof ChestBlock) {

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.network.chat.Component;
@@ -15,9 +16,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import com.mojang.logging.LogUtils;
 import com.tercerimpacto.Datos;
+import com.tercerimpacto.npc.Encargo;
+import com.tercerimpacto.npc.Trabajador;
 import com.tercerimpacto.npc.Habitante;
 import com.tercerimpacto.npc.Personaje;
 import com.tercerimpacto.npc.Registro;
@@ -28,6 +32,7 @@ public final class Charla {
     private static final Map<String, Deque<Gemini.Turno>> HISTORIAL = new HashMap<>();
     private static final Map<UUID, Long> ESPERA = new HashMap<>();
     private static final Map<UUID, Long> AVISO = new HashMap<>();
+    private static final Map<UUID, Long> PROXIMA = new HashMap<>();
 
     public static void chat(ServerChatEvent evento) {
         ServerPlayer j = evento.getPlayer();
@@ -46,6 +51,7 @@ public final class Charla {
                 e -> e instanceof Personaje || e instanceof Habitante)) {
             double d = j.distanceTo(m);
             if (m instanceof Personaje p && dicho.contains(p.rol().id)) return m;
+            if (m instanceof Habitante h && d < 16 && dicho.contains(h.oficio().nombre.toLowerCase(Locale.ROOT))) return m;
             Vec3 hacia = m.getEyePosition().subtract(j.getEyePosition()).normalize();
             boolean mirando = j.getLookAngle().dot(hacia) > 0.9;
             if (d > 10 || !(mirando || d < 4)) continue;
@@ -89,7 +95,7 @@ public final class Charla {
         Gemini.pedir(a, papel(j, npc), turnos).whenComplete((r, error) -> nivel.getServer().execute(() -> {
             ESPERA.put(j.getUUID(), System.currentTimeMillis() + 3_000);
             if (j.hasDisconnected()) return;
-            if (error != null || r.estado() != 200 || r.dice().isEmpty()) {
+            if (error != null || r.estado() != 200 || r.dice().isEmpty() && r.acciones().isEmpty()) {
                 String porque = error != null ? "no hay conexión con Gemini"
                         : switch (r.estado()) {
                             case 400, 401, 403 -> "Gemini rechazó la clave: revisá el archivo";
@@ -102,20 +108,79 @@ public final class Charla {
                 return;
             }
             historia.add(new Gemini.Turno("user", dicho));
-            historia.add(new Gemini.Turno("model", r.dice()));
+            historia.add(new Gemini.Turno("model", r.dice().isEmpty() ? "(sin palabras)" : r.dice()));
             while (historia.size() > MEMORIA) historia.poll();
-            j.displayClientMessage(Component.literal(nombre + ": " + r.dice()), false);
-            if (npc instanceof Personaje p && p.isAlive()) obedecer(p, j, r.accion());
+            if (!r.dice().isEmpty()) j.displayClientMessage(Component.literal(nombre + ": " + r.dice()), false);
+            if (npc.isAlive()) obedecer(npc, j, r.acciones(), true);
         }));
     }
 
-    private static void obedecer(Personaje p, ServerPlayer j, String accion) {
-        switch (accion) {
-            case "seguir" -> p.ordenar(j, Registro.Modo.SEGUIR);
-            case "esperar" -> p.ordenar(j, Registro.Modo.QUIETO);
-            case "libre" -> p.ordenar(j, Registro.Modo.LIBRE);
-            default -> { }
+    private static final Set<String> TAREAS = Set.of("juntar", "cosechar", "fabricar", "dar", "ir", "atacar", "seguir", "esperar");
+
+    /** Convierte lo que decidió el modelo en pendientes; lo que no está en la lista se ignora. */
+    private static void obedecer(PathfinderMob npc, ServerPlayer j, List<Gemini.Accion> acciones, boolean pedido) {
+        Trabajador t = (Trabajador) npc;
+        List<Encargo> nuevos = new ArrayList<>();
+        boolean cancelar = false;
+        for (Gemini.Accion a : acciones) {
+            if (a.tipo().equals("parar") || a.tipo().equals("libre")) cancelar = true;
+            else if (TAREAS.contains(a.tipo())) {
+                nuevos.add(new Encargo(a.tipo(), a.objetivo(), a.cantidad(), j.getUUID()));
+            }
         }
+        if (nuevos.isEmpty() && !cancelar) return;
+        // Una orden nueva reemplaza a la anterior y libera al personaje de "seguir" o "esperar".
+        if (pedido && npc instanceof Personaje p) p.ordenar(j, Registro.Modo.LIBRE);
+        if (npc.isSleeping()) npc.stopSleeping();
+        t.encargos().reemplazar(nuevos);
+    }
+
+    private static final String ACCIONES = """
+
+            Podés hacer cosas de verdad en el mundo, como otro jugador. Respondé SOLO con JSON:
+            {"dice": "...", "acciones": [{"tipo": "...", "objetivo": "...", "cantidad": 1}]}
+            Tipos: juntar (objetivo: madera, piedra, tierra o chatarra; cantidad = bloques, hasta 32), \
+            cosechar (cantidad = plantas), fabricar (objetivo: tablones, palos, mesa, cofre, escalera, antorchas, pan, \
+            pico, hacha, espada u horno), dar (le entregás a Akari; objetivo: madera, piedra, tierra, chatarra, trigo, \
+            comida, algo fabricado o todo), ir (objetivo: yo, cabana, comedor, taller, enfermeria, maderera, campos o plaza), \
+            atacar (monstruos cercanos), seguir, esperar, parar.
+            Se hacen en orden: para traerle algo, primero juntar o fabricar y después dar. Poné acciones solo si te lo \
+            pide o si lo decidís vos y tiene sentido para tu personaje; podés negarte. Si no hay nada que hacer, lista vacía. \
+            No digas que ya terminaste algo que todavía no hiciste.
+            """;
+
+    /** Cada tanto, alguien que esté libre cerca decide por su cuenta si decir o hacer algo. */
+    public static void iniciativa(ServerTickEvent.Post evento) {
+        var servidor = evento.getServer();
+        if (servidor.getTickCount() % 100 != 0) return;
+        for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
+            long ahora = System.currentTimeMillis();
+            Long proxima = PROXIMA.get(j.getUUID());
+            if (proxima != null && ahora < proxima) continue;
+            Ajustes a = Ajustes.leer();
+            PROXIMA.put(j.getUUID(), ahora + a.intervalo() * 1000L);
+            // La primera vez solo arranca el reloj.
+            if (proxima == null || a.clave().isEmpty() || !a.autonomia() || j.isSpectator()
+                    || ahora < ESPERA.getOrDefault(j.getUUID(), 0L)) continue;
+            List<PathfinderMob> libres = j.level().getEntitiesOfClass(PathfinderMob.class, j.getBoundingBox().inflate(12, 5, 12),
+                    m -> m instanceof Trabajador t && !t.encargos().ocupado() && !m.isSleeping() && m.getTarget() == null
+                            && !m.isNoAi());
+            if (libres.isEmpty()) continue;
+            PathfinderMob npc = libres.get(alAzar(libres.size()));
+            Trabajador t = (Trabajador) npc;
+            var turno = List.of(new Gemini.Turno("user", "(Nadie te pidió nada. Akari está cerca. Decidí por tu cuenta "
+                    + "si le decís algo corto o hacés algo útil. Si no tenés nada que decir, dejá \"dice\" vacío.)"));
+            Gemini.pedir(a, papel(j, npc), turno).whenComplete((r, error) -> servidor.execute(() -> {
+                // En iniciativa propia los errores no molestan: solo se reintenta más tarde.
+                if (error != null || r.estado() != 200 || j.hasDisconnected() || !npc.isAlive() || t.encargos().ocupado()) return;
+                if (!r.dice().isEmpty()) j.displayClientMessage(Component.literal(t.nombreVisible() + ": " + r.dice()), false);
+                obedecer(npc, j, r.acciones().stream().filter(x -> !x.tipo().equals("seguir") && !x.tipo().equals("esperar")).toList(), false);
+            }));
+        }
+    }
+
+    private static int alAzar(int n) {
+        return java.util.concurrent.ThreadLocalRandom.current().nextInt(n);
     }
 
     private static String papel(ServerPlayer j, PathfinderMob npc) {
@@ -137,14 +202,15 @@ public final class Charla {
                 default -> "Guardia de WILLE, formal y breve.";
             });
             s.append(" Tu confianza en ella es ").append(p.relacion(j).confianza).append(" (negativa es mala).");
-            s.append("\nRespondé SOLO con JSON: {\"dice\": \"...\", \"accion\": \"nada|seguir|esperar|libre\"}. ")
-                    .append("Usá seguir, esperar o libre únicamente si te lo pide y tu personaje acepta.");
         } else {
             Habitante h = (Habitante) npc;
             s.append("Sos parte de la gente común de WILLE y tu oficio es: ").append(h.oficio().nombre)
-                    .append(". Hablás de tu trabajo, la escasez y los rumores de la aldea.")
-                    .append("\nRespondé SOLO con JSON: {\"dice\": \"...\", \"accion\": \"nada\"}.");
+                    .append(". Hablás de tu trabajo, la escasez y los rumores de la aldea.");
         }
+        s.append(ACCIONES);
+        Trabajador t = (Trabajador) npc;
+        s.append("Tu mochila: ").append(t.encargos().describirMochila())
+                .append(". Ahora estás haciendo: ").append(t.encargos().describirPendiente()).append('.');
         long hora = (j.level().getDayTime() / 1000 + 6) % 24;
         s.append("\nSon las ").append(hora).append(" horas. La cordura de Akari está en ")
                 .append(j.getData(Datos.CORDURA)).append("% y su contaminación en ").append(j.getData(Datos.EXPOSICION)).append("%.");

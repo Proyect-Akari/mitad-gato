@@ -6,7 +6,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 import com.google.gson.JsonArray;
@@ -19,7 +21,9 @@ final class Gemini {
 
     record Turno(String de, String texto) { }
 
-    record Respuesta(int estado, String dice, String accion) { }
+    record Accion(String tipo, String objetivo, int cantidad) { }
+
+    record Respuesta(int estado, String dice, List<Accion> acciones) { }
 
     static CompletableFuture<Respuesta> pedir(Ajustes a, String sistema, List<Turno> turnos) {
         JsonObject cuerpo = new JsonObject();
@@ -40,7 +44,7 @@ final class Gemini {
                 .POST(HttpRequest.BodyPublishers.ofString(cuerpo.toString(), StandardCharsets.UTF_8))
                 .build();
         return HTTP.sendAsync(pedido, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
-                .thenApply(r -> r.statusCode() == 200 ? leer(r.body()) : new Respuesta(r.statusCode(), "", ""));
+                .thenApply(r -> r.statusCode() == 200 ? leer(r.body()) : new Respuesta(r.statusCode(), "", List.of()));
     }
 
     private static JsonObject partes(String de, String texto) {
@@ -61,17 +65,32 @@ final class Gemini {
             JsonObject o = parte.getAsJsonObject();
             if (o.has("text") && !(o.has("thought") && o.get("thought").getAsBoolean())) texto.append(o.get("text").getAsString());
         }
-        String dice = texto.toString().trim(), accion = "nada";
+        String dice = texto.toString().trim();
+        List<Accion> acciones = new ArrayList<>();
         try {
             JsonObject o = JsonParser.parseString(dice).getAsJsonObject();
             dice = o.get("dice").getAsString();
-            if (o.has("accion")) accion = o.get("accion").getAsString();
+            if (o.has("acciones")) {
+                for (var x : o.getAsJsonArray("acciones")) {
+                    if (acciones.size() == 6) break;
+                    JsonObject ac = x.getAsJsonObject();
+                    acciones.add(new Accion(palabra(ac, "tipo"), palabra(ac, "objetivo"),
+                            ac.has("cantidad") ? ac.get("cantidad").getAsInt() : 1));
+                }
+            }
         } catch (RuntimeException e) {
             // Si no vino en el formato pedido, se usa el texto tal cual.
         }
         dice = dice.replaceAll("[\\p{Cntrl}§]+", " ").trim();
         if (dice.length() > 320) dice = dice.substring(0, 320) + "…";
-        return new Respuesta(200, dice, accion);
+        return new Respuesta(200, dice, acciones);
+    }
+
+    /** Solo letras minúsculas: lo que mande el modelo nunca pasa tal cual al juego. */
+    private static String palabra(JsonObject o, String campo) {
+        if (!o.has(campo) || o.get(campo).isJsonNull()) return "";
+        String s = o.get(campo).getAsString().toLowerCase(Locale.ROOT).replaceAll("[^a-zñ]", "");
+        return s.length() > 20 ? s.substring(0, 20) : s;
     }
 
     private Gemini() { }

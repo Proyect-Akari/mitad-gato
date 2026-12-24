@@ -77,7 +77,28 @@ final class Prueba {
             LOG.info("CHEQUEO ia modo={}", com.tercerimpacto.npc.Registro.de(nivel.getServer()).ficha(Rol.RITSUKO).modo);
         }
         if (ticks == 620 && ritsuko != null) Conversaciones.abrir(j, ritsuko);
-        if (ticks >= 900) recorrido(j, ticks - 900);
+        // Encargo completo: un leñador tala un árbol, fabrica una mesa y la entrega.
+        if (ticks == 780) encargar(j, nivel);
+        if (ticks == 1480) {
+            LOG.info("CHEQUEO encargo mesas={} pendiente={} mochila={}",
+                    j.getInventory().countItem(net.minecraft.world.item.Items.CRAFTING_TABLE),
+                    lenador.encargos().describirPendiente(), lenador.encargos().describirMochila());
+        }
+        if (ticks >= 1500) recorrido(j, ticks - 1500);
+    }
+
+    private static com.tercerimpacto.npc.Habitante lenador;
+
+    private static void encargar(ServerPlayer j, ServerLevel nivel) {
+        BlockPos arbol = plataforma.offset(6, 0, 5);
+        for (BlockPos p : BlockPos.betweenClosed(arbol.offset(-1, 3, -1), arbol.offset(1, 3, 1))) {
+            nivel.setBlockAndUpdate(p, Blocks.OAK_LEAVES.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1));
+        }
+        for (int y = 0; y < 3; y++) nivel.setBlockAndUpdate(arbol.above(y), Blocks.OAK_LOG.defaultBlockState());
+        lenador = Contenido.HABITANTE.get().spawn(nivel, j.blockPosition().offset(1, 0, 1), EntitySpawnReason.COMMAND);
+        lenador.asignar(com.tercerimpacto.npc.Oficio.LENADOR, plataforma, -1);
+        com.tercerimpacto.ia.Charla.hablar(j, lenador, "traeme una mesa de madera");
     }
 
     private static final String[] PARADAS = {"desfile", "terminal", "aldea", "cabana", "comedor", "puente", "laboratorio", "enemigos"};

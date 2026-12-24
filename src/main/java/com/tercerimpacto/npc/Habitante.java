@@ -32,7 +32,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.EnumSet;
 
 /** Gente de la aldea y tripulación de la nave. No aparecen en el celular. */
-public class Habitante extends PathfinderMob {
+public class Habitante extends PathfinderMob implements Trabajador {
+    private final Encargos encargos = new Encargos();
     private static final EntityDataAccessor<Integer> OFICIO =
             SynchedEntityData.defineId(Habitante.class, EntityDataSerializers.INT);
     private BlockPos casa;
@@ -67,6 +68,27 @@ public class Habitante extends PathfinderMob {
     }
 
     @Override
+    public Encargos encargos() {
+        return encargos;
+    }
+
+    @Override
+    public String nombreVisible() {
+        return oficio().nombre;
+    }
+
+    @Override
+    public Oficio oficioVisible() {
+        return oficio();
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel nivel) {
+        super.customServerAiStep(nivel);
+        if (deDia() && getTarget() == null && !isSleeping()) Iniciativa.pensar(this, nivel);
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder datos) {
         super.defineSynchedData(datos);
         datos.define(OFICIO, 0);
@@ -92,7 +114,8 @@ public class Habitante extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
-        goalSelector.addGoal(1, new DormirGoal(this, this::cama, () -> horaDeDormir() && getTarget() == null));
+        goalSelector.addGoal(1, new DormirGoal(this, this::cama, () -> horaDeDormir() && getTarget() == null && !encargos.ocupado()));
+        goalSelector.addGoal(2, new EncargoGoal(this));
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 1.3) {
             @Override
@@ -164,7 +187,10 @@ public class Habitante extends PathfinderMob {
     @Override
     public void die(DamageSource fuente) {
         super.die(fuente);
-        if (level() instanceof ServerLevel nivel) liberar(nivel);
+        if (level() instanceof ServerLevel nivel) {
+            encargos.soltarTodo(this, nivel);
+            liberar(nivel);
+        }
     }
 
     @Override
@@ -177,6 +203,7 @@ public class Habitante extends PathfinderMob {
         super.addAdditionalSaveData(salida);
         salida.putInt("oficio", entityData.get(OFICIO));
         salida.putInt("puesto", puesto);
+        encargos.guardar(salida);
         if (casa != null) salida.store("casa", BlockPos.CODEC, casa);
     }
 
@@ -185,6 +212,7 @@ public class Habitante extends PathfinderMob {
         super.readAdditionalSaveData(entrada);
         entityData.set(OFICIO, entrada.getIntOr("oficio", 0));
         puesto = entrada.getIntOr("puesto", -1);
+        encargos.leer(entrada);
         casa = entrada.read("casa", BlockPos.CODEC).orElse(null);
     }
 }

@@ -46,7 +46,8 @@ import com.tercerimpacto.Ropa;
 import com.tercerimpacto.dialogo.Conversaciones;
 
 /** NPC con horario, memoria persistente y reacciones. */
-public class Personaje extends PathfinderMob {
+public class Personaje extends PathfinderMob implements Trabajador {
+    private final Encargos encargos = new Encargos();
     private BlockPos sector;
     private BlockPos ultimaVista;
     private Rutina rutina = Rutina.TRABAJO;
@@ -100,7 +101,8 @@ public class Personaje extends PathfinderMob {
         goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new DormirGoal(this, this::cama,
                 () -> rutina == Rutina.DORMIR && persigue == null && getTarget() == null
-                        && ficha().modo == Registro.Modo.LIBRE));
+                        && ficha().modo == Registro.Modo.LIBRE && !encargos.ocupado()));
+        goalSelector.addGoal(2, new EncargoGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, true));
         goalSelector.addGoal(3, new CuidarGoal());
         goalSelector.addGoal(3, new SeguirGoal());
@@ -196,7 +198,7 @@ public class Personaje extends PathfinderMob {
     /** Se llama cada medio segundo. */
     private void vigilarAkari(ServerLevel nivel) {
         if (rol() != Rol.ASUKA && rol() != Rol.MARI) return;
-        if (ficha().modo != Registro.Modo.LIBRE) {
+        if (ficha().modo != Registro.Modo.LIBRE || encargos.ocupado()) {
             persigue = null;
             return;
         }
@@ -245,6 +247,21 @@ public class Personaje extends PathfinderMob {
             case MARI -> Oficio.LENADOR;
             default -> Oficio.SOLDADO;
         };
+    }
+
+    @Override
+    public Encargos encargos() {
+        return encargos;
+    }
+
+    @Override
+    public String nombreVisible() {
+        return rol().nombre;
+    }
+
+    @Override
+    public Oficio oficioVisible() {
+        return oficio();
     }
 
     private Registro.Ficha ficha() {
@@ -319,6 +336,7 @@ public class Personaje extends PathfinderMob {
     @Override
     public void die(DamageSource fuente) {
         super.die(fuente);
+        if (level() instanceof ServerLevel mundo) encargos.soltarTodo(this, mundo);
         if (level() instanceof ServerLevel nivel && getUUID().equals(ficha().uuid)) {
             Registro.de(nivel.getServer()).murio(nivel, rol());
         }
@@ -427,6 +445,10 @@ public class Personaje extends PathfinderMob {
             registro.setDirty();
         }
         if (tickCount % 40 == 0 && getHealth() < getMaxHealth()) heal(1.0F);
+        if (ficha().modo == Registro.Modo.LIBRE && persigue == null && getTarget() == null && !isSleeping()
+                && alerta < 30 && rol() != Rol.GUARDIA && (rutina == Rutina.TRABAJO || rutina == Rutina.PATRULLA)) {
+            Iniciativa.pensar(this, nivel);
+        }
         vigilarAkari(nivel);
         proteger(nivel);
 
@@ -562,6 +584,7 @@ public class Personaje extends PathfinderMob {
         super.addAdditionalSaveData(salida);
         salida.store("routineState", Codec.STRING, rutina.name());
         salida.putInt("alertLevel", alerta);
+        encargos.guardar(salida);
         if (sector != null) salida.store("sector", BlockPos.CODEC, sector);
         if (ultimaVista != null) salida.store("lastSeenPos", BlockPos.CODEC, ultimaVista);
     }
@@ -571,6 +594,7 @@ public class Personaje extends PathfinderMob {
         super.readAdditionalSaveData(entrada);
         entrada.read("routineState", Codec.STRING).ifPresent(s -> rutina = Rutina.valueOf(s));
         alerta = entrada.getIntOr("alertLevel", 0);
+        encargos.leer(entrada);
         sector = entrada.read("sector", BlockPos.CODEC).orElse(null);
         ultimaVista = entrada.read("lastSeenPos", BlockPos.CODEC).orElse(null);
     }
