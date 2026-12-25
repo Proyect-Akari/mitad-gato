@@ -134,9 +134,12 @@ final class Prueba {
                 LOG.info("PERSONAJE {} dormido={} en {}", q.rol(), q.isSleeping(), q.blockPosition().subtract(meta));
             }
         }
-        if (fase == 300 && nombre.equals("puente")) {
+        // El libro tiene que llegar al cliente antes de poder abrirlo.
+        if (fase == 200 && nombre.equals("puente")) {
             j.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                     new net.minecraft.world.item.ItemStack(Contenido.GUIA.get()));
+        }
+        if (fase == 340 && nombre.equals("puente")) {
             j.openItemGui(j.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
         }
         if (fase == 420 && nombre.equals("hallazgo") && meta != null) {
