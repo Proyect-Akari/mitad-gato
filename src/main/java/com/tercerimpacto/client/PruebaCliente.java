@@ -32,7 +32,10 @@ final class PruebaCliente {
         if (ticks == 520) mc.options.keyUse.setDown(false);
         if (mc.screen instanceof CelularScreen && ++celular > 400) mc.setScreen(null);
         if (mc.screen instanceof TerminalScreen && ++terminal > 420) mc.setScreen(null);
-        if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen && ++libro > 200) mc.setScreen(null);
+        if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen) {
+            if (++libro == 1) marca("CHEQUEO libro abierto=true");
+            if (libro > 200) mc.setScreen(null);
+        }
         // La captura del diálogo espera a que la pantalla esté realmente abierta.
         if (dialogo == 0 && (mc.screen instanceof DialogoScreen || ticks >= 850)) dialogo = ticks;
         if (dialogo > 0 && ticks == dialogo + 80) marca("ESCENA 4");
