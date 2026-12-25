@@ -55,6 +55,8 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(Inicio::entrar);
         NeoForge.EVENT_BUS.addListener(Inicio::tick);
         NeoForge.EVENT_BUS.addListener(Inicio::botin);
+        NeoForge.EVENT_BUS.addListener(Inicio::caida);
+        NeoForge.EVENT_BUS.addListener(Inicio::regreso);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.tierra.Cultivos::crecer);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.mundo.Nave::zumbido);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.vehiculo.Vtol::patrulla);

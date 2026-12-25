@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "tercerimpacto:tierra_roja"
+  ],
+  "result": {
+    "id": "tercerimpacto:diario_de_campo",
+    "count": 1
+  }
+}

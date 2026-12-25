@@ -26,18 +26,32 @@ public class DetectorItem extends Item {
     public InteractionResult use(Level nivel, Player jugadora, InteractionHand mano) {
         if (!(jugadora instanceof ServerPlayer j) || !(nivel instanceof ServerLevel mundo)) return InteractionResult.SUCCESS;
         if (!Esperas.usar(j, "detector", 60)) return InteractionResult.SUCCESS;
+        if (j.isShiftKeyDown()) {
+            com.tercerimpacto.mundo.Sitio.centro(mundo).ifPresent(c -> decir(j, "Aldea de WILLE: " + rumbo(j, c.getX(), c.getZ())));
+            if (Progreso.ver(j, "caida") > 0) {
+                decir(j, "Donde caíste: " + rumbo(j, Progreso.ver(j, "caida_x"), Progreso.ver(j, "caida_z")));
+            }
+            return InteractionResult.SUCCESS;
+        }
         var h = cercano(mundo, j);
         String texto = "Solo estática. No hay señales cerca.";
         if (h != null) {
-            double dx = h.caja().getX() - j.getX(), dz = h.caja().getZ() - j.getZ();
-            int metros = (int) Math.sqrt(dx * dx + dz * dz);
-            // 0 grados es el norte (-z) y crece hacia el este.
-            int rumbo = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45), 8);
-            texto = "Señal de " + h.tipo().nombre + ": " + metros + " m al " + RUMBOS[rumbo];
+            texto = "Señal de " + h.tipo().nombre + ": " + rumbo(j, h.caja().getX(), h.caja().getZ());
         }
         j.displayClientMessage(Component.literal("§e[Detector] §r" + texto), false);
         mundo.playSound(null, j.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.0F, h == null ? 0.6F : 1.6F);
         return InteractionResult.SUCCESS;
+    }
+
+    private static void decir(ServerPlayer j, String texto) {
+        j.displayClientMessage(Component.literal("§e[Detector] §r" + texto), false);
+    }
+
+    /** Distancia y punto cardinal; 0 grados es el norte (-z) y crece hacia el este. */
+    private static String rumbo(ServerPlayer j, int x, int z) {
+        double dx = x - j.getX(), dz = z - j.getZ();
+        int r = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dx, -dz)) / 45), 8);
+        return (int) Math.sqrt(dx * dx + dz * dz) + " m al " + RUMBOS[r];
     }
 
     public static Hallazgos.Hallazgo cercano(ServerLevel nivel, ServerPlayer j) {

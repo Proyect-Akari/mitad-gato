@@ -136,6 +136,8 @@ public final class Contenido {
             uso("reproductor_sdat", com.tercerimpacto.tierra.UsoItem.Tipo.REPRODUCTOR);
     public static final DeferredItem<com.tercerimpacto.tierra.UsoItem> SEMILLAS =
             uso("semillas_selladas", com.tercerimpacto.tierra.UsoItem.Tipo.SEMILLAS);
+    public static final DeferredItem<Guia> GUIA = ITEMS.registerItem("diario_de_campo", Guia::new,
+            () -> new Item.Properties().stacksTo(1).component(DataComponents.WRITTEN_BOOK_CONTENT, Guia.contenido()));
     public static final DeferredItem<Item> INSIGNIA = ITEMS.registerSimpleItem("insignia_nerv");
     public static final DeferredBlock<com.tercerimpacto.progreso.CajaNegraBlock> CAJA_NEGRA = BLOQUES.registerBlock("caja_negra",
             com.tercerimpacto.progreso.CajaNegraBlock::new,

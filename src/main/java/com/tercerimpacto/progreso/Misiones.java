@@ -215,6 +215,18 @@ final class Misiones {
         Progreso.premiar(j, m.xp(), m.creditos());
     }
 
+    private static final java.util.Map<java.util.UUID, String> VISTO = new java.util.HashMap<>();
+
+    /** Muestra el objetivo de la campaña sobre la barra cada vez que cambia. */
+    static void recordar(ServerPlayer j) {
+        if (terminada(j, CAMPANA)) return;
+        Mision m = activa(j, CAMPANA);
+        int n = avance(j, CAMPANA);
+        String estado = m.texto() + " (" + n + "/" + m.cuantos() + ")";
+        if (estado.equals(VISTO.put(j.getUUID(), estado))) return;
+        j.displayClientMessage(Component.literal((n >= m.cuantos() ? "§aCobralo en una consola: " : "§6Objetivo: §r") + estado), true);
+    }
+
     static void siguiente(ServerPlayer j, int hueco) {
         Progreso.sumar(j, "mis_" + hueco, 1);
         Progreso.poner(j, "avance_" + hueco, 0);

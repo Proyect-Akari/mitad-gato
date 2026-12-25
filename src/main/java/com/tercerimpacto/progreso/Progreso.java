@@ -108,6 +108,7 @@ public final class Progreso {
         modificar(j, Attributes.ATTACK_DAMAGE, "sincronia", ver(j, "sincro") / 20 * 0.5);
         Misiones.evento(j, "bioma:" + j.level().getBiome(j.blockPosition()).getRegisteredName(), 1);
         if (aBordo(j)) Misiones.evento(j, "accion:abordo", 1);
+        Misiones.recordar(j);
         if (j.tickCount % 1200 == 0 && ver(j, "mej_mente") > 0) Cordura.sumar(j, ver(j, "mej_mente"));
         if (j.tickCount % 200 == 0 && aBordo(j)) {
             for (String s : SISTEMAS) if (integridad(j, s) < 70) return;

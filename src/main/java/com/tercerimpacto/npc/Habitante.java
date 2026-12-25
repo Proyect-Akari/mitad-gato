@@ -160,6 +160,8 @@ public class Habitante extends PathfinderMob implements Trabajador {
     protected InteractionResult mobInteract(Player jugadora, InteractionHand mano) {
         if (mano == InteractionHand.MAIN_HAND && jugadora instanceof ServerPlayer j) {
             getLookControl().setLookAt(jugadora);
+            if (Trueque.cambiar(j, this, j.getMainHandItem())) return InteractionResult.SUCCESS;
+            j.displayClientMessage(Component.literal("§7" + Trueque.describir(oficio())), false);
             String[] frases = oficio().frases;
             j.displayClientMessage(Component.literal(oficio().nombre + ": " + frases[getRandom().nextInt(frases.length)]), false);
         }

@@ -84,6 +84,11 @@ final class Prueba {
                     j.getInventory().countItem(net.minecraft.world.item.Items.CRAFTING_TABLE),
                     lenador.encargos().describirPendiente(), lenador.encargos().describirMochila());
         }
+        if (ticks == 1490) {
+            var hierro = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 2);
+            boolean trato = com.tercerimpacto.npc.Trueque.cambiar(j, lenador, hierro);
+            LOG.info("CHEQUEO trueque={} quedan={}", trato, hierro.getCount());
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 
@@ -128,6 +133,11 @@ final class Prueba {
             for (Personaje q : nivel.getEntitiesOfClass(Personaje.class, j.getBoundingBox().inflate(120))) {
                 LOG.info("PERSONAJE {} dormido={} en {}", q.rol(), q.isSleeping(), q.blockPosition().subtract(meta));
             }
+        }
+        if (fase == 300 && nombre.equals("puente")) {
+            j.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.item.ItemStack(Contenido.GUIA.get()));
+            j.openItemGui(j.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
         }
         if (fase == 420 && nombre.equals("hallazgo") && meta != null) {
             var h = com.tercerimpacto.mundo.Hallazgos.en(nivel, Math.floorDiv(meta.getX(), 192), Math.floorDiv(meta.getZ(), 192))
