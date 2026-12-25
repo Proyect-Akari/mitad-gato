@@ -149,20 +149,22 @@ public final class Hallazgos {
         base(o, 12, Contenido.ARENA_CARMESI.get());
         var armadura = Blocks.PURPLE_TERRACOTTA;
         var junta = Blocks.BLACK_CONCRETE;
-        o.caja(-4, -1, -3, 4, 3, 2, armadura);
-        o.caja(-3, 4, -2, 3, 5, 1, junta);
-        o.caja(-5, 6, -3, 5, 10, 2, armadura);
-        o.caja(-5, 8, -3, 5, 8, 2, Blocks.LIME_TERRACOTTA);
-        int[] altos = {6, 9, 8, 5};
+        // Muñeca angosta y palma ancha y plana: de frente se tiene que leer como una mano.
+        o.caja(-2, -1, -1, 2, 4, 1, armadura);
+        o.caja(-3, 4, -1, 3, 5, 1, junta);
+        o.caja(-6, 6, -1, 6, 10, 0, armadura);
+        o.caja(-2, 7, 1, 2, 9, 1, Blocks.LIME_TERRACOTTA);
+        int[] altos = {7, 10, 9, 6};
         for (int d = 0; d < 4; d++) {
-            int u = -5 + d * 3, h = 11;
             for (int tramo = 0; tramo < altos[d]; tramo++) {
-                int v = -2 + tramo * tramo / 12;
-                o.caja(u, h + tramo, v, u + 1, h + tramo, v + 1, tramo % 3 == 2 ? junta : armadura);
+                // Los dedos se abren en abanico y se curvan apenas hacia adelante.
+                int u = -6 + d * 4 + (d < 2 ? -1 : 1) * (tramo / 5);
+                int v = -1 + tramo * tramo / 30;
+                o.caja(u, 11 + tramo, v, u + 1, 11 + tramo, v + 1, tramo % 4 == 3 ? junta : armadura);
             }
         }
-        // Pulgar caído hacia la arena.
-        for (int k = 0; k < 6; k++) o.caja(6 + k / 2, 7 - k, -1, 7 + k / 2, 8 - k, 1, k % 3 == 2 ? junta : armadura);
+        // Pulgar abierto hacia un costado.
+        for (int k = 0; k < 6; k++) o.caja(7 + k / 2, 7 + k, -1, 8 + k / 2, 7 + k, 0, k % 4 == 3 ? junta : armadura);
         for (int[] p : new int[][] {{-8, 6}, {9, 5}, {-9, -5}, {6, -8}}) {
             o.caja(p[0], 0, p[1], p[0], 2, p[1], Contenido.CRISTALIZADO.get());
             o.poner(p[0], 3, p[1], Contenido.CRISTAL_L.get());

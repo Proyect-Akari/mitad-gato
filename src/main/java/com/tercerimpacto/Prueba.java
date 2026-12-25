@@ -251,7 +251,7 @@ final class Prueba {
             return;
         }
         if (parada.equals("hallazgo")) {
-            j.connection.teleport(x + 19.0, y + 14.0, z + 26.0, 143, 14);
+            j.connection.teleport(x + 6.0, y + 12.0, z + 34.0, 170, 0);
             return;
         }
         if (parada.equals("cabana")) {
