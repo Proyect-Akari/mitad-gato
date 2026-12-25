@@ -388,6 +388,10 @@ public class Personaje extends PathfinderMob implements Trabajador {
     public boolean autoriza(ServerPlayer jugadora) {
         if (relacion(jugadora).banderas.contains("autorizada")) return true;
         if (jugadora.getInventory().contains(s -> s.is(Contenido.PLACA_BIOMETRICA.get()))) return true;
+        if (jugadora.getInventory().contains(s -> s.is(com.tercerimpacto.equipo.Equipo.PLACA_GUARDIA.get()))
+                && getRandom().nextInt(40) != 0) {
+            return true;
+        }
         // Disfraz: gorra y bufanda puestas, más placa provisional encima.
         return jugadora.getItemBySlot(EquipmentSlot.HEAD).is(Ropa.GORRA.get())
                 && jugadora.getInventory().contains(s -> s.is(Contenido.PLACA_PROVISIONAL.get()));
@@ -549,6 +553,10 @@ public class Personaje extends PathfinderMob implements Trabajador {
 
     @Override
     protected InteractionResult mobInteract(Player jugadora, InteractionHand mano) {
+        if (mano == InteractionHand.MAIN_HAND && jugadora instanceof ServerPlayer akari
+                && com.tercerimpacto.equipo.Entregas.mostrar(akari, this)) {
+            return InteractionResult.SUCCESS;
+        }
         if (mano == InteractionHand.MAIN_HAND && jugadora instanceof ServerPlayer servidora) {
             getNavigation().stop();
             getLookControl().setLookAt(jugadora);

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:chatarra",
+    "minecraft:coal",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "tercerimpacto:filtro_improvisado",
+    "count": 1
+  }
+}

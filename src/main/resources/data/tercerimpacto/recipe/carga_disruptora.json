@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:fragmento_de_nucleo",
+    "tercerimpacto:componente_electronico",
+    "minecraft:redstone",
+    "minecraft:redstone",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "tercerimpacto:carga_disruptora",
+    "count": 2
+  }
+}

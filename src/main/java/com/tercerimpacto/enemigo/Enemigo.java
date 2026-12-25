@@ -69,24 +69,28 @@ public abstract class Enemigo extends Monster {
         entityData.set(CARGA, valor);
     }
 
+    /** La carga disruptora apaga el Campo A.T. durante un rato. */
+    public void anularCampo(int ticks) {
+        if (campoMaximo() <= 0) return;
+        campo = 0;
+        sinGolpes = 200 - ticks;
+        destellar();
+    }
+
     public void destellar() {
         entityData.set(GOLPE, 14);
     }
 
     @Override
     public boolean hurtServer(ServerLevel nivel, DamageSource fuente, float cantidad) {
-        sinGolpes = 0;
+        sinGolpes = Math.min(sinGolpes, 0);
         if (campo() > 0 && !fuente.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             float alCampo = cantidad, alCuerpo = cantidad * 0.15F;
-            if (fuente.getEntity() instanceof Player p && fuente.getDirectEntity() == p) {
-                if (p.getOffhandItem().is(Enemigos.BATERIA_CARGADA.get())) {
-                    p.getOffhandItem().consume(1, p);
-                    alCampo = campo;
-                    alCuerpo = cantidad;
-                } else if (p.getMainHandItem().is(Enemigos.CUCHILLO.get())) {
-                    alCampo = cantidad * 4;
-                    alCuerpo = cantidad * 0.5F;
-                }
+            if (fuente.getEntity() instanceof net.minecraft.server.level.ServerPlayer p && fuente.getDirectEntity() == p) {
+                float pasa = com.tercerimpacto.equipo.Combate.penetracion(p.getMainHandItem());
+                cantidad = com.tercerimpacto.equipo.Combate.golpe(p, this, cantidad);
+                alCampo = cantidad * (1 + 4 * pasa);
+                alCuerpo = cantidad * (0.15F + 0.6F * pasa);
             }
             if (fuente.getEntity() instanceof net.minecraft.server.level.ServerPlayer p) {
                 alCampo *= 1 + 0.25F * com.tercerimpacto.progreso.Progreso.ver(p, "mej_campo")

@@ -5,7 +5,7 @@
     "minecraft:iron_ingot",
     "minecraft:iron_ingot",
     "tercerimpacto:componente_electronico",
-    "minecraft:redstone"
+    "tercerimpacto:bateria_cargada"
   ],
   "result": {
     "id": "tercerimpacto:cuchillo_progresivo",

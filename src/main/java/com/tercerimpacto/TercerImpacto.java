@@ -33,6 +33,8 @@ public class TercerImpacto {
 
     public TercerImpacto(IEventBus modBus) {
         com.tercerimpacto.enemigo.Enemigos.cargar();
+        com.tercerimpacto.equipo.Equipo.cargar();
+        com.tercerimpacto.equipo.Equipo.COMPONENTES.register(modBus);
         com.tercerimpacto.progreso.Quimica.cargar();
         Contenido.BLOQUES.register(modBus);
         Contenido.ITEMS.register(modBus);
@@ -56,6 +58,7 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(Inicio::tick);
         NeoForge.EVENT_BUS.addListener(Inicio::botin);
         NeoForge.EVENT_BUS.addListener(Inicio::caida);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.equipo.Combate::dano);
         NeoForge.EVENT_BUS.addListener(Inicio::regreso);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.tierra.Cultivos::crecer);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.mundo.Nave::zumbido);

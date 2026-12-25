@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:carcasa_de_reles",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "tercerimpacto:componente_electronico",
+    "count": 2
+  }
+}

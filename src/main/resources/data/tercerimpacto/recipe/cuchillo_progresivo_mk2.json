@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:cuchillo_progresivo",
+    "minecraft:diamond",
+    "tercerimpacto:componente_electronico",
+    "tercerimpacto:fragmento_de_nucleo"
+  ],
+  "result": {
+    "id": "tercerimpacto:cuchillo_progresivo_mk2",
+    "count": 1
+  }
+}

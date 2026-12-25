@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:fragmento_de_nucleo",
+    "tercerimpacto:fragmento_de_nucleo",
+    "tercerimpacto:fragmento_de_nucleo",
+    "tercerimpacto:componente_electronico",
+    "tercerimpacto:componente_electronico",
+    "minecraft:netherite_scrap",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:blaze_rod"
+  ],
+  "result": {
+    "id": "tercerimpacto:lanza_de_contencion",
+    "count": 1
+  }
+}

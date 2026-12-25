@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:venda",
+    "tercerimpacto:sal_roja",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "tercerimpacto:parche_medico",
+    "count": 1
+  }
+}

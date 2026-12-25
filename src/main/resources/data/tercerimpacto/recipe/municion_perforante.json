@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:gunpowder",
+    "tercerimpacto:fragmento_de_nucleo"
+  ],
+  "result": {
+    "id": "tercerimpacto:municion_perforante",
+    "count": 3
+  }
+}

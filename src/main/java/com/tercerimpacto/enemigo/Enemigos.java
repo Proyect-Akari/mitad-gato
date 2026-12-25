@@ -32,8 +32,9 @@ public final class Enemigos {
     public static final DeferredItem<Item> FRAGMENTO = Contenido.ITEMS.registerSimpleItem("fragmento_de_nucleo");
     public static final DeferredItem<Item> NUCLEO = Contenido.ITEMS.registerSimpleItem("nucleo_de_angel");
     public static final DeferredItem<Item> BATERIA_CARGADA = Contenido.ITEMS.registerSimpleItem("bateria_cargada");
-    public static final DeferredItem<Item> CUCHILLO = Contenido.ITEMS.registerItem("cuchillo_progresivo", Item::new,
-            () -> new Item.Properties().sword(ToolMaterial.IRON, 3.0F, -2.0F));
+    public static final DeferredItem<Item> CUCHILLO = Contenido.ITEMS.registerItem("cuchillo_progresivo",
+            p -> new com.tercerimpacto.equipo.CuchilloItem(p, 60),
+            () -> new Item.Properties().sword(ToolMaterial.IRON, 2.0F, -2.0F));
 
     private static <T extends Enemigo> Supplier<EntityType<T>> tipo(String id, EntityType.EntityFactory<T> fabrica,
             float ancho, float alto) {

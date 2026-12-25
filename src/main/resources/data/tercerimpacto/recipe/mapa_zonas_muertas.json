@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "id": "tercerimpacto:mapa_zonas_muertas",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "tercerimpacto:pistola_wille",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "tercerimpacto:componente_electronico",
+    "tercerimpacto:componente_electronico",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "tercerimpacto:carabina_tactica",
+    "count": 1
+  }
+}

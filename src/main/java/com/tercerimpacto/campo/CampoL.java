@@ -34,6 +34,8 @@ public final class CampoL {
     private static final ResourceKey<Biome> EMBALSE =
             ResourceKey.create(Registries.BIOME, TercerImpacto.id("embalse"));
 
+    private static final java.util.Set<java.util.UUID> CON_TRAJE = new java.util.HashSet<>();
+
     public static void tick(PlayerTickEvent.Post evento) {
         if (!(evento.getEntity() instanceof ServerPlayer jugadora)) return;
         if (jugadora.tickCount % 20 != 0 || jugadora.isCreative() || jugadora.isSpectator()) return;
@@ -53,6 +55,13 @@ public final class CampoL {
                 && !(bioma.is(EMBALSE) && pos.getY() < 58
                         && Math.abs(com.tercerimpacto.mundo.Canones.eje(pos.getX(), pos.getZ())) <= 6);
         boolean expuesta = contaminado && !Ropa.trajeCompleto(jugadora) && !usarFiltro(jugadora, nivel, nucleo ? 2 : 1);
+
+        // Quitarse el traje en plena expedición corta la telemetría.
+        boolean conTraje = Ropa.trajeCompleto(jugadora);
+        if (conTraje) CON_TRAJE.add(jugadora.getUUID());
+        else if (CON_TRAJE.remove(jugadora.getUUID()) && contaminado) {
+            jugadora.displayClientMessage(Component.literal("§c[Telemetría perdida] Misato: ¿Akari? ¡Ponete ese traje ya!"), false);
+        }
 
         if (nucleo && contaminado) tormenta(jugadora, nivel);
 
@@ -81,7 +90,7 @@ public final class CampoL {
         var inventario = jugadora.getInventory();
         for (int i = 0; i < inventario.getContainerSize(); i++) {
             ItemStack pila = inventario.getItem(i);
-            if (pila.is(Contenido.FILTRO.get())) {
+            if (pila.is(Contenido.FILTRO.get()) || pila.is(com.tercerimpacto.equipo.Equipo.FILTRO_IMPROVISADO.get())) {
                 pila.hurtAndBreak(gasto, nivel, jugadora, roto -> { });
                 return true;
             }

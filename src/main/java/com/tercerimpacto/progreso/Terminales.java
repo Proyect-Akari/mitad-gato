@@ -328,7 +328,9 @@ public final class Terminales {
             new Oferta(TI + "filtro_activo", 1, 35, 0), new Oferta(TI + "componente_electronico", 2, 30, 1),
             new Oferta(TI + "bateria_cargada", 3, 45, 1), new Oferta(TI + "cuchillo_progresivo", 1, 140, 1),
             new Oferta(TI + "neutralizador", 1, 90, 2), new Oferta(TI + "traje_de_contencion", 1, 220, 2),
-            new Oferta(MC + "diamond", 2, 180, 3), new Oferta(TI + "nucleo_de_angel", 1, 600, 4)};
+            new Oferta(MC + "diamond", 2, 180, 3), new Oferta(TI + "nucleo_de_angel", 1, 600, 4),
+            new Oferta(TI + "municion_9mm", 16, 25, 0), new Oferta(TI + "cartucho_aturdidor", 8, 40, 1),
+            new Oferta(TI + "pistola_wille", 1, 120, 1)};
 
     private static void comprar(ServerPlayer j, int i) {
         if (i < 0 || i >= TIENDA.length) return;

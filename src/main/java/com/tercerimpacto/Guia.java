@@ -23,6 +23,7 @@ public class Guia extends Item {
             "LA GENTE\n\nHablales por el chat (con clave de Gemini):\n«juntá madera», «seguime», «traeme comida».\n\nEl celular llama a los cercanos a vos.",
             "TRUEQUE\n\nClic derecho en un aldeano con lo que pide en la mano.\n\nSin nada, te dice qué cambia.",
             "EXPLORAR\n\nEl detector marca sitios con cajas negras.\n\nAgachada, marca la aldea y donde caíste.",
+            "ARMAS\n\nAgachada: la pistola recarga y la carabina cambia de modo.\n\nLos disparos atraen guardias y monstruos.",
             "SI CAÉS\n\nTus cosas quedan 30 minutos en el lugar.\n\nAnotá las coordenadas que aparecen al volver."};
 
     public Guia(Properties propiedades) {

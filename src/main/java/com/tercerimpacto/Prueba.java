@@ -89,6 +89,7 @@ final class Prueba {
             boolean trato = com.tercerimpacto.npc.Trueque.cambiar(j, lenador, hierro);
             LOG.info("CHEQUEO trueque={} quedan={}", trato, hierro.getCount());
         }
+        if (ticks == 1492) armas(j, nivel);
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 
@@ -104,6 +105,25 @@ final class Prueba {
         lenador = Contenido.HABITANTE.get().spawn(nivel, j.blockPosition().offset(1, 0, 1), EntitySpawnReason.COMMAND);
         lenador.asignar(com.tercerimpacto.npc.Oficio.LENADOR, plataforma, -1);
         com.tercerimpacto.ia.Charla.hablar(j, lenador, "traeme una mesa de madera");
+    }
+
+    private static void armas(ServerPlayer j, ServerLevel nivel) {
+        var recetas = nivel.getServer().getRecipeManager().getRecipes().stream()
+                .filter(r -> r.id().identifier().getNamespace().equals(TercerImpacto.MOD_ID)).count();
+        var antes = j.getMainHandItem().copy();
+        var angel = com.tercerimpacto.enemigo.Enemigos.OCTAEDRO.get().spawn(nivel, plataforma.above(12), EntitySpawnReason.COMMAND);
+        float campo = angel.campo(), vida = angel.getHealth();
+        j.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(com.tercerimpacto.equipo.Equipo.LANZA.get()));
+        angel.hurtServer(nivel, nivel.damageSources().playerAttack(j), 9);
+        var pistola = new net.minecraft.world.item.ItemStack(com.tercerimpacto.equipo.Equipo.PISTOLA.get());
+        pistola.set(com.tercerimpacto.equipo.Equipo.CARGA.get(), 8);
+        j.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pistola);
+        pistola.getItem().use(nivel, j, net.minecraft.world.InteractionHand.MAIN_HAND);
+        LOG.info("CHEQUEO armas recetas={} campo={}->{} vida={}->{} balas={}", recetas, campo, angel.campo(), vida,
+                angel.getHealth(), pistola.getOrDefault(com.tercerimpacto.equipo.Equipo.CARGA.get(), -1));
+        angel.discard();
+        j.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, antes);
     }
 
     private static final String[] PARADAS = {"desfile", "terminal", "aldea", "cabana", "jardin", "puente", "hallazgo", "enemigos"};
