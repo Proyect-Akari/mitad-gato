@@ -215,6 +215,9 @@ public final class Charla {
             s.append("Sos parte de la gente común de WILLE y tu oficio es: ").append(h.oficio().nombre)
                     .append(". Hablás de tu trabajo, la escasez y los rumores de la aldea.");
         }
+        s.append("\nEn la tierra muerta quedan convoyes perdidos, refugios, torres de señales, laboratorios de campo y ")
+                .append("restos de una unidad gigante; cada sitio tiene una caja negra. El detector de señales los ubica ")
+                .append("(se arma con un componente electrónico y dos lingotes de hierro). Podés mencionarlo si viene al caso.");
         s.append(ACCIONES);
         Trabajador t = (Trabajador) npc;
         s.append("Tu mochila: ").append(t.encargos().describirMochila())

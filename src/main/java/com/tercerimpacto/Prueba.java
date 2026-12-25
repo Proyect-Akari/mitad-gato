@@ -101,7 +101,7 @@ final class Prueba {
         com.tercerimpacto.ia.Charla.hablar(j, lenador, "traeme una mesa de madera");
     }
 
-    private static final String[] PARADAS = {"desfile", "terminal", "aldea", "cabana", "comedor", "puente", "laboratorio", "enemigos"};
+    private static final String[] PARADAS = {"desfile", "terminal", "aldea", "cabana", "jardin", "puente", "hallazgo", "enemigos"};
     private static final int ESPERA = 500;
     private static BlockPos meta;
     private static BlockPos plataforma;
@@ -128,6 +128,13 @@ final class Prueba {
             for (Personaje q : nivel.getEntitiesOfClass(Personaje.class, j.getBoundingBox().inflate(120))) {
                 LOG.info("PERSONAJE {} dormido={} en {}", q.rol(), q.isSleeping(), q.blockPosition().subtract(meta));
             }
+        }
+        if (fase == 420 && nombre.equals("hallazgo") && meta != null) {
+            var h = com.tercerimpacto.mundo.Hallazgos.en(nivel, Math.floorDiv(meta.getX(), 192), Math.floorDiv(meta.getZ(), 192))
+                    .orElseThrow();
+            boolean hay = nivel.getBlockState(h.caja()).is(Contenido.CAJA_NEGRA.get());
+            com.tercerimpacto.progreso.Registros.leer(j, h.caja());
+            LOG.info("CHEQUEO hallazgo {} caja={} total={}", h.tipo(), hay, com.tercerimpacto.progreso.Progreso.ver(j, "hallazgos"));
         }
         if (fase == 130 && nombre.equals("enemigos")) desfileEnemigos(j, nivel);
         if (nombre.equals("enemigos") && fase > 130) {
@@ -201,7 +208,20 @@ final class Prueba {
                 nivel.getChunk(p.getX() >> 4, p.getZ() >> 4);
                 return new BlockPos(p.getX(), nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()), p.getZ());
             }
-            case "aldea", "cabana": return com.tercerimpacto.mundo.Nave.cercana(nivel, origen)
+            case "hallazgo": {
+                // La mano es lo más vistoso; si no hay ninguna cerca, sirve cualquier sitio.
+                com.tercerimpacto.mundo.Hallazgos.Hallazgo otro = null;
+                for (int a = -8; a <= 8; a++) {
+                    for (int b = -8; b <= 8; b++) {
+                        var h = com.tercerimpacto.mundo.Hallazgos.en(nivel, a, b).orElse(null);
+                        if (h == null) continue;
+                        if (h.tipo() == com.tercerimpacto.mundo.Hallazgos.Tipo.UNIDAD) return h.centro();
+                        otro = h;
+                    }
+                }
+                return otro == null ? null : otro.centro();
+            }
+            case "aldea", "cabana", "jardin": return com.tercerimpacto.mundo.Nave.cercana(nivel, origen)
                     .map(p -> com.tercerimpacto.mundo.Sitio.centro(nivel).orElse(p)).orElse(null);
             default: return com.tercerimpacto.mundo.Nave.cercana(nivel, origen).orElse(null);
         }
@@ -224,6 +244,14 @@ final class Prueba {
         int x = meta.getX(), y = meta.getY(), z = meta.getZ();
         if (parada.equals("aldea")) {
             j.connection.teleport(x - 48.0, y + 34.0, z + 62.0, -143, 32);
+            return;
+        }
+        if (parada.equals("jardin")) {
+            j.connection.teleport(x + 2.0, y + 14.0, z + 4.0, 35, 34);
+            return;
+        }
+        if (parada.equals("hallazgo")) {
+            j.connection.teleport(x + 19.0, y + 14.0, z + 26.0, 143, 14);
             return;
         }
         if (parada.equals("cabana")) {

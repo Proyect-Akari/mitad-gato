@@ -92,7 +92,9 @@
     ],
     [],
     [],
-    [],
+    [
+      "tercerimpacto:hallazgos"
+    ],
     [
       "tercerimpacto:nave"
     ]

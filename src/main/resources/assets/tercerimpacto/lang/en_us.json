@@ -174,5 +174,7 @@
   "item.tercerimpacto.suero_barrera": "Barrier serum",
   "item.tercerimpacto.gotas_de_pluma": "Feather drops",
   "item.tercerimpacto.disruptor_at": "A.T. disruptor",
-  "item.tercerimpacto.suero_de_sincronia": "Sync serum"
+  "item.tercerimpacto.suero_de_sincronia": "Sync serum",
+  "block.tercerimpacto.caja_negra": "Black box",
+  "item.tercerimpacto.detector_de_senales": "Signal detector"
 }

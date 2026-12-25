@@ -67,6 +67,8 @@ final class Aldea {
         o.cofre(20, 0, 9, "almacen", Direction.SOUTH);
         o.cofre(26, 0, 9, "almacen", Direction.SOUTH);
 
+        detalles(o);
+
         // Garitas en las esquinas.
         for (int u : new int[] {-a + 1, a - 1}) {
             for (int v : new int[] {-b + 1, b - 1}) {
@@ -76,6 +78,173 @@ final class Aldea {
                 o.poner(u, 7, v, Contenido.BALIZA_NERV.get());
             }
         }
+    }
+
+    /** Lo que hace que se note que ahí vive gente. */
+    private static void detalles(Obra o) {
+        for (int i = 0; i < Lugares.CASAS.length; i++) {
+            int u = Lugares.CASAS[i][0], v = Lugares.CASAS[i][1];
+            o.poner(u - 1, 0, v + 2, Blocks.BARREL);
+            o.poner(u - 1, 0, v + 6, Blocks.WATER_CAULDRON.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 1 + i % 3));
+            BlockState lena = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+            o.caja(u + 9, 0, v + 2, u + 9, i % 2, v + 4, lena);
+            o.poner(u + 9, 0, v + 6, i % 3 == 0 ? Blocks.HAY_BLOCK : i % 3 == 1 ? Blocks.FLOWERING_AZALEA : Blocks.COMPOSTER);
+        }
+        arco(o, -55, Direction.NORTH);
+        arco(o, 55, Direction.SOUTH);
+        jardin(o);
+        escuela(o);
+        frutales(o);
+        invernadero(o);
+        patio(o);
+        fogon(o);
+        molino(o, -10, 47);
+        molino(o, 11, 46);
+        // Guirnaldas que cruzan las calles.
+        for (int u : new int[] {-34, 20, 34}) {
+            for (int v : new int[] {-3, 3}) o.caja(u, 0, v, u, 4, v, Blocks.SPRUCE_FENCE);
+            o.caja(u, 4, -2, u, 4, 2, Contenido.GUIRNALDA.get());
+        }
+    }
+
+    private static void arco(Obra o, int v, Direction afuera) {
+        for (int u : new int[] {-5, 5}) o.caja(u, 0, v, u, 5, v, Blocks.STRIPPED_SPRUCE_LOG);
+        o.caja(-5, 5, v, 5, 5, v, Blocks.SPRUCE_PLANKS);
+        for (int u : new int[] {-3, 3}) o.poner(u, 4, v, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        o.cartel(0, 5, v + afuera.getStepZ(), afuera, "ALDEA WILLE", "Aún estamos aquí");
+    }
+
+    private static BlockState hojas(Block hoja) {
+        return hoja.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+    }
+
+    private static void arbol(Obra o, int u, int v, Block tronco, Block hoja, int alto) {
+        for (int du = -3; du <= 3; du++) {
+            for (int dv = -3; dv <= 3; dv++) {
+                for (int dh = -1; dh <= 2; dh++) {
+                    if (du * du + dv * dv + dh * dh * 3 <= 9 + azar(u + du, v + dv + dh) % 3) {
+                        o.poner(u + du, alto + dh, v + dv, hojas(hoja));
+                    }
+                }
+            }
+        }
+        o.caja(u, 0, v, u, alto, v, tronco);
+    }
+
+    /** Un cerezo que sobrevivió, con una marca por cada persona que no volvió. */
+    private static void jardin(Obra o) {
+        o.caja(-16, -1, 17, -5, -1, 33, Blocks.MOSS_BLOCK);
+        o.caja(-11, -1, 17, -10, -1, 26, Blocks.DIRT_PATH);
+        arbol(o, -10, 29, Blocks.CHERRY_LOG, Blocks.CHERRY_LEAVES, 5);
+        for (int v = 19; v <= 25; v += 3) {
+            for (int u : new int[] {-15, -13, -8, -6}) {
+                o.poner(u, 0, v, Blocks.STONE_BRICK_WALL);
+                o.poner(u, 1, v, Blocks.WHITE_CANDLE.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.CandleBlock.LIT, azar(u, v) % 3 > 0));
+                o.poner(u, 0, v + 1, azar(v, u) % 2 == 0 ? Blocks.POPPY : Blocks.OXEYE_DAISY);
+            }
+        }
+        for (int u = -12; u <= -8; u += 4) o.poner(u, 0, 32, escalon(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
+        o.poner(-12, 0, 17, Blocks.SPRUCE_PLANKS);
+        o.cartel(-12, 0, 16, Direction.NORTH, "Jardín de los", "que no volvieron");
+    }
+
+    private static void escuela(Obra o) {
+        o.caja(-19, -1, -50, -6, -1, -36, Blocks.SPRUCE_PLANKS);
+        for (int u : new int[] {-19, -6}) {
+            for (int v : new int[] {-50, -36}) o.caja(u, 0, v, u, 3, v, Blocks.STRIPPED_SPRUCE_LOG);
+        }
+        o.caja(-20, 4, -51, -5, 4, -35, Blocks.DARK_OAK_SLAB);
+        o.caja(-19, 0, -50, -6, 2, -50, Blocks.SPRUCE_PLANKS);
+        o.caja(-16, 1, -49, -9, 2, -49, Blocks.BLACK_CONCRETE);
+        o.poner(-7, 0, -49, Blocks.LECTERN);
+        o.caja(-18, 0, -49, -18, 1, -46, Blocks.BOOKSHELF);
+        for (int v = -45; v <= -39; v += 3) {
+            for (int u = -16; u <= -9; u += 3) {
+                o.poner(u, 0, v - 1, Blocks.SPRUCE_TRAPDOOR.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.TrapDoorBlock.HALF,
+                                net.minecraft.world.level.block.state.properties.Half.TOP));
+                o.poner(u, 0, v, escalon(Blocks.OAK_STAIRS, Direction.SOUTH));
+            }
+        }
+        o.poner(-12, 3, -43, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    private static void frutales(Obra o) {
+        o.caja(6, -1, -50, 20, -1, -34, Blocks.PODZOL);
+        o.caja(12, -1, -50, 14, -1, -25, Blocks.DIRT_PATH);
+        for (int u : new int[] {8, 18}) {
+            for (int v : new int[] {-46, -37}) arbol(o, u, v, Blocks.OAK_LOG, Blocks.FLOWERING_AZALEA_LEAVES, 4);
+        }
+        for (int u = 10; u <= 16; u += 2) o.poner(u, 0, -50, Blocks.BEEHIVE);
+        for (int v = -48; v <= -36; v += 4) {
+            o.poner(11, 0, v, Blocks.SWEET_BERRY_BUSH.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3));
+            o.poner(15, 0, v, Blocks.CORNFLOWER);
+        }
+    }
+
+    private static void invernadero(Obra o) {
+        o.caja(-44, -1, -19, -34, -1, -6, Blocks.STONE_BRICKS);
+        o.caja(-44, 0, -19, -34, 3, -6, Blocks.GLASS);
+        o.caja(-43, 0, -18, -35, 3, -7, Blocks.AIR);
+        for (int u : new int[] {-44, -39, -34}) {
+            for (int v : new int[] {-19, -6}) o.caja(u, 0, v, u, 4, v, Blocks.STRIPPED_SPRUCE_LOG);
+        }
+        o.caja(-43, 4, -18, -35, 4, -7, Blocks.GLASS);
+        o.caja(-39, 0, -6, -39, 1, -6, Blocks.AIR);
+        BlockState tierra = Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7);
+        for (int u : new int[] {-42, -36}) {
+            o.caja(u, -1, -17, u, -1, -8, tierra);
+            for (int v = -17; v <= -8; v++) {
+                o.poner(u, 0, v, Blocks.POTATOES.defaultBlockState().setValue(CropBlock.AGE, azar(u, v) % 8));
+            }
+        }
+        o.caja(-41, -1, -17, -41, -1, -8, Blocks.WATER);
+        o.caja(-37, -1, -17, -37, -1, -8, Blocks.WATER);
+        for (int v : new int[] {-16, -9}) o.poner(-39, 3, v, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+    }
+
+    /** Tendederos, piletas y una hamaca para los chicos. */
+    private static void patio(Obra o) {
+        Block[] ropa = {Blocks.WHITE_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.RED_WOOL, Blocks.GREEN_WOOL};
+        for (int v : new int[] {-18, -14}) {
+            for (int u : new int[] {34, 41}) o.caja(u, 0, v, u, 2, v, Blocks.SPRUCE_FENCE);
+            o.caja(34, 3, v, 41, 3, v, cerca(true));
+            for (int u = 35; u <= 40; u += 2) o.poner(u, 2, v, ropa[azar(u, v) % ropa.length]);
+        }
+        for (int u = 35; u <= 37; u++) o.poner(u, 0, -10, Blocks.WATER_CAULDRON.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        for (int u : new int[] {39, 43}) o.caja(u, 0, -8, u, 3, -8, Blocks.SPRUCE_FENCE);
+        o.caja(39, 4, -8, 43, 4, -8, Blocks.SPRUCE_SLAB);
+        o.caja(41, 2, -8, 41, 3, -8, Blocks.IRON_CHAIN);
+        o.poner(41, 1, -8, Blocks.SPRUCE_SLAB);
+    }
+
+    /** Donde se juntan a la noche. */
+    private static void fogon(Obra o) {
+        o.caja(26, -1, 22, 34, -1, 33, Blocks.COARSE_DIRT);
+        o.poner(30, 0, 28, Blocks.CAMPFIRE);
+        BlockState asiento = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        for (int v : new int[] {26, 30}) o.caja(29, 0, v, 31, 0, v, asiento);
+        o.caja(27, 0, 23, 33, 0, 23, Blocks.BARREL);
+        o.poner(28, 1, 23, Blocks.LANTERN);
+        o.poner(32, 1, 23, Blocks.FLOWER_POT);
+        o.cartel(30, 0, 24, Direction.SOUTH, "Fogón", "Sin armas");
+    }
+
+    private static void molino(Obra o, int u, int v) {
+        o.caja(u - 1, 0, v - 1, u + 1, 1, v + 1, Contenido.HORMIGON.get());
+        o.caja(u, 2, v, u, 12, v, Blocks.IRON_BARS);
+        o.poner(u, 13, v, Contenido.VIGA_OXIDADA.get());
+        for (int k = 1; k <= 4; k++) {
+            o.poner(u + k, 13, v - 1, Blocks.WHITE_WOOL);
+            o.poner(u - k, 13, v - 1, Blocks.WHITE_WOOL);
+            o.poner(u, 13 + k, v - 1, Blocks.WHITE_WOOL);
+            o.poner(u, 13 - k, v - 1, Blocks.WHITE_WOOL);
+        }
+        o.poner(u, 13, v - 1, Contenido.BALIZA_NERV.get());
     }
 
     private static BlockState escalon(Block bloque, Direction sube) {

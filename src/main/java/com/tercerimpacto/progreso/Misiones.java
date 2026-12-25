@@ -124,6 +124,8 @@ final class Misiones {
                     new Mision("Sincronía embotellada", "accion:crear:suero_de_sincronia", 1, 200, 160),
                     new Mision("Investiga 3 mejoras", "accion:mejora", 3, 150, 100)},
             {
+                    new Mision("Recupera una caja negra", "accion:hallazgo", 1, 60, 50),
+                    new Mision("Tres registros perdidos", "accion:hallazgo", 3, 180, 140),
                     new Mision("Patrulla del Páramo Rojo", "bioma:tercerimpacto:paramo_rojo", 180, 45, 35),
                     new Mision("Vigilancia de la aldea", "bioma:tercerimpacto:aldea_wille", 180, 35, 30),
                     new Mision("Ruinas de Tokio-3", "bioma:tercerimpacto:ruinas_tokio3", 180, 60, 50),

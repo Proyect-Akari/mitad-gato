@@ -174,5 +174,7 @@
   "item.tercerimpacto.suero_barrera": "Suero barrera",
   "item.tercerimpacto.gotas_de_pluma": "Gotas de pluma",
   "item.tercerimpacto.disruptor_at": "Disruptor A.T.",
-  "item.tercerimpacto.suero_de_sincronia": "Suero de sincronía"
+  "item.tercerimpacto.suero_de_sincronia": "Suero de sincronía",
+  "block.tercerimpacto.caja_negra": "Caja negra",
+  "item.tercerimpacto.detector_de_senales": "Detector de señales"
 }

@@ -137,6 +137,12 @@ public final class Contenido {
     public static final DeferredItem<com.tercerimpacto.tierra.UsoItem> SEMILLAS =
             uso("semillas_selladas", com.tercerimpacto.tierra.UsoItem.Tipo.SEMILLAS);
     public static final DeferredItem<Item> INSIGNIA = ITEMS.registerSimpleItem("insignia_nerv");
+    public static final DeferredBlock<com.tercerimpacto.progreso.CajaNegraBlock> CAJA_NEGRA = BLOQUES.registerBlock("caja_negra",
+            com.tercerimpacto.progreso.CajaNegraBlock::new,
+            () -> BlockBehaviour.Properties.of().strength(-1.0F, 3600000.0F).sound(SoundType.METAL).lightLevel(s -> 8));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> CAJA_NEGRA_ITEM = ITEMS.registerSimpleBlockItem(CAJA_NEGRA);
+    public static final DeferredItem<com.tercerimpacto.progreso.DetectorItem> DETECTOR = ITEMS.registerItem("detector_de_senales",
+            com.tercerimpacto.progreso.DetectorItem::new, () -> new Item.Properties().stacksTo(1));
 
     private static DeferredItem<com.tercerimpacto.tierra.UsoItem> uso(String nombre, com.tercerimpacto.tierra.UsoItem.Tipo tipo) {
         return ITEMS.registerItem(nombre, p -> new com.tercerimpacto.tierra.UsoItem(p, tipo),

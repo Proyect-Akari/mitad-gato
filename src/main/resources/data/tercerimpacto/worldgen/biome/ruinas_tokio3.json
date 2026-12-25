@@ -90,7 +90,9 @@
       "tercerimpacto:tuneles"
     ],
     [],
-    [],
+    [
+      "tercerimpacto:hallazgos"
+    ],
     [
       "tercerimpacto:nave"
     ]

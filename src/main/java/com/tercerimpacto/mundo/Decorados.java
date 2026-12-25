@@ -21,6 +21,7 @@ public final class Decorados {
         nuevo("canones", Canones::dibujar);
         nuevo("frontera", Asentamiento::frontera);
         nuevo("nave", Nave::dibujar);
+        nuevo("hallazgos", Hallazgos::dibujar);
     }
 
     private static void nuevo(String nombre, Decorado.Dibujo dibujo) {
