@@ -4,6 +4,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
+import com.tercerimpacto.sistemas.Sistemas;
+
 import com.tercerimpacto.Contenido;
 import com.tercerimpacto.cordura.Cordura;
 import com.tercerimpacto.npc.Personaje;
@@ -16,6 +18,38 @@ public final class Entregas {
     public static boolean mostrar(ServerPlayer j, Personaje p) {
         ItemStack mano = j.getMainHandItem();
         Rol rol = p.rol();
+        if ((mano.is(Sistemas.LECHUGA.get()) || mano.is(Sistemas.TOMATE.get()))
+                && (rol == Rol.RITSUKO || rol == Rol.MISATO || rol == Rol.ASUKA || rol == Rol.MARI)
+                && Progreso.ver(j, "moral") == 0) {
+            if (!j.isCreative()) mano.shrink(1);
+            decir(j, rol, "¿Esto es fresco? ...Que lo sirvan en el comedor. Hace años que no veían algo así.");
+            j.displayClientMessage(Component.literal("§aLa moral de la nave sube."), false);
+            Progreso.poner(j, "moral", 1);
+            for (Personaje otro : ((net.minecraft.server.level.ServerLevel) j.level()).getEntitiesOfClass(Personaje.class,
+                    j.getBoundingBox().inflate(256))) {
+                otro.relacion(j).confianza += 8;
+            }
+            Progreso.premiar(j, 120, 100);
+            return true;
+        }
+        // Una vez que demostró el procedimiento, el equipo de Ritsuko procesa lotes grandes.
+        boolean sucia = mano.is(Sistemas.LECHUGA_SUCIA.get()) || mano.is(Sistemas.TOMATE_SUCIO.get());
+        if (sucia && rol == Rol.RITSUKO && Progreso.ver(j, "lotes") > 0 && mano.getCount() >= 16) {
+            var receta = com.tercerimpacto.sistemas.Lavado.de(((net.minecraft.server.level.ServerLevel) j.level()).getServer(), mano.getItem());
+            if (receta == null) return false;
+            int lotes = (mano.getCount() + 15) / 16;
+            int carbon = lotes * receta.carbon();
+            if (j.getInventory().countItem(net.minecraft.world.item.Items.CHARCOAL) < carbon) {
+                decir(j, rol, "Mi equipo lo hace, pero traeme " + carbon + " de carbón vegetal.");
+                return true;
+            }
+            ArmaItem.sacar(j, net.minecraft.world.item.Items.CHARCOAL, carbon);
+            int cuantos = mano.getCount();
+            mano.shrink(cuantos);
+            j.getInventory().placeItemBackInInventory(new ItemStack(receta.salida(), cuantos));
+            decir(j, rol, "Siguiendo tu procedimiento. Listo, " + cuantos + " limpios.");
+            return true;
+        }
         if (mano.is(Equipo.MEMORIA.get()) && rol == Rol.RITSUKO) {
             if (!j.isCreative()) mano.shrink(1);
             decir(j, rol, "El sello está borrado, pero reconozco el formato... Recuperé una receta. Tomá, no preguntes.");

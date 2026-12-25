@@ -193,5 +193,18 @@
   "item.tercerimpacto.filtro_improvisado": "Filtro improvisado",
   "item.tercerimpacto.carcasa_de_reles": "Carcasa de relés",
   "item.tercerimpacto.unidad_de_memoria": "Unidad de memoria de NERV",
-  "item.tercerimpacto.placa_de_guardia": "Placa magnética de guardia"
+  "item.tercerimpacto.placa_de_guardia": "Placa magnética de guardia",
+  "item.tercerimpacto.semillas_de_lechuga": "Semillas de lechuga",
+  "item.tercerimpacto.semillas_de_tomate": "Semillas de tomate",
+  "item.tercerimpacto.lechuga_sin_lavar": "Lechuga sin lavar",
+  "item.tercerimpacto.tomate_sin_lavar": "Tomate sin lavar",
+  "item.tercerimpacto.lechuga": "Lechuga limpia",
+  "item.tercerimpacto.tomate": "Tomate limpio",
+  "item.tercerimpacto.terminal_portatil": "Terminal Portátil de WILLE",
+  "item.tercerimpacto.mazo_de_cartas": "Mazo de cartas gastado",
+  "block.tercerimpacto.bandeja_de_cultivo": "Bandeja de cultivo",
+  "block.tercerimpacto.tanque_de_lavado": "Tanque de lavado",
+  "block.tercerimpacto.camara_optica": "Cámara óptica",
+  "block.tercerimpacto.cultivo_lechuga": "Lechuga",
+  "block.tercerimpacto.cultivo_tomate": "Tomatera"
 }

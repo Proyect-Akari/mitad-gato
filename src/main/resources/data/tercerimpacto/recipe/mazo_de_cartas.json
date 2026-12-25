@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:paper",
+  "minecraft:paper",
+  "minecraft:paper",
+  "minecraft:paper",
+  "minecraft:red_dye"
+ ],
+ "result": {
+  "id": "tercerimpacto:mazo_de_cartas",
+  "count": 1
+ }
+}

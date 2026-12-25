@@ -90,6 +90,7 @@ final class Prueba {
             LOG.info("CHEQUEO trueque={} quedan={}", trato, hierro.getCount());
         }
         if (ticks == 1492) armas(j, nivel);
+        if (ticks == 1494) cultivos(j, nivel);
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 
@@ -124,6 +125,16 @@ final class Prueba {
                 angel.getHealth(), pistola.getOrDefault(com.tercerimpacto.equipo.Equipo.CARGA.get(), -1));
         angel.discard();
         j.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, antes);
+    }
+
+    private static void cultivos(ServerPlayer j, ServerLevel nivel) {
+        BlockPos b = plataforma.above(6);
+        nivel.setBlockAndUpdate(b, com.tercerimpacto.sistemas.Sistemas.BANDEJA.get().defaultBlockState());
+        nivel.setBlockAndUpdate(b.above(), com.tercerimpacto.sistemas.Sistemas.CULTIVO_TOMATE.get().defaultBlockState());
+        var receta = com.tercerimpacto.sistemas.Lavado.de(nivel.getServer(), com.tercerimpacto.sistemas.Sistemas.TOMATE_SUCIO.get());
+        com.tercerimpacto.sistemas.Portatil.abrir(j, 0);
+        LOG.info("CHEQUEO invernadero planta={} lavado={}", nivel.getBlockState(b.above()).getBlock().getDescriptionId(),
+                receta == null ? "falta" : receta.segundos() + "s");
     }
 
     private static final String[] PARADAS = {"desfile", "terminal", "aldea", "cabana", "jardin", "puente", "hallazgo", "enemigos"};

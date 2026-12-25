@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:bucket",
+  "minecraft:glass"
+ ],
+ "result": {
+  "id": "tercerimpacto:tanque_de_lavado",
+  "count": 1
+ }
+}

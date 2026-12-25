@@ -59,6 +59,12 @@ public final class Terminales {
     }
 
     private static void ordenar(ServerPlayer j, OrdenTerminalPayload p) {
+        if (p.terminal().equals("portatil")) {
+            if (j.getInventory().contains(s -> s.is(com.tercerimpacto.sistemas.Sistemas.PORTATIL.get()))) {
+                com.tercerimpacto.sistemas.Portatil.abrir(j, Math.max(0, Math.min(5, p.valor())));
+            }
+            return;
+        }
         BlockPos pos = ABIERTAS.get(j.getUUID());
         if (pos == null || !pos.closerToCenterThan(j.position(), 10)) return;
         String a = p.accion();
@@ -330,7 +336,9 @@ public final class Terminales {
             new Oferta(TI + "neutralizador", 1, 90, 2), new Oferta(TI + "traje_de_contencion", 1, 220, 2),
             new Oferta(MC + "diamond", 2, 180, 3), new Oferta(TI + "nucleo_de_angel", 1, 600, 4),
             new Oferta(TI + "municion_9mm", 16, 25, 0), new Oferta(TI + "cartucho_aturdidor", 8, 40, 1),
-            new Oferta(TI + "pistola_wille", 1, 120, 1)};
+            new Oferta(TI + "pistola_wille", 1, 120, 1),
+            new Oferta(TI + "terminal_portatil", 1, 30, 0), new Oferta(TI + "semillas_de_lechuga", 4, 30, 0),
+            new Oferta(TI + "semillas_de_tomate", 4, 40, 0), new Oferta(TI + "bandeja_de_cultivo", 4, 50, 0)};
 
     private static void comprar(ServerPlayer j, int i) {
         if (i < 0 || i >= TIENDA.length) return;

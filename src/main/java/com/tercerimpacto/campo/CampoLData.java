@@ -49,6 +49,10 @@ public class CampoLData extends SavedData {
         return nivel.getDataStorage().computeIfAbsent(TIPO);
     }
 
+    public List<Pilar> lista() {
+        return List.copyOf(pilares);
+    }
+
     public void agregar(BlockPos pos, long ahora) {
         quitar(pos);
         pilares.add(new Pilar(pos.immutable(), ahora));

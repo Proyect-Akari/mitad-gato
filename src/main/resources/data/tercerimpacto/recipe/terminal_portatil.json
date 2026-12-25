@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:glass_pane",
+  "tercerimpacto:componente_electronico",
+  "minecraft:redstone"
+ ],
+ "result": {
+  "id": "tercerimpacto:terminal_portatil",
+  "count": 1
+ }
+}

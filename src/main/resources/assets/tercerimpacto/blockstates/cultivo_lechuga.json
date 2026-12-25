@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "age=0": {
+   "model": "tercerimpacto:block/cultivo_lechuga_0"
+  },
+  "age=1": {
+   "model": "tercerimpacto:block/cultivo_lechuga_0"
+  },
+  "age=2": {
+   "model": "tercerimpacto:block/cultivo_lechuga_1"
+  },
+  "age=3": {
+   "model": "tercerimpacto:block/cultivo_lechuga_1"
+  },
+  "age=4": {
+   "model": "tercerimpacto:block/cultivo_lechuga_2"
+  },
+  "age=5": {
+   "model": "tercerimpacto:block/cultivo_lechuga_2"
+  },
+  "age=6": {
+   "model": "tercerimpacto:block/cultivo_lechuga_2"
+  },
+  "age=7": {
+   "model": "tercerimpacto:block/cultivo_lechuga_3"
+  }
+ }
+}

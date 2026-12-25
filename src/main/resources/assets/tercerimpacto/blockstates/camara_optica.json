@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "tercerimpacto:block/camara_optica"
+  },
+  "facing=east": {
+   "model": "tercerimpacto:block/camara_optica",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "tercerimpacto:block/camara_optica",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "tercerimpacto:block/camara_optica",
+   "y": 270
+  }
+ }
+}

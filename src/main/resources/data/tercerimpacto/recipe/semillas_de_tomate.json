@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:beetroot_seeds",
+  "minecraft:bone_meal"
+ ],
+ "result": {
+  "id": "tercerimpacto:semillas_de_tomate",
+  "count": 2
+ }
+}

@@ -141,6 +141,10 @@ final class Interior {
             int dentro = lado * 10, fuera = lado * 14;
             o.caja(-400, s, Math.min(dentro, fuera), FRENTE - 1, s, Math.max(dentro, fuera), b(Contenido.ASFALTO));
             o.caja(CUERPO, s, lado * 12, FRENTE - 1, s, lado * 12, b(Contenido.ASFALTO_RAYADO));
+            for (int u = CUERPO + 40 + (lado + 1) * 20; u < FRENTE - 20; u += 90) {
+                o.poner(u, s + 4, lado * 13, com.tercerimpacto.sistemas.Sistemas.CAMARA.get().defaultBlockState()
+                        .setValue(com.tercerimpacto.sistemas.CamaraBlock.MIRA, Direction.WEST));
+            }
             for (int u = CUERPO, n = 0; u < FRENTE; u += 5 + azar(n, p + lado) % 4, n++) {
                 // Costillas del techo a distancias desparejas.
                 o.caja(u, s + 6, Math.min(dentro, fuera), u, s + 6, Math.max(dentro, fuera), b(Contenido.VIGA_OXIDADA));

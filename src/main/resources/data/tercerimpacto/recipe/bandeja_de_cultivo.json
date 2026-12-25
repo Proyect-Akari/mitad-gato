@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:dirt",
+  "minecraft:dirt"
+ ],
+ "result": {
+  "id": "tercerimpacto:bandeja_de_cultivo",
+  "count": 4
+ }
+}
