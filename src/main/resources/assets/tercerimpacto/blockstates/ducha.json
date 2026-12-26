@@ -1,7 +1,1 @@
-{
- "variants": {
-  "": {
-   "model": "tercerimpacto:block/ducha"
-  }
- }
-}
+{"variants": {"facing=north": {"model": "tercerimpacto:block/ducha"}, "facing=east": {"model": "tercerimpacto:block/ducha", "y": 90}, "facing=south": {"model": "tercerimpacto:block/ducha", "y": 180}, "facing=west": {"model": "tercerimpacto:block/ducha", "y": 270}}}

@@ -1,8 +1,1 @@
-{
- "parent": "minecraft:block/cube_bottom_top",
- "textures": {
-  "top": "tercerimpacto:block/ducha_arriba",
-  "side": "tercerimpacto:block/ducha_lado",
-  "bottom": "tercerimpacto:block/ducha_arriba"
- }
-}
+{"parent": "minecraft:block/block", "textures": {"rejilla": "tercerimpacto:block/mueble_rejilla", "metal": "tercerimpacto:block/mueble_metal", "oscuro": "tercerimpacto:block/mueble_oscuro", "particle": "tercerimpacto:block/mueble_metal"}, "elements": [{"from": [0, 0, 0], "to": [16, 1, 16], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#rejilla"}, "south": {"uv": [0, 0, 16, 16], "texture": "#rejilla"}, "east": {"uv": [0, 0, 16, 16], "texture": "#rejilla"}, "west": {"uv": [0, 0, 16, 16], "texture": "#rejilla"}, "up": {"uv": [0, 0, 16, 16], "texture": "#rejilla"}, "down": {"uv": [0, 0, 16, 16], "texture": "#rejilla"}}}, {"from": [7, 1, 14], "to": [9, 15, 16], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "south": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "east": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "west": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "up": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "down": {"uv": [0, 0, 16, 16], "texture": "#metal"}}}, {"from": [5, 14, 7], "to": [11, 16, 16], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "south": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "east": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "west": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "up": {"uv": [0, 0, 16, 16], "texture": "#metal"}, "down": {"uv": [0, 0, 16, 16], "texture": "#metal"}}}, {"from": [5, 13, 7], "to": [11, 14, 13], "faces": {"north": {"uv": [0, 0, 16, 16], "texture": "#oscuro"}, "south": {"uv": [0, 0, 16, 16], "texture": "#oscuro"}, "east": {"uv": [0, 0, 16, 16], "texture": "#oscuro"}, "west": {"uv": [0, 0, 16, 16], "texture": "#oscuro"}, "up": {"uv": [0, 0, 16, 16], "texture": "#oscuro"}, "down": {"uv": [0, 0, 16, 16], "texture": "#oscuro"}}}]}

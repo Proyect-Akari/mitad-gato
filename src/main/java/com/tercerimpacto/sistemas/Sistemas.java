@@ -46,9 +46,6 @@ public final class Sistemas {
     public static final DeferredBlock<PuestoBlock> BALANZA_DE_DOSIS = puesto("balanza_de_dosis", PuestoBlock.Oficio.DOSIS);
     public static final DeferredItem<BlockItem> BALANZA_DE_DOSIS_ITEM = Contenido.ITEMS.registerSimpleBlockItem(BALANZA_DE_DOSIS);
 
-    public static final DeferredBlock<DuchaBlock> DUCHA = Contenido.BLOQUES.registerBlock("ducha", DuchaBlock::new,
-            () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL));
-    public static final DeferredItem<BlockItem> DUCHA_ITEM = Contenido.ITEMS.registerSimpleBlockItem(DUCHA);
     public static final DeferredItem<com.tercerimpacto.cordura.RemedioItem> CALDO = Contenido.ITEMS.registerItem("caldo_de_arroz",
             p -> new com.tercerimpacto.cordura.RemedioItem(p, 15, 0), () -> new Item.Properties().stacksTo(16)
                     .food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).alwaysEdible().build()));

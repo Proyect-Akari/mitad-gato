@@ -95,7 +95,7 @@ final class Aldea {
         var bloques = java.util.List.of(com.tercerimpacto.sistemas.Sistemas.MESA_DE_EMPALMES,
                 com.tercerimpacto.sistemas.Sistemas.ESTANTE_DE_CLASIFICACION, com.tercerimpacto.sistemas.Sistemas.BALANZA_DE_DOSIS);
         for (int i = 0; i < 3; i++) o.poner(mesas[i][0], 0, mesas[i][1], bloques.get(i).get());
-        o.poner(9, 0, -9, com.tercerimpacto.sistemas.Sistemas.DUCHA.get());
+        o.mueble(9, 0, -9, com.tercerimpacto.mueble.Mueble.DUCHA, Direction.SOUTH);
         arco(o, -55, Direction.NORTH);
         arco(o, 55, Direction.SOUTH);
         jardin(o);
