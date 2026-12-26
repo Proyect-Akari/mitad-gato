@@ -1,1 +1,6 @@
-{"parent": "minecraft:item/handheld", "textures": {"layer0": "tercerimpacto:item/cortador_plegable"}}
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "tercerimpacto:item/cortador_plegable"
+ }
+}

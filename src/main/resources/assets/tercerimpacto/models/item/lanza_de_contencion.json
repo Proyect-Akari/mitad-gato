@@ -1,1 +1,6 @@
-{"parent": "minecraft:item/handheld", "textures": {"layer0": "tercerimpacto:item/lanza_de_contencion"}}
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "tercerimpacto:item/lanza_de_contencion"
+ }
+}

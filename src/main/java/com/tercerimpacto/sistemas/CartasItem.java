@@ -36,6 +36,7 @@ public class CartasItem extends Item {
             if (acierto && racha % 3 == 0 && Esperas.usar(j, "cartas", 2400)) Cordura.sumar(j, 10);
         }
         Progreso.poner(j, "carta", nueva);
+        com.tercerimpacto.progreso.Diario.evento(j, "cartas", 1);
         j.displayClientMessage(Component.literal(texto), true);
         return InteractionResult.SUCCESS;
     }

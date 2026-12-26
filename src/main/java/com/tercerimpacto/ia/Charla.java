@@ -39,7 +39,10 @@ public final class Charla {
         String texto = evento.getRawText();
         PathfinderMob npc = destinatario(j, texto);
         // El mensaje sale primero en el chat y después llega la respuesta.
-        if (npc != null) ((ServerLevel) j.level()).getServer().execute(() -> hablar(j, npc, texto));
+        if (npc != null) ((ServerLevel) j.level()).getServer().execute(() -> {
+            com.tercerimpacto.progreso.Diario.evento(j, "hablar", 1);
+            hablar(j, npc, texto);
+        });
     }
 
     /** Por nombre si lo nombra; si no, quien esté mirando de cerca o pegado a ella. */
@@ -54,7 +57,7 @@ public final class Charla {
             if (m instanceof Habitante h && d < 16 && dicho.contains(h.oficio().nombre.toLowerCase(Locale.ROOT))) return m;
             Vec3 hacia = m.getEyePosition().subtract(j.getEyePosition()).normalize();
             boolean mirando = j.getLookAngle().dot(hacia) > 0.9;
-            if (d > 10 || !(mirando || d < 4)) continue;
+            if (d > 12 || !(mirando || d < 7)) continue;
             double p = mirando ? d : d + 20;
             if (p < puntos) {
                 puntos = p;
@@ -69,11 +72,12 @@ public final class Charla {
         Ajustes a = Ajustes.leer();
         long ahora = System.currentTimeMillis();
         if (a.clave().isEmpty()) {
-            if (ahora - AVISO.getOrDefault(j.getUUID(), 0L) > 120_000) {
+            if (ahora - AVISO.getOrDefault(j.getUUID(), 0L) > 600_000) {
                 AVISO.put(j.getUUID(), ahora);
                 j.displayClientMessage(Component.literal(
-                        "Para que contesten, pegá tu clave de Gemini en " + Ajustes.archivo().toAbsolutePath()), false);
+                        "§8Respuestas simples: para IA completa, pegá tu clave de Gemini en " + Ajustes.archivo().toAbsolutePath()), false);
             }
+            sinConexion(j, npc, texto);
             return;
         }
         if (ahora < ESPERA.getOrDefault(j.getUUID(), 0L)) {
@@ -105,6 +109,7 @@ public final class Charla {
                         };
                 j.displayClientMessage(Component.literal("(" + nombre + " no contesta: " + porque + ")"), false);
                 LogUtils.getLogger().warn("IA sin respuesta: {}", porque);
+                if (npc.isAlive()) sinConexion(j, npc, texto);
                 return;
             }
             historia.add(new Gemini.Turno("user", dicho));
@@ -115,6 +120,13 @@ public final class Charla {
             List<Gemini.Accion> acciones = r.acciones().isEmpty() ? Ordenes.leer(dicho) : r.acciones();
             if (npc.isAlive()) obedecer(npc, j, acciones, true);
         }));
+    }
+
+    private static void sinConexion(ServerPlayer j, PathfinderMob npc, String texto) {
+        npc.getLookControl().setLookAt(j);
+        String nombre = ((Trabajador) npc).nombreVisible();
+        j.displayClientMessage(Component.literal(nombre + ": " + Respuestas.local(texto, nombre, alAzar(100))), false);
+        obedecer(npc, j, Ordenes.leer(texto), true);
     }
 
     private static final Set<String> TAREAS = Set.of("construir", "juntar", "cosechar", "fabricar", "dar", "ir", "atacar", "seguir", "esperar");

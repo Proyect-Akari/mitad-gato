@@ -1,1 +1,6 @@
-{"parent": "minecraft:item/generated", "textures": {"layer0": "tercerimpacto:item/carabina_tactica"}}
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "tercerimpacto:item/carabina_tactica"
+ }
+}

@@ -122,6 +122,14 @@ final class Prueba {
                     new com.tercerimpacto.campo.CampoLData.Pilar(plataforma, nivel.getGameTime()));
             LOG.info("CHEQUEO asedio atacantes={}", com.tercerimpacto.sistemas.Asedios.cancelar(j));
         }
+        if (ticks == 1493) {
+            for (int i = 0; i < com.tercerimpacto.sistemas.Momentos.CUANTOS; i++) com.tercerimpacto.sistemas.Momentos.ocurrir(j, i);
+            for (var t : com.tercerimpacto.rol.RolItem.Tipo.values()) com.tercerimpacto.rol.Rolplay.usar(j, t);
+            com.tercerimpacto.progreso.Diario.tick(j);
+            LOG.info("CHEQUEO rol momentos=ok cultivos={} mate={} dia={}", com.tercerimpacto.sistemas.Sistemas.VARIEDADES.size(),
+                    j.getInventory().countItem(com.tercerimpacto.rol.Rolplay.MATE.get()),
+                    com.tercerimpacto.progreso.Progreso.ver(j, "diario_dia"));
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

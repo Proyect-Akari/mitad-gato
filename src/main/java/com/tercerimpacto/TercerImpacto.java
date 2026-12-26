@@ -35,6 +35,11 @@ public class TercerImpacto {
         com.tercerimpacto.enemigo.Enemigos.cargar();
         com.tercerimpacto.equipo.Equipo.cargar();
         com.tercerimpacto.sistemas.Sistemas.cargar();
+        com.tercerimpacto.rol.Rolplay.cargar();
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::tick);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::sembrar);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::cosechar);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sistemas.Momentos::tick);
         com.tercerimpacto.equipo.Equipo.COMPONENTES.register(modBus);
         com.tercerimpacto.progreso.Quimica.cargar();
         Contenido.BLOQUES.register(modBus);

@@ -109,6 +109,7 @@ public final class Progreso {
         Misiones.evento(j, "bioma:" + j.level().getBiome(j.blockPosition()).getRegisteredName(), 1);
         if (aBordo(j)) Misiones.evento(j, "accion:abordo", 1);
         Misiones.recordar(j);
+        Diario.tick(j);
         if (j.tickCount % 1200 == 0 && ver(j, "mej_mente") > 0) Cordura.sumar(j, ver(j, "mej_mente"));
         if (j.tickCount % 200 == 0 && aBordo(j)) {
             for (String s : SISTEMAS) if (integridad(j, s) < 70) return;
@@ -132,12 +133,14 @@ public final class Progreso {
     /** Para que otros sistemas avisen de algo que cuenta en los encargos. */
     public static void accion(ServerPlayer j, String que) {
         Misiones.evento(j, "accion:" + que, 1);
+        Diario.evento(j, que, 1);
     }
 
     public static void muerte(LivingDeathEvent evento) {
         if (!(evento.getSource().getEntity() instanceof ServerPlayer j)) return;
         String id = evento.getEntity().getType().toShortString();
         Misiones.evento(j, "baja:" + id, 1);
+        if (evento.getEntity() instanceof net.minecraft.world.entity.monster.Enemy) Diario.evento(j, "baja", 1);
         if (!(evento.getEntity() instanceof Enemigo e)) return;
         sumar(j, "baja_" + id, 1);
         int valor = (int) e.getMaxHealth();

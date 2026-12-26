@@ -50,7 +50,8 @@ public class NaranjoBlock extends Block {
             BlockHitResult golpe) {
         if (estado.getValue(EDAD) < 3) return InteractionResult.PASS;
         if (!nivel.isClientSide()) {
-            popResource(nivel, pos, new ItemStack(Contenido.NARANJA.get(), 1 + nivel.getRandom().nextInt(3)));
+            popResource(nivel, pos, new ItemStack(com.tercerimpacto.sistemas.Sistemas.NARANJA_SUCIA.get(), 1 + nivel.getRandom().nextInt(3)));
+            if (jugadora instanceof net.minecraft.server.level.ServerPlayer j) com.tercerimpacto.progreso.Diario.evento(j, "cosechar", 1);
             nivel.setBlockAndUpdate(pos, estado.setValue(EDAD, 2));
             nivel.playSound(null, pos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 1.0F);
         }

@@ -45,6 +45,7 @@ public class CigarrilloItem extends Item {
     public ItemStack finishUsingItem(ItemStack pila, Level nivel, LivingEntity quien) {
         if (quien instanceof ServerPlayer jugadora) {
             jugadora.setData(Datos.ALIVIO, 100);
+            com.tercerimpacto.progreso.Diario.evento(jugadora, "fumar", 1);
             // A bordo el humo dispara los detectores, salvo junto a un conducto de ventilación.
             if (com.tercerimpacto.progreso.Progreso.aBordo(jugadora) && net.minecraft.core.BlockPos
                     .betweenClosedStream(jugadora.blockPosition().offset(-4, -2, -4), jugadora.blockPosition().offset(4, 4, 4))

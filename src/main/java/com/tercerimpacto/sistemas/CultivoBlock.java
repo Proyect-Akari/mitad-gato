@@ -12,11 +12,13 @@ import com.tercerimpacto.Contenido;
 
 /** Solo prende en bandeja y necesita una lámpara ultravioleta cerca. */
 public class CultivoBlock extends CropBlock {
-    private final boolean lechuga;
+    private final java.util.function.Supplier<? extends ItemLike> semilla;
+    private final int lentitud;
 
-    public CultivoBlock(Properties propiedades, boolean lechuga) {
+    public CultivoBlock(Properties propiedades, java.util.function.Supplier<? extends ItemLike> semilla, int lentitud) {
         super(propiedades);
-        this.lechuga = lechuga;
+        this.semilla = semilla;
+        this.lentitud = lentitud;
     }
 
     @Override
@@ -31,7 +33,7 @@ public class CultivoBlock extends CropBlock {
 
     @Override
     protected ItemLike getBaseSeedId() {
-        return lechuga ? Sistemas.SEMILLAS_LECHUGA.get() : Sistemas.SEMILLAS_TOMATE.get();
+        return semilla.get();
     }
 
     private static boolean conLuzUv(ServerLevel nivel, BlockPos pos) {
@@ -41,7 +43,7 @@ public class CultivoBlock extends CropBlock {
 
     @Override
     protected void randomTick(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource azar) {
-        if (getAge(estado) < getMaxAge() && conLuzUv(nivel, pos) && azar.nextInt(lechuga ? 2 : 3) == 0) {
+        if (getAge(estado) < getMaxAge() && conLuzUv(nivel, pos) && azar.nextInt(lentitud) == 0) {
             nivel.setBlock(pos, getStateForAge(getAge(estado) + 1), 2);
         }
     }

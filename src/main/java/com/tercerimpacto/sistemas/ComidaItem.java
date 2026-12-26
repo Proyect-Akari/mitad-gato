@@ -18,6 +18,10 @@ public class ComidaItem extends Item {
         this.sucia = sucia;
     }
 
+    public boolean sucia() {
+        return sucia;
+    }
+
     @Override
     public ItemStack finishUsingItem(ItemStack pila, Level nivel, LivingEntity quien) {
         ItemStack resto = super.finishUsingItem(pila, nivel, quien);
@@ -27,6 +31,7 @@ public class ComidaItem extends Item {
             j.addEffect(new MobEffectInstance(MobEffects.HUNGER, 600, 1));
             j.displayClientMessage(Component.literal("§cSabe a metal. Eso había que lavarlo."), false);
         }
+        if (!sucia && quien instanceof ServerPlayer j) com.tercerimpacto.progreso.Diario.evento(j, "comer", 1);
         return resto;
     }
 }

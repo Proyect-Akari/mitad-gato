@@ -73,7 +73,10 @@ public class TanqueBlock extends Block {
         }
         j.getInventory().placeItemBackInInventory(new ItemStack(listo ? receta.salida() : item, t.cantidad()));
         datos.poner(new LavadoData.Tanque(t.pos(), t.carbon(), false, "", 0, 0));
-        if (listo) Progreso.sumar(j, "lotes", 1);
+        if (listo) {
+            Progreso.sumar(j, "lotes", 1);
+            com.tercerimpacto.progreso.Diario.evento(j, "lavar", 1);
+        }
         sonar(nivel, t.pos(), j, listo ? "Lote limpio." : "Lo sacaste antes: sigue contaminado.");
     }
 

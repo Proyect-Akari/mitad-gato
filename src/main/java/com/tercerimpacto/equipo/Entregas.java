@@ -18,7 +18,7 @@ public final class Entregas {
     public static boolean mostrar(ServerPlayer j, Personaje p) {
         ItemStack mano = j.getMainHandItem();
         Rol rol = p.rol();
-        if ((mano.is(Sistemas.LECHUGA.get()) || mano.is(Sistemas.TOMATE.get()))
+        if ((mano.getItem() instanceof com.tercerimpacto.sistemas.ComidaItem c && !c.sucia() || mano.is(Contenido.NARANJA.get()))
                 && (rol == Rol.RITSUKO || rol == Rol.MISATO || rol == Rol.ASUKA || rol == Rol.MARI)
                 && Progreso.ver(j, "moral") == 0) {
             if (!j.isCreative()) mano.shrink(1);
@@ -30,10 +30,11 @@ public final class Entregas {
                 otro.relacion(j).confianza += 8;
             }
             Progreso.premiar(j, 120, 100);
+            com.tercerimpacto.progreso.Diario.evento(j, "mostrar", 1);
             return true;
         }
         // Una vez que demostró el procedimiento, el equipo de Ritsuko procesa lotes grandes.
-        boolean sucia = mano.is(Sistemas.LECHUGA_SUCIA.get()) || mano.is(Sistemas.TOMATE_SUCIO.get());
+        boolean sucia = mano.getItem() instanceof com.tercerimpacto.sistemas.ComidaItem s && s.sucia();
         if (sucia && rol == Rol.RITSUKO && Progreso.ver(j, "lotes") > 0 && mano.getCount() >= 16) {
             var receta = com.tercerimpacto.sistemas.Lavado.de(((net.minecraft.server.level.ServerLevel) j.level()).getServer(), mano.getItem());
             if (receta == null) return false;
@@ -77,7 +78,7 @@ public final class Entregas {
             }
             return true;
         }
-        return false;
+        return com.tercerimpacto.rol.Rolplay.gesto(j, p);
     }
 
     private static void decir(ServerPlayer j, Rol rol, String texto) {

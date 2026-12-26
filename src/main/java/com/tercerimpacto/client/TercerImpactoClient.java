@@ -42,6 +42,8 @@ public class TercerImpactoClient {
     private static final KeyMapping.Category CATEGORIA = new KeyMapping.Category(TercerImpacto.id("principal"));
     private static final KeyMapping TRANSFORMAR = new KeyMapping(
             "key.tercerimpacto.transformar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORIA);
+    private static final KeyMapping DIARIO = new KeyMapping(
+            "key.tercerimpacto.diario", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORIA);
     private static final KeyMapping PATAS = new KeyMapping(
             "key.tercerimpacto.cuatro_patas", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORIA);
 
@@ -51,6 +53,9 @@ public class TercerImpactoClient {
         modBus.addListener(TercerImpactoClient::estados);
         modBus.addListener(TercerImpactoClient::renderizadores);
         modBus.addListener(Sentidos::registrarHud);
+        modBus.addListener(DiarioHud::registrar);
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.progreso.DiarioPayload.TYPE,
+                (paquete, contexto) -> DiarioHud.lineas = paquete.lineas()));
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(
                 com.tercerimpacto.celular.AbrirCelularPayload.TYPE,
                 (paquete, contexto) -> net.minecraft.client.Minecraft.getInstance().setScreen(new CelularScreen(paquete))));
@@ -75,6 +80,7 @@ public class TercerImpactoClient {
         evento.registerCategory(CATEGORIA);
         evento.register(TRANSFORMAR);
         evento.register(PATAS);
+        evento.register(DIARIO);
     }
 
     private static void tick(ClientTickEvent.Post evento) {
@@ -83,6 +89,7 @@ public class TercerImpactoClient {
         while (TRANSFORMAR.consumeClick()) {
             if (enJuego) ClientPacketDistributor.sendToServer(new AccionPayload(AccionPayload.TRANSFORMAR));
         }
+        while (DIARIO.consumeClick()) DiarioHud.abierta = !DiarioHud.abierta;
         while (PATAS.consumeClick()) {
             if (enJuego) ClientPacketDistributor.sendToServer(new AccionPayload(AccionPayload.CUATRO_PATAS));
         }

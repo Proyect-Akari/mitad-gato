@@ -14,8 +14,8 @@ import com.tercerimpacto.Contenido;
 public final class Sistemas {
     public static final DeferredBlock<BandejaBlock> BANDEJA = Contenido.BLOQUES.registerBlock("bandeja_de_cultivo", BandejaBlock::new,
             () -> BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.METAL));
-    public static final DeferredBlock<CultivoBlock> CULTIVO_LECHUGA = cultivo("cultivo_lechuga", true);
-    public static final DeferredBlock<CultivoBlock> CULTIVO_TOMATE = cultivo("cultivo_tomate", false);
+    public static final DeferredBlock<CultivoBlock> CULTIVO_LECHUGA = cultivo("cultivo_lechuga", () -> Sistemas.SEMILLAS_LECHUGA.get(), 2);
+    public static final DeferredBlock<CultivoBlock> CULTIVO_TOMATE = cultivo("cultivo_tomate", () -> Sistemas.SEMILLAS_TOMATE.get(), 3);
     public static final DeferredBlock<TanqueBlock> TANQUE = Contenido.BLOQUES.registerBlock("tanque_de_lavado", TanqueBlock::new,
             () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<CamaraBlock> CAMARA = Contenido.BLOQUES.registerBlock("camara_optica", CamaraBlock::new,
@@ -33,6 +33,23 @@ public final class Sistemas {
     public static final DeferredItem<ComidaItem> TOMATE_SUCIO = comida("tomate_sin_lavar", 2, true);
     public static final DeferredItem<ComidaItem> LECHUGA = comida("lechuga", 4, false);
     public static final DeferredItem<ComidaItem> TOMATE = comida("tomate", 5, false);
+
+    public static final DeferredItem<ComidaItem> NARANJA_SUCIA = comida("naranja_sin_lavar", 2, true);
+
+    /** Los cultivos que se suman a la lechuga y el tomate. */
+    public record Variedad(DeferredBlock<CultivoBlock> planta, DeferredItem<BlockItem> semillas,
+            DeferredItem<ComidaItem> sucia, DeferredItem<ComidaItem> limpia) { }
+
+    public static final java.util.List<Variedad> VARIEDADES = java.util.List.of(
+            variedad("frutilla", 3, 4), variedad("pepino", 3, 4), variedad("pimiento", 4, 5), variedad("rabanito", 2, 3));
+
+    private static Variedad variedad(String id, int lentitud, int nutricion) {
+        @SuppressWarnings("unchecked")
+        DeferredItem<BlockItem>[] semillas = new DeferredItem[1];
+        var planta = cultivo("cultivo_" + id, () -> semillas[0].get(), lentitud);
+        semillas[0] = Contenido.ITEMS.registerItem("semillas_de_" + id, p -> new BlockItem(planta.get(), p));
+        return new Variedad(planta, semillas[0], comida(id + "_sin_lavar", 2, true), comida(id, nutricion, false));
+    }
 
     public static final DeferredItem<PortatilItem> PORTATIL = Contenido.ITEMS.registerItem("terminal_portatil",
             PortatilItem::new, () -> new Item.Properties().stacksTo(1));
@@ -62,8 +79,9 @@ public final class Sistemas {
                 () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL));
     }
 
-    private static DeferredBlock<CultivoBlock> cultivo(String id, boolean lechuga) {
-        return Contenido.BLOQUES.registerBlock(id, p -> new CultivoBlock(p, lechuga),
+    private static DeferredBlock<CultivoBlock> cultivo(String id, java.util.function.Supplier<net.minecraft.world.level.ItemLike> semilla,
+            int lentitud) {
+        return Contenido.BLOQUES.registerBlock(id, p -> new CultivoBlock(p, semilla, lentitud),
                 () -> BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(SoundType.CROP)
                         .pushReaction(PushReaction.DESTROY));
     }

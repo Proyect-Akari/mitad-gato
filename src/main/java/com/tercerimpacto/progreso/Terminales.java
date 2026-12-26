@@ -47,6 +47,7 @@ public final class Terminales {
     public static void registrarPaquetes(RegisterPayloadHandlersEvent evento) {
         var registro = evento.registrar("1");
         registro.playToClient(TerminalPayload.TYPE, TerminalPayload.CODEC);
+        registro.playToClient(DiarioPayload.TYPE, DiarioPayload.CODEC);
         registro.playToServer(OrdenTerminalPayload.TYPE, OrdenTerminalPayload.CODEC, (paquete, contexto) -> {
             if (contexto.player() instanceof ServerPlayer j) ordenar(j, paquete);
         });
@@ -237,7 +238,10 @@ public final class Terminales {
         dar(j, TI + id, (Integer) r[1]);
         Progreso.sumar(j, "preparados", 1);
         Progreso.premiar(j, 3 + (Integer) r[2] * 3, 0);
-        if (terminal.equals("destilador")) Misiones.evento(j, "accion:destilar", 1);
+        if (terminal.equals("destilador")) {
+            Misiones.evento(j, "accion:destilar", 1);
+            Diario.evento(j, "destilar", 1);
+        }
         else if (terminal.equals("centrifuga")) Misiones.evento(j, "accion:centrifugar", 1);
         else {
             Misiones.evento(j, "accion:sintetizar", 1);
@@ -263,6 +267,7 @@ public final class Terminales {
             if (s.equals(a) && antes <= 80 && consumir(j, REPUESTOS[i])) {
                 Progreso.reparar(j, s);
                 Misiones.evento(j, "accion:reparar", 1);
+                Diario.evento(j, "reparar", 1);
                 Progreso.premiar(j, (100 - antes) / 3, (100 - antes) / 4);
             }
         }
@@ -372,6 +377,7 @@ public final class Terminales {
             if (a.equals("receta" + i) && consumir(j, (Object[]) RECETAS[i][3])) {
                 dar(j, (String) RECETAS[i][1], (Integer) RECETAS[i][2]);
                 Misiones.evento(j, "accion:cocinar", 1);
+                Diario.evento(j, "cocinar", 1);
             }
         }
     }
