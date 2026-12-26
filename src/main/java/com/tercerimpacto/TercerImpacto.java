@@ -62,6 +62,7 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sistemas.Vigilancia::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sistemas.Asedios::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sistemas.Eventos::tick);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sistemas.VidaDiaria::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.equipo.Combate::dano);
         NeoForge.EVENT_BUS.addListener(Inicio::regreso);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.tierra.Cultivos::crecer);

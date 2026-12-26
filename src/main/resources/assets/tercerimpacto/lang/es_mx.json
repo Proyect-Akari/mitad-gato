@@ -113,7 +113,7 @@
   "block.tercerimpacto.cafetera": "Máquina de bebidas",
   "block.tercerimpacto.nevera": "Nevera",
   "block.tercerimpacto.taquilla": "Taquilla",
-  "block.tercerimpacto.ducha": "Ducha",
+  "block.tercerimpacto.ducha": "Ducha de descontaminación",
   "block.tercerimpacto.lavabo": "Lavabo",
   "block.tercerimpacto.lavadora": "Lavadora",
   "block.tercerimpacto.servidor": "Servidor MAGNUS",
@@ -209,5 +209,6 @@
   "block.tercerimpacto.cultivo_tomate": "Tomatera",
   "block.tercerimpacto.mesa_de_empalmes": "Mesa de empalmes",
   "block.tercerimpacto.estante_de_clasificacion": "Estante de clasificación",
-  "block.tercerimpacto.balanza_de_dosis": "Balanza de dosis"
+  "block.tercerimpacto.balanza_de_dosis": "Balanza de dosis",
+  "item.tercerimpacto.caldo_de_arroz": "Caldo tibio con arroz"
 }

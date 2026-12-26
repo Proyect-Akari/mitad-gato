@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:bowl",
+  "minecraft:wheat",
+  "minecraft:carrot"
+ ],
+ "result": {
+  "id": "tercerimpacto:caldo_de_arroz",
+  "count": 2
+ }
+}
