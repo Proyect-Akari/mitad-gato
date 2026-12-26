@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "tercerimpacto:block/balanza_de_dosis_arriba",
+  "side": "tercerimpacto:block/balanza_de_dosis_lado",
+  "bottom": "tercerimpacto:block/balanza_de_dosis_lado"
+ }
+}

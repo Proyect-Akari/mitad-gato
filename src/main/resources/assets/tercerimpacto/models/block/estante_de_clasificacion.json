@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "tercerimpacto:block/estante_de_clasificacion_arriba",
+  "side": "tercerimpacto:block/estante_de_clasificacion_lado",
+  "bottom": "tercerimpacto:block/estante_de_clasificacion_lado"
+ }
+}

@@ -91,6 +91,10 @@ final class Aldea {
             o.caja(u + 9, 0, v + 2, u + 9, i % 2, v + 4, lena);
             o.poner(u + 9, 0, v + 6, i % 3 == 0 ? Blocks.HAY_BLOCK : i % 3 == 1 ? Blocks.FLOWERING_AZALEA : Blocks.COMPOSTER);
         }
+        int[][] mesas = {{-6, -9}, {0, -9}, {6, -9}};
+        var bloques = java.util.List.of(com.tercerimpacto.sistemas.Sistemas.MESA_DE_EMPALMES,
+                com.tercerimpacto.sistemas.Sistemas.ESTANTE_DE_CLASIFICACION, com.tercerimpacto.sistemas.Sistemas.BALANZA_DE_DOSIS);
+        for (int i = 0; i < 3; i++) o.poner(mesas[i][0], 0, mesas[i][1], bloques.get(i).get());
         arco(o, -55, Direction.NORTH);
         arco(o, 55, Direction.SOUTH);
         jardin(o);

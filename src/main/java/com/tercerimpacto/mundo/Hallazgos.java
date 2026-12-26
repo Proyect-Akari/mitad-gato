@@ -14,15 +14,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import com.tercerimpacto.Contenido;
 
 /**
- * Sitios para explorar en la tierra muerta. Hay como mucho uno por celda de 192 bloques,
+ * Sitios para explorar en la tierra muerta. Hay como mucho uno por celda de 320 bloques,
  * en un lugar que solo depende de la semilla, así el detector los encuentra sin cargar nada.
  */
 public final class Hallazgos {
-    public static final int CELDA = 192;
+    public static final int CELDA = 320;
 
     public enum Tipo {
         CONVOY("un convoy de WILLE"), REFUGIO("un refugio"), UNIDAD("algo colosal"),
-        TORRE("una torre de señales"), LABORATORIO("un laboratorio de campo");
+        TORRE("una torre de señales"), LABORATORIO("un laboratorio de campo"),
+        HELICOPTERO("un transporte caído"), BOVEDA("una bóveda botánica"), BOMBEO("una estación de bombeo"),
+        PUESTO("un puesto de guardia"), MEMORIAL("un memorial improvisado");
 
         public final String nombre;
 
@@ -40,6 +42,11 @@ public final class Hallazgos {
                 case UNIDAD -> centro.offset(0, 0, 8);
                 case TORRE -> centro.offset(1, 17, 1);
                 case LABORATORIO -> centro.offset(2, 0, -2);
+                case HELICOPTERO -> centro.offset(-3, 0, 3);
+                case BOVEDA -> centro.offset(2, 0, -2);
+                case BOMBEO -> centro.offset(4, 0, 3);
+                case PUESTO -> centro.offset(1, 0, 1);
+                case MEMORIAL -> centro.offset(0, 0, 3);
             };
         }
     }
@@ -48,7 +55,7 @@ public final class Hallazgos {
         long h = nivel.getSeed() ^ (cx * 341873128712L) ^ (cz * 132897987541L) ^ 0x5151L;
         var azar = RandomSource.create(h);
         if (azar.nextInt(10) >= 8) return Optional.empty();
-        int x = cx * CELDA + 48 + azar.nextInt(96), z = cz * CELDA + 48 + azar.nextInt(96);
+        int x = cx * CELDA + 60 + azar.nextInt(200), z = cz * CELDA + 60 + azar.nextInt(200);
         Tipo tipo = Tipo.values()[azar.nextInt(Tipo.values().length)];
         var generador = nivel.getChunkSource().getGenerator();
         var biomas = generador.getBiomeSource();
@@ -82,6 +89,11 @@ public final class Hallazgos {
             case UNIDAD -> unidad(o);
             case TORRE -> torre(o);
             case LABORATORIO -> laboratorio(o);
+            case HELICOPTERO -> helicoptero(o);
+            case BOVEDA -> boveda(o);
+            case BOMBEO -> bombeo(o);
+            case PUESTO -> puesto(o);
+            case MEMORIAL -> memorial(o);
         }
         BlockPos caja = h.get().caja().subtract(c);
         o.poner(caja.getX(), caja.getY(), caja.getZ(), Contenido.CAJA_NEGRA.get());
@@ -208,6 +220,75 @@ public final class Hallazgos {
         o.poner(4, 0, 2, Blocks.BREWING_STAND);
         o.poner(0, 3, 0, Contenido.LUZ_NAVE.get());
         o.cofre(-4, 0, 2, "laboratorio_campo", Direction.EAST);
+    }
+
+    private static void helicoptero(Obra o) {
+        base(o, 11, Contenido.ARENA_CARMESI.get());
+        o.caja(-4, 0, -2, 3, 2, 1, Contenido.CASCO_NAVE.get());
+        o.caja(-3, 1, -1, 2, 1, 0, Blocks.AIR);
+        o.caja(-1, 1, 1, 0, 2, 1, Blocks.AIR);
+        o.caja(4, 1, -1, 9, 1, 0, Contenido.VIGA_OXIDADA.get());
+        o.caja(9, 2, -1, 9, 4, -1, Contenido.CASCO_NAVE_FRANJA.get());
+        o.caja(-5, 0, -1, -5, 1, 0, Blocks.TINTED_GLASS);
+        o.caja(-8, 3, 0, 6, 3, 0, Blocks.IRON_BARS);
+        o.caja(-1, 3, -6, -1, 3, 3, Blocks.IRON_BARS);
+        o.poner(6, 0, 5, Blocks.CAMPFIRE);
+        o.cofre(-2, 0, 3, "convoy", Direction.SOUTH);
+        o.cofre(5, 0, -4, "restos", Direction.SOUTH);
+    }
+
+    private static void boveda(Obra o) {
+        base(o, 9, Contenido.HORMIGON_AGRIETADO.get());
+        o.caja(-4, 0, -4, 4, 4, 4, Contenido.HORMIGON.get());
+        o.caja(-3, 0, -3, 3, 3, 3, Blocks.AIR);
+        o.caja(0, 0, 4, 0, 1, 4, Blocks.AIR);
+        o.caja(-3, -1, -3, 3, -1, -2, Blocks.MOSS_BLOCK);
+        for (int u = -3; u <= 3; u += 2) o.poner(u, 0, -3, u % 3 == 0 ? Blocks.AZALEA : Blocks.FERN);
+        o.poner(0, 3, 0, Blocks.SEA_LANTERN);
+        o.caja(-1, 4, -1, 1, 4, 1, Blocks.TINTED_GLASS);
+        o.cofre(-3, 0, 2, "boveda", Direction.EAST);
+    }
+
+    private static void bombeo(Obra o) {
+        base(o, 10, Contenido.HORMIGON.get());
+        o.caja(-7, -1, -4, -1, -1, 4, Blocks.WATER);
+        o.caja(-8, 0, -5, 0, 0, -5, Contenido.HORMIGON_AGRIETADO.get());
+        o.caja(2, 0, -4, 5, 4, -1, Contenido.VIGA_OXIDADA.get());
+        o.caja(3, 1, -3, 4, 3, -2, Blocks.AIR);
+        o.caja(-1, 2, -2, 1, 2, -2, Blocks.IRON_BARS);
+        o.poner(5, 5, -1, Contenido.BALIZA_NERV.get());
+        o.poner(3, 0, 2, Blocks.CAULDRON);
+        o.cofre(2, 0, 3, "refugio", Direction.SOUTH);
+    }
+
+    private static void puesto(Obra o) {
+        base(o, 9, Contenido.ASFALTO.get());
+        for (int u = -5; u <= 5; u++) {
+            if (Math.abs(u) > 1) {
+                o.poner(u, 0, -5, Blocks.MUD_BRICK_WALL);
+                o.poner(u, 0, 5, Blocks.MUD_BRICK_WALL);
+            }
+        }
+        for (int u : new int[] {-4, 3}) {
+            o.caja(u, 0, -3, u + 1, 3, -2, Contenido.HORMIGON.get());
+            o.poner(u, 4, -3, Blocks.IRON_BARS);
+        }
+        o.poner(-1, 0, 2, Blocks.BARREL);
+        o.poner(3, 0, 3, Contenido.CHATARRA.get());
+        o.cofre(-3, 0, 2, "convoy", Direction.SOUTH);
+    }
+
+    private static void memorial(Obra o) {
+        base(o, 8, Contenido.TIERRA_ROJA.get());
+        for (int u = -5; u <= 5; u += 2) {
+            for (int v = -4; v <= 0; v += 4) {
+                o.caja(u, 0, v, u, 1, v, Blocks.SPRUCE_FENCE);
+                o.poner(u, 0, v + 1, Blocks.CANDLE);
+            }
+        }
+        o.caja(-1, 0, -6, 1, 3, -6, Contenido.HORMIGON.get());
+        o.poner(0, 4, -6, Contenido.BALIZA_NERV.get());
+        o.cofre(3, 0, 3, "refugio", Direction.SOUTH);
     }
 
     private Hallazgos() { }

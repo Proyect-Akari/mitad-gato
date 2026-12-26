@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:crafting_table",
+  "minecraft:copper_ingot"
+ ],
+ "result": {
+  "id": "tercerimpacto:mesa_de_empalmes",
+  "count": 1
+ }
+}

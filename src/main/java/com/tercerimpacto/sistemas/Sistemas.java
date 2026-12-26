@@ -39,6 +39,18 @@ public final class Sistemas {
     public static final DeferredItem<CartasItem> CARTAS = Contenido.ITEMS.registerItem("mazo_de_cartas",
             CartasItem::new, () -> new Item.Properties().stacksTo(1));
 
+    public static final DeferredBlock<PuestoBlock> MESA_DE_EMPALMES = puesto("mesa_de_empalmes", PuestoBlock.Oficio.CABLES);
+    public static final DeferredItem<BlockItem> MESA_DE_EMPALMES_ITEM = Contenido.ITEMS.registerSimpleBlockItem(MESA_DE_EMPALMES);
+    public static final DeferredBlock<PuestoBlock> ESTANTE_DE_CLASIFICACION = puesto("estante_de_clasificacion", PuestoBlock.Oficio.SUMINISTROS);
+    public static final DeferredItem<BlockItem> ESTANTE_DE_CLASIFICACION_ITEM = Contenido.ITEMS.registerSimpleBlockItem(ESTANTE_DE_CLASIFICACION);
+    public static final DeferredBlock<PuestoBlock> BALANZA_DE_DOSIS = puesto("balanza_de_dosis", PuestoBlock.Oficio.DOSIS);
+    public static final DeferredItem<BlockItem> BALANZA_DE_DOSIS_ITEM = Contenido.ITEMS.registerSimpleBlockItem(BALANZA_DE_DOSIS);
+
+    private static DeferredBlock<PuestoBlock> puesto(String id, PuestoBlock.Oficio oficio) {
+        return Contenido.BLOQUES.registerBlock(id, p -> new PuestoBlock(p, oficio),
+                () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL));
+    }
+
     private static DeferredBlock<CultivoBlock> cultivo(String id, boolean lechuga) {
         return Contenido.BLOQUES.registerBlock(id, p -> new CultivoBlock(p, lechuga),
                 () -> BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(SoundType.CROP)

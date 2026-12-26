@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "tercerimpacto:block/mesa_de_empalmes_arriba",
+  "side": "tercerimpacto:block/mesa_de_empalmes_lado",
+  "bottom": "tercerimpacto:block/mesa_de_empalmes_lado"
+ }
+}

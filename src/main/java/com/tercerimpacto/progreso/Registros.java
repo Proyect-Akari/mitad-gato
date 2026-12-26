@@ -30,7 +30,22 @@ public final class Registros {
          "«Las señales de la aldea llegan bien. Mientras haya señal, hay gente.»"},
         {"«R. Akagi, notas de campo. La tierra responde al agente neutralizador. Hay margen. Poco.»",
          "«Muestra 14: el cristal crece hacia donde hay personas. No encuentro explicación.»",
-         "«Mi hija dibujó un árbol con hojas. Nunca vio uno. Voy a conseguirle uno.»"}
+         "«Mi hija dibujó un árbol con hojas. Nunca vio uno. Voy a conseguirle uno.»"},
+        {"«Perdemos altura. No es el motor: el suelo está subiendo.»",
+         "«Aterrizamos sin instrumentos. Los tres salimos caminando. Contamos cuatro.»",
+         "«Carga entregada a medias. Lo que falta está en la cola, si la encuentran.»"},
+        {"«Bóveda 2. Las semillas aguantan si nadie abre la puerta más de un minuto.»",
+         "«Los esquejes de naranjo brotaron a oscuras. No sé si eso es bueno.»",
+         "«Sellamos con 400 variedades. Que quien abra sepa cuidarlas.»"},
+        {"«La bomba tres todavía funciona. El agua sale clara, pero canta.»",
+         "«Turno de noche. Nivel del embalse estable. Algo respira abajo.»",
+         "«Sin carbón activado no entreguen ni un litro a la aldea.»"},
+        {"«Orden: nadie pasa sin placa. No ha pasado nadie en ocho meses.»",
+         "«El relevo no llegó. Nos repartimos las raciones y seguimos vigilando.»",
+         "«Vimos a una nena con orejas cruzando de noche. No disparamos.»"},
+        {"«No tenemos los cuerpos. Pusimos una estaca por cada nombre que recordamos.»",
+         "«Si venís, encendé una vela. No hace falta que los hayas conocido.»",
+         "«El cielo estaba rojo ese día también. Ya casi nadie lo recuerda azul.»"}
     };
 
     public static boolean leido(ServerPlayer j, Hallazgos.Hallazgo h) {

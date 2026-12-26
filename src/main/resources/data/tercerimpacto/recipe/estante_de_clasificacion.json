@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:crafting_table",
+  "minecraft:chest"
+ ],
+ "result": {
+  "id": "tercerimpacto:estante_de_clasificacion",
+  "count": 1
+ }
+}

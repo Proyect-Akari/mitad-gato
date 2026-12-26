@@ -94,6 +94,11 @@ final class Prueba {
         if (ticks == 1495) {
             LOG.info("CHEQUEO ordenes {}", com.tercerimpacto.ia.Charla.probarOrdenes());
         }
+        if (ticks == 1497) {
+            boolean salio = com.tercerimpacto.sistemas.Eventos.empezar(j, com.tercerimpacto.sistemas.Eventos.Tipo.SUMINISTROS);
+            var mesa = com.tercerimpacto.sistemas.Sistemas.MESA_DE_EMPALMES.get();
+            LOG.info("CHEQUEO eventos suministros={} mesa={}", salio, mesa.getDescriptionId());
+        }
         if (ticks == 1496) {
             com.tercerimpacto.sistemas.Asedios.empezar(j,
                     new com.tercerimpacto.campo.CampoLData.Pilar(plataforma, nivel.getGameTime()));
@@ -182,7 +187,7 @@ final class Prueba {
             j.openItemGui(j.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
         }
         if (fase == 420 && nombre.equals("hallazgo") && meta != null) {
-            var h = com.tercerimpacto.mundo.Hallazgos.en(nivel, Math.floorDiv(meta.getX(), 192), Math.floorDiv(meta.getZ(), 192))
+            var h = com.tercerimpacto.mundo.Hallazgos.en(nivel, Math.floorDiv(meta.getX(), com.tercerimpacto.mundo.Hallazgos.CELDA), Math.floorDiv(meta.getZ(), com.tercerimpacto.mundo.Hallazgos.CELDA))
                     .orElseThrow();
             boolean hay = nivel.getBlockState(h.caja()).is(Contenido.CAJA_NEGRA.get());
             com.tercerimpacto.progreso.Registros.leer(j, h.caja());

@@ -59,6 +59,10 @@ public final class Terminales {
     }
 
     private static void ordenar(ServerPlayer j, OrdenTerminalPayload p) {
+        if (p.terminal().equals("trabajo")) {
+            com.tercerimpacto.sistemas.PuestoBlock.cobrar(j, p.valor());
+            return;
+        }
         if (p.terminal().equals("portatil")) {
             if (j.getInventory().contains(s -> s.is(com.tercerimpacto.sistemas.Sistemas.PORTATIL.get()))) {
                 com.tercerimpacto.sistemas.Portatil.abrir(j, Math.max(0, Math.min(5, p.valor())));

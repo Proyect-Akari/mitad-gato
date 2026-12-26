@@ -208,5 +208,8 @@
   "block.tercerimpacto.tanque_de_lavado": "Tanque de lavado",
   "block.tercerimpacto.camara_optica": "Cámara óptica",
   "block.tercerimpacto.cultivo_lechuga": "Lechuga",
-  "block.tercerimpacto.cultivo_tomate": "Tomatera"
+  "block.tercerimpacto.cultivo_tomate": "Tomatera",
+  "block.tercerimpacto.mesa_de_empalmes": "Mesa de empalmes",
+  "block.tercerimpacto.estante_de_clasificacion": "Estante de clasificación",
+  "block.tercerimpacto.balanza_de_dosis": "Balanza de dosis"
 }

@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "minecraft:crafting_table",
+  "minecraft:gold_nugget"
+ ],
+ "result": {
+  "id": "tercerimpacto:balanza_de_dosis",
+  "count": 1
+ }
+}
