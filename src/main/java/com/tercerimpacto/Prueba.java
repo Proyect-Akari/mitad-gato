@@ -94,6 +94,12 @@ final class Prueba {
         if (ticks == 1495) {
             LOG.info("CHEQUEO ordenes {}", com.tercerimpacto.ia.Charla.probarOrdenes());
         }
+        if (ticks == 1499) {
+            com.tercerimpacto.sistemas.Escenas.llegada(j);
+            com.tercerimpacto.sistemas.Escenas.interceptar(nivel, j);
+            LOG.info("CHEQUEO escenas llegada={} huida={}", com.tercerimpacto.progreso.Progreso.ver(j, "llegada"),
+                    com.tercerimpacto.progreso.Progreso.ver(j, "huida"));
+        }
         if (ticks == 1498) {
             BlockPos p = j.blockPosition().offset(2, 0, 0);
             var puerta = com.tercerimpacto.sistemas.Sistemas.PUERTA.get();

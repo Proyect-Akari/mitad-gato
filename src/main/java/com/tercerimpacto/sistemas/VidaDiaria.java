@@ -58,6 +58,18 @@ public final class VidaDiaria {
             };
             j.connection.send(new ClientboundSetTitleTextPacket(Component.literal("§6" + zona)));
             j.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("§7" + bajada)));
+
+            long noche = nivel.getDayTime() % 24000;
+            if (antes.equals("Aldea de WILLE") && noche > 12500 && noche < 23000 && !j.isCreative() && !j.isPassenger()
+                    && Progreso.ver(j, "fiesta") == 1 && Progreso.ver(j, "huida") == 0) {
+                Escenas.interceptar(nivel, j);
+            }
+        }
+
+        Escenas.seguir(nivel, j);
+        if (Progreso.ver(j, "llegada") == 0 && Progreso.ver(j, "capitulo") == 0 && nivel.getDayTime() >= 24000
+                && !j.isCreative() && nivel.canSeeSky(j.blockPosition())) {
+            Escenas.llegada(j);
         }
 
         long hora = nivel.getDayTime() % 24000;
