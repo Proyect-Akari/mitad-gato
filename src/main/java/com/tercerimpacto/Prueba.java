@@ -91,6 +91,11 @@ final class Prueba {
         }
         if (ticks == 1492) armas(j, nivel);
         if (ticks == 1494) cultivos(j, nivel);
+        if (ticks == 1496) {
+            com.tercerimpacto.sistemas.Asedios.empezar(j,
+                    new com.tercerimpacto.campo.CampoLData.Pilar(plataforma, nivel.getGameTime()));
+            LOG.info("CHEQUEO asedio atacantes={}", com.tercerimpacto.sistemas.Asedios.cancelar(j));
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

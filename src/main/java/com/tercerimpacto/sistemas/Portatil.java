@@ -43,6 +43,10 @@ public final class Portatil {
                 long ahora = nivel.getGameTime();
                 var pilares = CampoLData.de(nivel).lista();
                 l.add("Pilares Anti-L activos: " + pilares.size());
+                l.add("Asedios repelidos: " + Progreso.ver(j, "asedios"));
+                int falta = Progreso.ver(j, "asedio") - (int) ahora;
+                if (Progreso.ver(j, "asedio") > 0) l.add(falta > 0 ? "Próximo asedio en unos " + (falta / 1200 + 1) + " min."
+                        : "Anomalías acechando: acercate a un pilar.");
                 pilares.stream().limit(8).forEach(p -> l.add("x " + p.pos().getX() + "  z " + p.pos().getZ()
                         + "  radio " + (int) p.radio(ahora) + " m, a " + (int) Math.sqrt(p.pos().distSqr(j.blockPosition())) + " m"));
             }

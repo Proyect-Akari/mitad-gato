@@ -67,6 +67,7 @@ public class TercerImpactoClient {
         NeoForge.EVENT_BUS.addListener(Efectos::niebla);
         NeoForge.EVENT_BUS.addListener(Efectos::mano);
         NeoForge.EVENT_BUS.addListener(Alucinaciones::tick);
+        NeoForge.EVENT_BUS.addListener(Ambiente::tick);
         NeoForge.EVENT_BUS.addListener(TercerImpactoClient::tick);
     }
 
