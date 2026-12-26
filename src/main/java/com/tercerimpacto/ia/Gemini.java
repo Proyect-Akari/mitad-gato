@@ -25,6 +25,14 @@ final class Gemini {
 
     record Respuesta(int estado, String dice, List<Accion> acciones) { }
 
+    /** Obliga al modelo a contestar con la forma que el juego entiende. */
+    private static final String FORMA = """
+            {"type":"OBJECT","properties":{"dice":{"type":"STRING"},"acciones":{"type":"ARRAY","items":{"type":"OBJECT",
+            "properties":{"tipo":{"type":"STRING","enum":["juntar","cosechar","fabricar","dar","ir","atacar","seguir",
+            "esperar","parar","libre"]},"objetivo":{"type":"STRING"},"cantidad":{"type":"INTEGER"}},
+            "required":["tipo"]}}},"required":["dice","acciones"]}
+            """;
+
     static CompletableFuture<Respuesta> pedir(Ajustes a, String sistema, List<Turno> turnos) {
         JsonObject cuerpo = new JsonObject();
         cuerpo.add("systemInstruction", partes(null, sistema));
@@ -34,6 +42,7 @@ final class Gemini {
         JsonObject ajustes = new JsonObject();
         ajustes.addProperty("responseMimeType", "application/json");
         ajustes.addProperty("maxOutputTokens", 1024);
+        ajustes.add("responseSchema", JsonParser.parseString(FORMA));
         cuerpo.add("generationConfig", ajustes);
 
         // La clave va en la cabecera, nunca en la dirección ni en el registro.

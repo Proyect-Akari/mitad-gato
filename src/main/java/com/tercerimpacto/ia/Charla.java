@@ -111,7 +111,9 @@ public final class Charla {
             historia.add(new Gemini.Turno("model", r.dice().isEmpty() ? "(sin palabras)" : r.dice()));
             while (historia.size() > MEMORIA) historia.poll();
             if (!r.dice().isEmpty()) j.displayClientMessage(Component.literal(nombre + ": " + r.dice()), false);
-            if (npc.isAlive()) obedecer(npc, j, r.acciones(), true);
+            // Si el modelo solo contestó pero el pedido era claro, se cumple igual.
+            List<Gemini.Accion> acciones = r.acciones().isEmpty() ? Ordenes.leer(dicho) : r.acciones();
+            if (npc.isAlive()) obedecer(npc, j, acciones, true);
         }));
     }
 
@@ -122,7 +124,8 @@ public final class Charla {
         Trabajador t = (Trabajador) npc;
         List<Encargo> nuevos = new ArrayList<>();
         boolean cancelar = false;
-        for (Gemini.Accion a : acciones) {
+        for (Gemini.Accion cruda : acciones) {
+            Gemini.Accion a = Ordenes.normalizar(cruda);
             if (a.tipo().equals("parar") || a.tipo().equals("libre")) cancelar = true;
             else if (TAREAS.contains(a.tipo())) {
                 nuevos.add(new Encargo(a.tipo(), a.objetivo(), a.cantidad(), j.getUUID()));
@@ -143,18 +146,27 @@ public final class Charla {
         t.encargos().reemplazar(nuevos);
     }
 
+    /** Para las pruebas automáticas. */
+    public static String probarOrdenes() {
+        return List.of("miná 10 de hierro", "buscá carbón", "traeme piedra", "no talés árboles", "hola, ¿cómo estás?")
+                .stream().map(f -> Ordenes.leer(f).stream().map(a -> a.tipo() + ":" + a.objetivo() + ":" + a.cantidad())
+                        .toList().toString()).collect(java.util.stream.Collectors.joining(" "));
+    }
+
     private static final String ACCIONES = """
 
             Podés hacer cosas de verdad en el mundo, como otro jugador. Respondé SOLO con JSON:
             {"dice": "...", "acciones": [{"tipo": "...", "objetivo": "...", "cantidad": 1}]}
-            Tipos: juntar (objetivo: madera, piedra, tierra o chatarra; cantidad = bloques, hasta 32), \
+            Tipos: juntar (también sirve para minar, talar o buscar; objetivo: madera, piedra, hierro, carbon, cobre, tierra \
+            o chatarra; cantidad = bloques, hasta 32), \
             cosechar (cantidad = plantas), fabricar (objetivo: tablones, palos, mesa, cofre, escalera, antorchas, pan, \
             pico, hacha, espada u horno), dar (le entregás a Akari; objetivo: madera, piedra, tierra, chatarra, trigo, \
             comida, algo fabricado o todo), ir (objetivo: yo, cabana, comedor, taller, enfermeria, maderera, campos o plaza), \
             atacar (monstruos cercanos), seguir, esperar, parar.
             Se hacen en orden: para traerle algo, primero juntar o fabricar y después dar. Poné acciones solo si te lo \
             pide o si lo decidís vos y tiene sentido para tu personaje; podés negarte. Si no hay nada que hacer, lista vacía. \
-            No digas que ya terminaste algo que todavía no hiciste.
+            No digas que ya terminaste algo que todavía no hiciste. Si aceptás un pedido, la acción TIENE que estar en la \
+            lista: decir que vas sin ponerla no hace nada. Si te piden algo que no está entre los tipos, decí que no podés.
             """;
 
     /** Cada tanto, alguien que esté libre cerca decide por su cuenta si decir o hacer algo. */

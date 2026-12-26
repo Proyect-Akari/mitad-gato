@@ -91,6 +91,9 @@ final class Prueba {
         }
         if (ticks == 1492) armas(j, nivel);
         if (ticks == 1494) cultivos(j, nivel);
+        if (ticks == 1495) {
+            LOG.info("CHEQUEO ordenes {}", com.tercerimpacto.ia.Charla.probarOrdenes());
+        }
         if (ticks == 1496) {
             com.tercerimpacto.sistemas.Asedios.empezar(j,
                     new com.tercerimpacto.campo.CampoLData.Pilar(plataforma, nivel.getGameTime()));

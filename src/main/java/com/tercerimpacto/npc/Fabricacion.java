@@ -52,6 +52,8 @@ final class Fabricacion {
                     || s.is(Contenido.ARENA_CARMESI.get().asItem());
             case "chatarra" -> s -> s.is(Contenido.CHATARRA.get().asItem()) || s.is(Contenido.VIGA_OXIDADA.get().asItem());
             case "carbon" -> s -> s.is(ItemTags.COALS);
+            case "hierro" -> s -> s.is(Items.RAW_IRON) || s.is(Items.IRON_INGOT);
+            case "cobre" -> s -> s.is(Items.RAW_COPPER) || s.is(Items.COPPER_INGOT);
             case "trigo" -> s -> s.is(Items.WHEAT);
             case "comida" -> s -> s.has(DataComponents.FOOD);
             default -> {

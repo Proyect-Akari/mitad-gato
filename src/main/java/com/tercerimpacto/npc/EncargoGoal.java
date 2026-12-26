@@ -158,8 +158,9 @@ public class EncargoGoal extends Goal {
         }
         npc.getLookControl().setLookAt(bloque.getX() + 0.5, bloque.getY() + 0.5, bloque.getZ() + 0.5);
         double dx = bloque.getX() + 0.5 - npc.getX(), dz = bloque.getZ() + 0.5 - npc.getZ(), dy = bloque.getY() - npc.getY();
-        if (dx * dx + dz * dz > 9 || dy > 6 || dy < -3) {
-            if (enBloque % 20 == 0) npc.getNavigation().moveTo(bloque.getX() + 0.5, bloque.getY(), bloque.getZ() + 0.5, 1, 0.95);
+        if (dx * dx + dz * dz > 9 || dy > 6 || dy < (subterraneo(que) ? -17 : -3)) {
+            if (enBloque % 20 == 0) npc.getNavigation().moveTo(bloque.getX() + 0.5, subterraneo(que) ? npc.getY() : bloque.getY(),
+                    bloque.getZ() + 0.5, 1, 0.95);
             if (++enBloque > 240) {
                 descartados.add(bloque);
                 limpiarBloque();
@@ -167,7 +168,9 @@ public class EncargoGoal extends Goal {
             return;
         }
         npc.getNavigation().stop();
-        int duracion = que.equals("cultivo") ? 8 : 30;
+        // Lo enterrado lleva más trabajo: cuanto más hondo, más tarda en sacarlo.
+        int hondo = Math.max(0, npc.getBlockY() - 1 - bloque.getY());
+        int duracion = que.equals("cultivo") ? 8 : 30 + hondo * 10;
         if (++golpes % 6 == 0) {
             npc.swing(InteractionHand.MAIN_HAND);
             var sonido = estado.getSoundType(nivel, bloque, npc);
@@ -183,6 +186,10 @@ public class EncargoGoal extends Goal {
         limpiarBloque();
     }
 
+    private static boolean subterraneo(String que) {
+        return que.equals("piedra") || que.equals("hierro") || que.equals("carbon") || que.equals("cobre");
+    }
+
     private void limpiarBloque() {
         if (bloque != null && npc.level() instanceof ServerLevel nivel) nivel.destroyBlockProgress(npc.getId(), bloque, -1);
         bloque = null;
@@ -196,11 +203,14 @@ public class EncargoGoal extends Goal {
         }
         if (que.equals("madera")) return estado.is(BlockTags.LOGS) && arbol(nivel, p, estado);
         // Lo demás nunca de la aldea ni de la nave, ni bajo los propios pies.
-        if (Sitio.dentro(nivel, p) || p.equals(npc.blockPosition().below()) || !expuesto(nivel, p)) return false;
+        if (Sitio.dentro(nivel, p) || p.equals(npc.blockPosition().below()) || !subterraneo(que) && !expuesto(nivel, p)) return false;
         return switch (que) {
             case "piedra" -> estado.is(BlockTags.BASE_STONE_OVERWORLD) || estado.is(Contenido.ROCA_PETRIFICADA.get());
             case "tierra" -> estado.is(BlockTags.DIRT) || estado.is(Contenido.TIERRA_ROJA.get())
                     || estado.is(Contenido.ARENA_CARMESI.get());
+            case "hierro" -> estado.is(BlockTags.IRON_ORES);
+            case "carbon" -> estado.is(BlockTags.COAL_ORES);
+            case "cobre" -> estado.is(BlockTags.COPPER_ORES);
             case "chatarra" -> estado.is(Contenido.CHATARRA.get()) || estado.is(Contenido.VIGA_OXIDADA.get());
             default -> false;
         };
@@ -227,7 +237,7 @@ public class EncargoGoal extends Goal {
         BlockPos centro = npc.blockPosition();
         BlockPos mejor = null;
         double distancia = Double.MAX_VALUE;
-        for (BlockPos p : BlockPos.betweenClosed(centro.offset(-32, -6, -32), centro.offset(32, 8, 32))) {
+        for (BlockPos p : BlockPos.betweenClosed(centro.offset(-32, subterraneo(que) ? -16 : -6, -32), centro.offset(32, 8, 32))) {
             // Se prefiere lo que está a la altura de la mano.
             double d = centro.distSqr(p) + Math.abs(p.getY() - centro.getY()) * 40;
             if (d >= distancia || !nivel.isLoaded(p) || nivel.getBlockState(p).isAir() || descartados.contains(p)) continue;
