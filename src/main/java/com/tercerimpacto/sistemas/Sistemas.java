@@ -50,6 +50,13 @@ public final class Sistemas {
             p -> new com.tercerimpacto.cordura.RemedioItem(p, 15, 0), () -> new Item.Properties().stacksTo(16)
                     .food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.8F).alwaysEdible().build()));
 
+    public static final DeferredBlock<PuertaBlindadaBlock> PUERTA = Contenido.BLOQUES.registerBlock("puerta_blindada",
+            PuertaBlindadaBlock::new, () -> BlockBehaviour.Properties.of().strength(8.0F, 1200.0F).sound(SoundType.METAL)
+                    .noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<net.minecraft.world.item.DoubleHighBlockItem> PUERTA_ITEM = Contenido.ITEMS.registerItem(
+            "puerta_blindada", p -> new net.minecraft.world.item.DoubleHighBlockItem(PUERTA.get(), p),
+            p -> p.useBlockDescriptionPrefix());
+
     private static DeferredBlock<PuestoBlock> puesto(String id, PuestoBlock.Oficio oficio) {
         return Contenido.BLOQUES.registerBlock(id, p -> new PuestoBlock(p, oficio),
                 () -> BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.METAL));

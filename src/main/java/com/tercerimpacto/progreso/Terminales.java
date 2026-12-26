@@ -59,6 +59,10 @@ public final class Terminales {
     }
 
     private static void ordenar(ServerPlayer j, OrdenTerminalPayload p) {
+        if (p.terminal().equals("teclado")) {
+            com.tercerimpacto.sistemas.PuertaBlindadaBlock.marcar(j, p.accion(), p.valor());
+            return;
+        }
         if (p.terminal().equals("trabajo")) {
             com.tercerimpacto.sistemas.PuestoBlock.cobrar(j, p.valor());
             return;

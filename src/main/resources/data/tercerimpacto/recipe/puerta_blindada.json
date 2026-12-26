@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_door",
+  "minecraft:iron_ingot",
+  "minecraft:iron_ingot",
+  "tercerimpacto:componente_electronico"
+ ],
+ "result": {
+  "id": "tercerimpacto:puerta_blindada",
+  "count": 1
+ }
+}

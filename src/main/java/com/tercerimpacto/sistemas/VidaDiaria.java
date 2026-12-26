@@ -1,10 +1,18 @@
 package com.tercerimpacto.sistemas;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import it.unimi.dsi.fastutil.ints.IntList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.FireworkExplosion;
+import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -17,6 +25,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import com.tercerimpacto.TercerImpacto;
+import com.tercerimpacto.cordura.Cordura;
 import com.tercerimpacto.mundo.Sitio;
 import com.tercerimpacto.progreso.Progreso;
 
@@ -51,6 +60,13 @@ public final class VidaDiaria {
             j.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("§7" + bajada)));
         }
 
+        long hora = nivel.getDayTime() % 24000;
+        if (hora > 12500 && hora < 22000 && Progreso.ver(j, "capitulo") >= 3 && Progreso.ver(j, "fiesta") == 0
+                && Sitio.dentro(nivel, j.blockPosition())) {
+            Progreso.poner(j, "fiesta", 1);
+            fiesta(nivel, j);
+        }
+
         int dia = (int) (nivel.getDayTime() / 24000) + 1;
         if (nivel.getDayTime() % 24000 < 2000 && Progreso.ver(j, "parte") != dia) {
             Progreso.poner(j, "parte", dia);
@@ -60,6 +76,27 @@ public final class VidaDiaria {
             j.displayClientMessage(Component.literal("§7" + RUMORES[dia % RUMORES.length]), false);
             nivel.playSound(null, j.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 0.8F, 1.4F);
         }
+    }
+
+    /** La primera noche en que la aldea celebra. Ocurre una sola vez. */
+    public static void fiesta(ServerLevel nivel, ServerPlayer j) {
+        j.connection.send(new ClientboundSetTitleTextPacket(Component.literal("§6La aldea festeja")));
+        j.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("§7Braseros, guirnaldas y algo caliente")));
+        int[] colores = {0xE8882C, 0x3AA8E0, 0xE8E0C0, 0x6CC050};
+        for (int i = 0; i < 8; i++) {
+            var cohete = new ItemStack(Items.FIREWORK_ROCKET);
+            cohete.set(DataComponents.FIREWORKS, new Fireworks(1 + i % 2, List.of(new FireworkExplosion(
+                    FireworkExplosion.Shape.LARGE_BALL, IntList.of(colores[i % 4]), IntList.of(), false, true))));
+            double a = Math.PI * 2 * i / 8;
+            nivel.addFreshEntity(new FireworkRocketEntity(nivel, j.getX() + Math.cos(a) * 9, j.getY() + 1,
+                    j.getZ() + Math.sin(a) * 9, cohete));
+        }
+        j.displayClientMessage(Component.literal("Cocinera: ¡Sentate! Hoy hay para todos."), false);
+        j.displayClientMessage(Component.literal("Mari: Gatita, sonreí un poco. Es una orden."), false);
+        j.displayClientMessage(Component.literal("Misato: ...Disfrutalo. No sabemos cuándo habrá otra."), false);
+        j.getInventory().placeItemBackInInventory(new ItemStack(Sistemas.CALDO.get(), 3));
+        Cordura.sumar(j, 30);
+        nivel.playSound(null, j.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
     private VidaDiaria() { }

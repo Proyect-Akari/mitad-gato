@@ -210,5 +210,6 @@
   "block.tercerimpacto.mesa_de_empalmes": "Mesa de empalmes",
   "block.tercerimpacto.estante_de_clasificacion": "Estante de clasificación",
   "block.tercerimpacto.balanza_de_dosis": "Balanza de dosis",
-  "item.tercerimpacto.caldo_de_arroz": "Caldo tibio con arroz"
+  "item.tercerimpacto.caldo_de_arroz": "Caldo tibio con arroz",
+  "block.tercerimpacto.puerta_blindada": "Puerta blindada con teclado"
 }

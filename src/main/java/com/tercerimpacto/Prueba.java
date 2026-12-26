@@ -94,6 +94,18 @@ final class Prueba {
         if (ticks == 1495) {
             LOG.info("CHEQUEO ordenes {}", com.tercerimpacto.ia.Charla.probarOrdenes());
         }
+        if (ticks == 1498) {
+            BlockPos p = j.blockPosition().offset(2, 0, 0);
+            var puerta = com.tercerimpacto.sistemas.Sistemas.PUERTA.get();
+            nivel.setBlock(p, puerta.defaultBlockState(), 2);
+            nivel.setBlock(p.above(), puerta.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+            String donde = Long.toString(p.asLong());
+            com.tercerimpacto.sistemas.PuertaBlindadaBlock.marcar(j, donde, 123456);
+            com.tercerimpacto.sistemas.VidaDiaria.fiesta(nivel, j);
+            LOG.info("CHEQUEO puerta abierta={} fiesta=ok", nivel.getBlockState(p)
+                    .getOptionalValue(net.minecraft.world.level.block.DoorBlock.OPEN).orElse(false));
+        }
         if (ticks == 1497) {
             boolean salio = com.tercerimpacto.sistemas.Eventos.empezar(j, com.tercerimpacto.sistemas.Eventos.Tipo.SUMINISTROS);
             var mesa = com.tercerimpacto.sistemas.Sistemas.MESA_DE_EMPALMES.get();
