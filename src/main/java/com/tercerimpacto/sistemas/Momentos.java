@@ -52,7 +52,7 @@ public final class Momentos {
             case 1 -> {
                 var gato = EntityType.CAT.spawn(nivel, j.blockPosition().offset(2, 0, 2), EntitySpawnReason.EVENT);
                 decir(j, gato == null ? "Se oye un maullido cerca." : "Un gato callejero se acerca. Te reconoce como una de los suyos.");
-                sonar(j, SoundEvents.CAT_PURREOW.value(), 1.0F);
+                sonar(j, SoundEvents.CAT_PURREOW, 1.0F);
             }
             case 2 -> {
                 var v = Sistemas.VARIEDADES.get(j.getRandom().nextInt(Sistemas.VARIEDADES.size()));

@@ -113,7 +113,7 @@ public final class Rolplay {
                 Diario.evento(j, "peluche", 1);
             }
             case CEPILLO -> {
-                sonar(j, SoundEvents.CAT_PURREOW.value(), 1.0F);
+                sonar(j, SoundEvents.CAT_PURREOW, 1.0F);
                 if (Esperas.usar(j, "cepillo", 1200)) Cordura.sumar(j, 5);
                 decir(j, j.getData(Datos.ES_GATO) ? "Orejas, pelo y cola en orden. Se te escapa un ronroneo."
                         : "Te desenredás el pelo con paciencia.");
