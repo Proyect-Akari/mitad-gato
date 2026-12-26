@@ -43,6 +43,10 @@ public class EncargoGoal extends Goal {
     private int hechos;
     private ItemStack anterior = ItemStack.EMPTY;
 
+    private BlockPos obra;
+    private int obraVersion = -1;
+    private int paso;
+
     public <T extends PathfinderMob & Trabajador> EncargoGoal(T npc) {
         this.npc = npc;
         this.quien = npc;
@@ -90,6 +94,7 @@ public class EncargoGoal extends Goal {
         ticks++;
         switch (actual.tipo()) {
             case "juntar", "cosechar" -> juntar(nivel);
+            case "construir" -> construir(nivel);
             case "fabricar" -> fabricar();
             case "dar" -> dar();
             case "ir" -> ir(nivel);
@@ -97,6 +102,48 @@ public class EncargoGoal extends Goal {
             case "seguir" -> seguir();
             case "esperar" -> esperar();
             default -> terminar(null);
+        }
+    }
+
+    /** Va al lugar elegido y coloca el puesto bloque por bloque. */
+    private void construir(ServerLevel nivel) {
+        if (obra == null || obraVersion != encargos.version) {
+            obra = Puestos.quedanPorHacer(nivel) ? Puestos.sitio(nivel, npc) : null;
+            obraVersion = encargos.version;
+            paso = 0;
+            ticks = 0;
+            if (obra == null) {
+                terminar("No encontré un buen lugar para levantar otro puesto.");
+                return;
+            }
+            avisar("Voy a levantar un puesto cerca de x " + obra.getX() + ", z " + obra.getZ() + ".");
+        }
+        if (paso == 0 && npc.blockPosition().distSqr(obra) > 36) {
+            if (ticks % 20 == 1) npc.getNavigation().moveTo(obra.getX() + 0.5, obra.getY(), obra.getZ() + 3.5, 1.0);
+            if (ticks > 2400) {
+                obra = null;
+                terminar("No pude llegar hasta el lugar de la obra.");
+            }
+            return;
+        }
+        npc.getNavigation().stop();
+        if (ticks % 6 != 0) return;
+        var plano = Puestos.plano(obra);
+        var p = plano.get(paso);
+        npc.getLookControl().setLookAt(p.pos().getX() + 0.5, p.pos().getY() + 0.5, p.pos().getZ() + 0.5);
+        npc.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        nivel.setBlockAndUpdate(p.pos(), p.estado());
+        nivel.playSound(null, p.pos(), p.estado().getSoundType().getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS,
+                0.8F, 1.0F);
+        if (++paso >= plano.size()) {
+            com.tercerimpacto.campo.CampoLData.de(nivel).agregar(obra, nivel.getGameTime());
+            for (var j : nivel.players()) {
+                j.displayClientMessage(net.minecraft.network.chat.Component.literal("§b" + quien.nombreVisible()
+                        + " terminó un puesto avanzado en x " + obra.getX() + ", z " + obra.getZ()
+                        + ". El pilar empieza a purificar."), false);
+            }
+            obra = null;
+            terminar(null);
         }
     }
 

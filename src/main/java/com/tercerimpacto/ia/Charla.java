@@ -117,7 +117,7 @@ public final class Charla {
         }));
     }
 
-    private static final Set<String> TAREAS = Set.of("juntar", "cosechar", "fabricar", "dar", "ir", "atacar", "seguir", "esperar");
+    private static final Set<String> TAREAS = Set.of("construir", "juntar", "cosechar", "fabricar", "dar", "ir", "atacar", "seguir", "esperar");
 
     /** Convierte lo que decidió el modelo en pendientes; lo que no está en la lista se ignora. */
     private static void obedecer(PathfinderMob npc, ServerPlayer j, List<Gemini.Accion> acciones, boolean pedido) {
@@ -148,7 +148,7 @@ public final class Charla {
 
     /** Para las pruebas automáticas. */
     public static String probarOrdenes() {
-        return List.of("miná 10 de hierro", "buscá carbón", "traeme piedra", "no talés árboles", "hola, ¿cómo estás?")
+        return List.of("construí un puesto fuera de la aldea", "miná 10 de hierro", "buscá carbón", "traeme piedra", "no talés árboles", "hola, ¿cómo estás?")
                 .stream().map(f -> Ordenes.leer(f).stream().map(a -> a.tipo() + ":" + a.objetivo() + ":" + a.cantidad())
                         .toList().toString()).collect(java.util.stream.Collectors.joining(" "));
     }
@@ -157,7 +157,7 @@ public final class Charla {
 
             Podés hacer cosas de verdad en el mundo, como otro jugador. Respondé SOLO con JSON:
             {"dice": "...", "acciones": [{"tipo": "...", "objetivo": "...", "cantidad": 1}]}
-            Tipos: juntar (también sirve para minar, talar o buscar; objetivo: madera, piedra, hierro, carbon, cobre, tierra \
+            Tipos: construir (levantar un puesto con pilar fuera de la aldea para ampliar la zona limpia), juntar (también sirve para minar, talar o buscar; objetivo: madera, piedra, hierro, carbon, cobre, tierra \
             o chatarra; cantidad = bloques, hasta 32), \
             cosechar (cantidad = plantas), fabricar (objetivo: tablones, palos, mesa, cofre, escalera, antorchas, pan, \
             pico, hacha, espada u horno), dar (le entregás a Akari; objetivo: madera, piedra, tierra, chatarra, trigo, \

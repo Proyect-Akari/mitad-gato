@@ -34,6 +34,11 @@ final class Ordenes {
             salida.add(new Gemini.Accion("cosechar", "", cantidad));
             return salida;
         }
+        if (t.matches(".*\\b(construi|construir|construyan|construyas|construye|arma|levanta|levantar|amplia|amplien|ampliar)\\b.*"
+                + "\\b(puesto|puestos|pilar|refugio|zona|base)\\b.*")) {
+            salida.add(new Gemini.Accion("construir", "puesto", 1));
+            return salida;
+        }
         if (!JUNTAR.matcher(t).find()) return salida;
         for (String[] m : MATERIALES) {
             if (t.matches(".*\\b(" + m[0] + ")(s|es)?\\b.*")) {
@@ -50,7 +55,8 @@ final class Ordenes {
         String tipo = switch (a.tipo()) {
             case "minar", "picar", "talar", "buscar", "recolectar", "conseguir", "recoger" -> "juntar";
             case "entregar", "traer" -> "dar";
-            case "craftear", "construir" -> "fabricar";
+            case "craftear" -> "fabricar";
+            case "edificar", "ampliar" -> "construir";
             default -> a.tipo();
         };
         String objetivo = a.objetivo();

@@ -28,7 +28,7 @@ final class Gemini {
     /** Obliga al modelo a contestar con la forma que el juego entiende. */
     private static final String FORMA = """
             {"type":"OBJECT","properties":{"dice":{"type":"STRING"},"acciones":{"type":"ARRAY","items":{"type":"OBJECT",
-            "properties":{"tipo":{"type":"STRING","enum":["juntar","cosechar","fabricar","dar","ir","atacar","seguir",
+            "properties":{"tipo":{"type":"STRING","enum":["construir","juntar","cosechar","fabricar","dar","ir","atacar","seguir",
             "esperar","parar","libre"]},"objetivo":{"type":"STRING"},"cantidad":{"type":"INTEGER"}},
             "required":["tipo"]}}},"required":["dice","acciones"]}
             """;

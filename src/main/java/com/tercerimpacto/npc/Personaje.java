@@ -273,6 +273,17 @@ public class Personaje extends PathfinderMob implements Trabajador {
         return f.duenia == null ? null : level().getServer().getPlayerList().getPlayer(f.duenia);
     }
 
+    /** Deja lo que esté haciendo y corre hacia ella. */
+    void acudir(ServerPlayer j) {
+        if (isSleeping()) stopSleeping();
+        if (encargos.ocupado()) encargos.reemplazar(java.util.List.of());
+        ficha().modo = Registro.Modo.LIBRE;
+        persigue = j.getUUID();
+        sinVer = 0;
+        reposo = 0;
+        getNavigation().moveTo(j, 1.45);
+    }
+
     /** Orden recibida por el celular. */
     public void ordenar(ServerPlayer jugadora, Registro.Modo modo) {
         Registro registro = Registro.de(level().getServer());

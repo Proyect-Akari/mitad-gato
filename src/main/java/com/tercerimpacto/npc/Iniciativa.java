@@ -63,6 +63,15 @@ final class Iniciativa {
             }
             default -> { }
         }
+        // De día, los que saben de obra salen a ganarle terreno al páramo.
+        boolean constructor = switch (npc.oficioVisible()) {
+            case MECANICO, TECNICO, LENADOR -> true;
+            default -> false;
+        };
+        if (constructor && nivel.getDayTime() % 24000 < 9000 && npc.getRandom().nextInt(6) == 0 && Puestos.quedanPorHacer(nivel)) {
+            tipo = "construir";
+            objetivo = "puesto";
+        }
         encargos.reemplazar(List.of(new Encargo(tipo, objetivo, cantidad, null)));
     }
 
