@@ -51,6 +51,7 @@ public final class DiarioHud {
                 if (!p[0].equals(tipo)) {
                     tipo = p[0];
                     g.drawString(mc.font, switch (tipo) {
+                        case "A" -> "§c¡Evento!";
                         case "P" -> "§6Principales";
                         case "S" -> "§bSecundarias";
                         case "C" -> "§dCon horario";

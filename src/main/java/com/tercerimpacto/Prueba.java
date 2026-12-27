@@ -144,6 +144,16 @@ final class Prueba {
                     com.tercerimpacto.social.Honor.ver(j),
                     j.getInventory().countItem(Contenido.CELULAR.get()));
         }
+        if (ticks == 1488) {
+            com.tercerimpacto.social.Alertas.empezar(j, 0);
+            com.tercerimpacto.progreso.Diario.evento(j, "cosechar", 6);
+            int armadas = 0;
+            for (int i = 0; i < com.tercerimpacto.social.Alertas.cuantas(); i++) {
+                if (com.tercerimpacto.social.Alertas.empezar(j, i)) armadas++;
+            }
+            LOG.info("CHEQUEO alertas armadas={} caldo={}", armadas,
+                    j.getInventory().countItem(com.tercerimpacto.sistemas.Sistemas.CALDO.get()));
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

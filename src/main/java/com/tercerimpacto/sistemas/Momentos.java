@@ -22,7 +22,7 @@ import com.tercerimpacto.cordura.Cordura;
 
 /** Cosas buenas que pasan sin avisar, cada tanto. */
 public final class Momentos {
-    public static final int CUANTOS = 9;
+    public static final int CUANTOS = 15;
     private static final Map<ServerPlayer, Long> PROXIMO = new WeakHashMap<>();
 
     public static void tick(PlayerTickEvent.Post e) {
@@ -89,6 +89,31 @@ public final class Momentos {
                 j.giveExperiencePoints(20);
                 sonar(j, SoundEvents.NOTE_BLOCK_BELL.value(), 1.0F);
             }
+            case 9 -> {
+                decir(j, noche ? "Alguien lanza bengalas desde la aldea. Todo el cielo se ve de colores."
+                        : "Pasa una bandada de pájaros. Hacía años que nadie veía una.");
+                if (noche) particulas(j, ParticleTypes.FIREWORK, 80, 10, 16);
+                sonar(j, noche ? SoundEvents.FIREWORK_ROCKET_TWINKLE : SoundEvents.PARROT_AMBIENT, 1.0F);
+                Cordura.sumar(j, 8);
+            }
+            case 10 -> {
+                regalar(j, new ItemStack(net.minecraft.world.item.Items.BREAD, 2), "Pasa una caravana y te deja pan y carbón.");
+                j.getInventory().placeItemBackInInventory(new ItemStack(net.minecraft.world.item.Items.CHARCOAL, 3));
+            }
+            case 11 -> {
+                decir(j, noche ? "Luciérnagas. Creías que ya no quedaban." : "El sol calienta de verdad por primera vez en días.");
+                particulas(j, noche ? ParticleTypes.GLOW : ParticleTypes.WAX_ON, 40, 6, 3);
+                Cordura.sumar(j, 8);
+            }
+            case 12 -> regalar(j, new ItemStack(com.tercerimpacto.Contenido.TE.get()),
+                    "Asuka dejó un té a tu lado y finge que no fue ella.");
+            case 13 -> {
+                decir(j, "Los altavoces pasan buenas noticias: el agua del embalse bajó de contaminación.");
+                sonar(j, SoundEvents.NOTE_BLOCK_BELL.value(), 1.4F);
+                j.giveExperiencePoints(25);
+                Cordura.sumar(j, 6);
+            }
+            case 14 -> regalar(j, new ItemStack(net.minecraft.world.item.Items.POPPY), "Entre los escombros encontraste una amapola entera.");
             default -> regalar(j, new ItemStack(net.minecraft.world.item.Items.DANDELION),
                     "Una nena te regala una flor. Quizás quieras regalársela a alguien.");
         }
