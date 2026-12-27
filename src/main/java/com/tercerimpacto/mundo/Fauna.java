@@ -9,7 +9,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import com.tercerimpacto.progreso.Progreso;
 
@@ -29,7 +28,7 @@ public final class Fauna {
         boolean pez = tipo == EntityType.COD || tipo == EntityType.SALMON;
         for (int i = 0; i < 12; i++) {
             int x = j.getBlockX() + azar.nextInt(40) - 20, z = j.getBlockZ() + azar.nextInt(40) - 20;
-            BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            BlockPos p = Sitio.suelo(nivel, x, z, j.getBlockY() + 24);
             boolean agua = nivel.getBlockState(p.below()).is(Blocks.WATER);
             if (agua != pez) continue;
             tipo.spawn(nivel, pez ? p.below() : p, EntitySpawnReason.EVENT);

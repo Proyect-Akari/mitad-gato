@@ -12,7 +12,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import com.tercerimpacto.TercerImpacto;
@@ -67,7 +66,7 @@ public final class Radio {
         int x = Progreso.ver(j, "onda_x"), z = Progreso.ver(j, "onda_z");
         if (Math.abs(j.getX() - x) > 10 || Math.abs(j.getZ() - z) > 10) return;
         ServerLevel nivel = (ServerLevel) j.level();
-        BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        BlockPos p = com.tercerimpacto.mundo.Sitio.suelo(nivel, x, z, j.getBlockY() + 24);
         nivel.setBlockAndUpdate(p, Blocks.BARREL.defaultBlockState());
         if (nivel.getBlockEntity(p) instanceof net.minecraft.world.Container c) {
             c.setItem(4, new ItemStack(Items.IRON_INGOT, 3 + j.getRandom().nextInt(4)));

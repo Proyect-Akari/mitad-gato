@@ -13,7 +13,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import com.tercerimpacto.Contenido;
 import com.tercerimpacto.npc.Oficio;
@@ -109,7 +108,7 @@ public final class Obras {
             }
         }
         BlockPos base = centro.get().offset(o.u(), 0, o.v());
-        base = base.atY(nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX(), base.getZ()));
+        base = Sitio.suelo(nivel, base.getX(), base.getZ(), centro.get().getY() + 24);
         construir(nivel, base, n);
         var h = Contenido.HABITANTE.get().create(nivel, EntitySpawnReason.EVENT);
         if (h != null) {

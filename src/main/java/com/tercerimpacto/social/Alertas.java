@@ -20,7 +20,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import com.tercerimpacto.npc.Rol;
 import com.tercerimpacto.progreso.Progreso;
@@ -118,7 +117,7 @@ public final class Alertas {
             int lejos = 30 + j.getRandom().nextInt(30);
             int x = j.getBlockX() + (int) (Math.cos(angulo) * lejos), z = j.getBlockZ() + (int) (Math.sin(angulo) * lejos);
             if (Progreso.aBordo(j) || !nivel.isLoaded(new BlockPos(x, j.getBlockY(), z))) return false;
-            lugar = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            lugar = com.tercerimpacto.mundo.Sitio.suelo(nivel, x, z, j.getBlockY() + 24);
             if (!nivel.getBlockState(lugar.below()).getFluidState().isEmpty()) return false;
             if (alerta.titulo().startsWith("Gato")) EntityType.CAT.spawn(nivel, lugar, EntitySpawnReason.EVENT);
         }

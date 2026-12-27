@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.levelgen.Heightmap;
 
 import com.tercerimpacto.enemigo.Enemigos;
 import com.tercerimpacto.equipo.Equipo;
@@ -148,7 +147,7 @@ public final class Contratos {
         for (int i = 0; i < n; i++) {
             double a = j.getRandom().nextDouble() * Math.PI * 2;
             int x = (int) Math.floor(j.getX() + Math.cos(a) * 10), z = (int) Math.floor(j.getZ() + Math.sin(a) * 10);
-            BlockPos p = new BlockPos(x, nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            BlockPos p = com.tercerimpacto.mundo.Sitio.suelo(nivel, x, z, j.getBlockY() + 24);
             var tipo = nivel(j) >= 4 && i % 2 == 1 ? Enemigos.RASTRERO.get() : Enemigos.ERRANTE.get();
             tipo.spawn(nivel, p, EntitySpawnReason.EVENT);
         }

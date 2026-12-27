@@ -50,6 +50,17 @@ public final class Sitio {
         return Optional.of(mejor.atY(Math.max(y, nivel.getSeaLevel() + 3)));
     }
 
+    /** Primer bloque libre sobre el suelo, sin confundirlo con el casco de la nave que flota arriba. */
+    public static BlockPos suelo(ServerLevel nivel, int x, int z, int techo) {
+        nivel.getChunk(x >> 4, z >> 4);
+        int y = nivel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y - 1 <= techo) return new BlockPos(x, y, z);
+        var p = new BlockPos.MutableBlockPos(x, techo, z);
+        while (p.getY() > nivel.getMinY() && !(nivel.getBlockState(p.below()).blocksMotion()
+                && !nivel.getBlockState(p).blocksMotion())) p.move(0, -1, 0);
+        return p.immutable();
+    }
+
     /** ¿Está dentro de la aldea o de la nave? */
     public static boolean dentro(ServerLevel nivel, BlockPos p) {
         var c = centro(nivel);
