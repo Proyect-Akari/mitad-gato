@@ -184,6 +184,22 @@ final class Prueba {
                     com.tercerimpacto.social.Contratos.lineas(j));
             com.tercerimpacto.social.Contratos.abandonar(j);
         }
+        if (ticks == 1485) {
+            com.tercerimpacto.mundo.Obras.ver(j);
+            var modo = j.gameMode.getGameModeForPlayer();
+            j.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            for (int i = 0; i < 5; i++) com.tercerimpacto.mundo.Obras.entregar(j);
+            j.setGameMode(modo);
+            BlockPos g = j.blockPosition().offset(0, 8, 0);
+            nivel.setBlockAndUpdate(g, com.tercerimpacto.energia.Energia.GENERADOR.get().defaultBlockState());
+            nivel.setBlockAndUpdate(g.east(), Contenido.CABLE.get().defaultBlockState());
+            nivel.setBlockAndUpdate(g.east(2), com.tercerimpacto.energia.Energia.FOCO.get().defaultBlockState());
+            int focos = com.tercerimpacto.energia.Red.repartir(nivel, g, true);
+            boolean luz = nivel.getBlockState(g.east(2)).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT);
+            for (BlockPos p : new BlockPos[] {g, g.east(), g.east(2)}) nivel.removeBlock(p, false);
+            LOG.info("CHEQUEO aldea obras={} focos={} luz={}", com.tercerimpacto.mundo.Obras.nivel(j), focos, luz);
+            com.tercerimpacto.progreso.Progreso.poner(j, "obras", 0);
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

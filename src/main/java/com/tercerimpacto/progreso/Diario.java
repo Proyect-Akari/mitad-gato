@@ -122,6 +122,8 @@ public final class Diario {
         com.tercerimpacto.social.Contratos.tick(j);
         com.tercerimpacto.supervivencia.Cuerpo.tick(j);
         com.tercerimpacto.supervivencia.Clima.tick(j);
+        com.tercerimpacto.mundo.Fauna.tick(j);
+        com.tercerimpacto.energia.Energia.tick(j);
         if (j.getVehicle() != null && j.getVehicle().getType() == com.tercerimpacto.mueble.Muebles.ASIENTO.get()) {
             evento(j, "sentarse", 1);
         }

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "lit=false": {
+   "model": "tercerimpacto:block/foco"
+  },
+  "lit=true": {
+   "model": "tercerimpacto:block/foco_encendido"
+  }
+ }
+}

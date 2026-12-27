@@ -1,1 +1,6 @@
-{"model": {"type": "minecraft:model", "model": "tercerimpacto:block/generador"}}
+{
+ "model": {
+  "type": "minecraft:model",
+  "model": "tercerimpacto:block/generador"
+ }
+}

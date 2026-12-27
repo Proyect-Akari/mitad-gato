@@ -160,6 +160,10 @@ public class Habitante extends PathfinderMob implements Trabajador {
     protected InteractionResult mobInteract(Player jugadora, InteractionHand mano) {
         if (mano == InteractionHand.MAIN_HAND && jugadora instanceof ServerPlayer j) {
             getLookControl().setLookAt(jugadora);
+            if (oficio() == Oficio.ALMACENERO && j.isShiftKeyDown()) {
+                com.tercerimpacto.mundo.Obras.entregar(j);
+                return InteractionResult.SUCCESS;
+            }
             if (Trueque.cambiar(j, this, j.getMainHandItem())) return InteractionResult.SUCCESS;
             if (com.tercerimpacto.rol.Rolplay.semillas(j, this) || com.tercerimpacto.rol.Rolplay.gesto(j, this)) {
                 return InteractionResult.SUCCESS;

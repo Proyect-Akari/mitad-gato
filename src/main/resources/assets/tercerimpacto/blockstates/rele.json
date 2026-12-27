@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "open=false": {
+   "model": "tercerimpacto:block/rele"
+  },
+  "open=true": {
+   "model": "tercerimpacto:block/rele_abierto"
+  }
+ }
+}

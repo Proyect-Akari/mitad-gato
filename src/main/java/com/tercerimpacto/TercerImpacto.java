@@ -37,6 +37,7 @@ public class TercerImpacto {
         com.tercerimpacto.sistemas.Sistemas.cargar();
         com.tercerimpacto.rol.Rolplay.cargar();
         com.tercerimpacto.social.Mensajes.cargar();
+        com.tercerimpacto.energia.Energia.cargar();
         modBus.addListener(com.tercerimpacto.social.Mensajes::registrarPaquetes);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.social.Citas::comio);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Cuerpo::golpe);

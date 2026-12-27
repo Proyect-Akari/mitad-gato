@@ -89,6 +89,15 @@ public final class Comandos {
                     }, IntegerArgumentType.getInteger(c, "n")))));
         }
         e.getDispatcher().register(ark.then(confianza));
+        e.getDispatcher().register(Commands.literal("aldea")
+                .executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.mundo.Obras.ver(j);
+                    return "obras " + com.tercerimpacto.mundo.Obras.nivel(j) + "/5";
+                }, 0))
+                .then(Commands.literal("entregar").executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.mundo.Obras.entregar(j);
+                    return "obras " + com.tercerimpacto.mundo.Obras.nivel(j) + "/5";
+                }, 0))));
         e.getDispatcher().register(Commands.literal("contrato")
                 .executes(c -> correr(c, (j, n) -> {
                     com.tercerimpacto.social.Contratos.pedir(j);

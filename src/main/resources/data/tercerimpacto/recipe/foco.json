@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "redstone",
+ "pattern": [
+  " G ",
+  "GQG",
+  " C "
+ ],
+ "key": {
+  "G": "minecraft:glass",
+  "Q": "minecraft:quartz",
+  "C": "minecraft:copper_ingot"
+ },
+ "result": {
+  "id": "tercerimpacto:foco",
+  "count": 2
+ }
+}
