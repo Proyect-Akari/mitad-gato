@@ -12,6 +12,7 @@ final class PruebaCliente {
     private static int celular;
     private static int terminal;
     private static int libro;
+    private static int social;
 
     static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -30,6 +31,10 @@ final class PruebaCliente {
         if (ticks == 420) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (ticks == 440) marca("ESCENA 3");
         if (ticks == 520) mc.options.keyUse.setDown(false);
+        if ((mc.screen instanceof TruequeScreen || mc.screen instanceof MensajesScreen) && ++social > 140) {
+            mc.setScreen(null);
+            social = 0;
+        }
         if (mc.screen instanceof CelularScreen && ++celular > 400) mc.setScreen(null);
         if (mc.screen instanceof TerminalScreen && ++terminal > 420) mc.setScreen(null);
         if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen) {

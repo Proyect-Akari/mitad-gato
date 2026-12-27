@@ -585,6 +585,9 @@ public class Personaje extends PathfinderMob implements Trabajador {
                 return true;
             }
             relacion(jugadora).confiar(-15);
+            if (com.tercerimpacto.dialogo.Esperas.usar(jugadora, "golpe", 100)) {
+                com.tercerimpacto.social.Honor.sumar(jugadora, -5, "golpeaste a alguien");
+            }
             if (rol().vigila) volverHostil(jugadora);
             else decir(jugadora, "Basta. Vuelve a hacer eso y llamo a la guardia.");
             if (rol() == Rol.ASUKA) reducir(jugadora, 3.0F);

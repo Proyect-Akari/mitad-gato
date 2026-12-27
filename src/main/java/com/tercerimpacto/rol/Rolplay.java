@@ -52,15 +52,19 @@ public final class Rolplay {
 
     public static void cargar() { }
 
-    /** Una sola vez: lo necesario para empezar a sembrar y a tener momentos propios. */
+    /** Una sola vez: el celular y semillas. Los objetos de rol se ganan con los principales. */
     public static void bolso(ServerPlayer j) {
+        if (Progreso.ver(j, "cel") == 0) {
+            Progreso.poner(j, "cel", 1);
+            if (!j.getInventory().contains(x -> x.is(Contenido.CELULAR.get()))) dar(j, new ItemStack(Contenido.CELULAR.get()));
+            com.tercerimpacto.social.Mensajes.recibir(j, Rol.MISATO,
+                    "Este es tu celular de WILLE. En «Mensajes» podés escribirnos; a veces tenemos cosas para vos.");
+        }
         if (Progreso.ver(j, "bolso") != 0) return;
         Progreso.poner(j, "bolso", 1);
-        for (var objeto : List.of(MATE, CAMARA, ARMONICA, PELUCHE, CEPILLO)) dar(j, new ItemStack(objeto.get()));
         dar(j, new ItemStack(Sistemas.SEMILLAS_LECHUGA.get(), 2));
         dar(j, new ItemStack(Sistemas.SEMILLAS_TOMATE.get(), 2));
         for (var v : Sistemas.VARIEDADES) dar(j, new ItemStack(v.semillas().get(), 2));
-        j.displayClientMessage(Component.literal("§eEncontrás tu bolso: mate, cámara, armónica, peluche, cepillo y semillas."), false);
     }
 
     private static void dar(ServerPlayer j, ItemStack pila) {
@@ -139,10 +143,13 @@ public final class Rolplay {
         String clave = npc instanceof Personaje p ? p.rol().id : ((Habitante) npc).oficio().id;
         boolean nuevo = Esperas.usar(j, "gesto:" + clave + ":" + (mano.isEmpty() ? "s" : "o"), 600);
         if (mano.isEmpty() && j.isShiftKeyDown()) {
-            responder(j, npc, confianza(j, npc) > 40 ? "Vení acá. ...Listo, ya está, no lo cuentes." : "Hola, Akari. Qué bueno verte en pie.");
+            int honor = com.tercerimpacto.social.Honor.nivel(j);
+            responder(j, npc, honor == 0 ? "...No me saludes." : honor == 1 ? "Ajá. Hola."
+                    : confianza(j, npc) > 40 || honor == 4 ? "Vení acá. ...Listo, ya está, no lo cuentes." : "Hola, Akari. Qué bueno verte en pie.");
             corazones(j, npc);
             if (nuevo) {
                 subir(j, npc, 1);
+                if (Esperas.usar(j, "honor_saludo", 2400)) com.tercerimpacto.social.Honor.sumar(j, 1, "saludaste");
                 Diario.evento(j, "saludo", 1);
             }
         } else if (mano.is(ItemTags.SMALL_FLOWERS)) {
@@ -150,7 +157,10 @@ public final class Rolplay {
             responder(j, npc, npc instanceof Personaje p && p.rol() == Rol.ASUKA ? "¿Una flor? ¡Qué cursi! ...Dámela igual."
                     : "¿Para mí? No veía una de estas desde antes.");
             corazones(j, npc);
-            if (nuevo) subir(j, npc, 3);
+            if (nuevo) {
+                subir(j, npc, 3);
+                com.tercerimpacto.social.Honor.sumar(j, 2, "un gesto amable");
+            }
             Diario.evento(j, "flor", 1);
         } else if (mano.is(MATE.get())) {
             responder(j, npc, "Gracias. Está lavado, pero se agradece.");

@@ -44,7 +44,7 @@ public class ArmaItem extends Item {
         return tipo == Tipo.PISTOLA ? Equipo.BALAS.get() : modo(pila) == 0 ? Equipo.ATURDIDORES.get() : Equipo.PERFORANTES.get();
     }
 
-    static int sacar(ServerPlayer j, Item item, int cuantos) {
+    public static int sacar(ServerPlayer j, Item item, int cuantos) {
         var inv = j.getInventory();
         int van = 0;
         for (int i = 0; i < inv.getContainerSize() && van < cuantos; i++) {

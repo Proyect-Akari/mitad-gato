@@ -41,6 +41,7 @@ public final class Charla {
         // El mensaje sale primero en el chat y después llega la respuesta.
         if (npc != null) ((ServerLevel) j.level()).getServer().execute(() -> {
             com.tercerimpacto.progreso.Diario.evento(j, "hablar", 1);
+            com.tercerimpacto.social.Honor.palabras(j, texto);
             hablar(j, npc, texto);
         });
     }
@@ -127,6 +128,30 @@ public final class Charla {
         String nombre = ((Trabajador) npc).nombreVisible();
         j.displayClientMessage(Component.literal(nombre + ": " + Respuestas.local(texto, nombre, alAzar(100))), false);
         obedecer(npc, j, Ordenes.leer(texto), true);
+    }
+
+    /** Respuesta a un mensaje del celular: con IA si se puede, y si no, corta. */
+    public static void porCelular(ServerPlayer j, com.tercerimpacto.npc.Rol rol, String texto) {
+        var servidor = ((ServerLevel) j.level()).getServer();
+        String corto = rol.nombre.split(" ")[0];
+        Runnable local = () -> com.tercerimpacto.social.Mensajes.recibir(j, rol, Respuestas.local(texto, corto, alAzar(100))
+                .replace("Voy.", "Decímelo en persona.").replace("Dale, me ocupo.", "Decímelo en persona.")
+                .replace("Ahora mismo.", "Decímelo en persona."));
+        Ajustes a = Ajustes.leer();
+        long ahora = System.currentTimeMillis();
+        Personaje p = Registro.buscar(servidor, Registro.de(servidor).ficha(rol).uuid);
+        if (a.clave().isEmpty() || p == null || ahora < ESPERA.getOrDefault(j.getUUID(), 0L)) {
+            local.run();
+            return;
+        }
+        ESPERA.put(j.getUUID(), ahora + 30_000);
+        String papel = papel(j, p) + " Ahora hablan por celular, a distancia: no pongas acciones.";
+        Gemini.pedir(a, papel, List.of(new Gemini.Turno("user", texto))).whenComplete((r, error) -> servidor.execute(() -> {
+            ESPERA.put(j.getUUID(), System.currentTimeMillis() + 3_000);
+            if (j.hasDisconnected()) return;
+            if (error != null || r.estado() != 200 || r.dice().isEmpty()) local.run();
+            else com.tercerimpacto.social.Mensajes.recibir(j, rol, r.dice());
+        }));
     }
 
     private static final Set<String> TAREAS = Set.of("construir", "juntar", "cosechar", "fabricar", "dar", "ir", "atacar", "seguir", "esperar");
@@ -243,6 +268,8 @@ public final class Charla {
                 .append("restos de una unidad gigante; cada sitio tiene una caja negra. El detector de señales los ubica ")
                 .append("(se arma con un componente electrónico y dos lingotes de hierro). Podés mencionarlo si viene al caso.");
         s.append(ACCIONES);
+        s.append(" La reputación de Akari en WILLE es: ").append(com.tercerimpacto.social.Honor.nombre(j))
+                .append("; tratala de acuerdo a eso.");
         Trabajador t = (Trabajador) npc;
         s.append("Tu mochila: ").append(t.encargos().describirMochila())
                 .append(". Ahora estás haciendo: ").append(t.encargos().describirPendiente()).append('.');

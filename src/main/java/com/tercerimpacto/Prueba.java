@@ -130,6 +130,20 @@ final class Prueba {
                     j.getInventory().countItem(com.tercerimpacto.rol.Rolplay.MATE.get()),
                     com.tercerimpacto.progreso.Progreso.ver(j, "diario_dia"));
         }
+        if (ticks == 1491) {
+            com.tercerimpacto.social.Mensajes.orden(j, new com.tercerimpacto.social.ChatPayload(1, "", 1));
+            com.tercerimpacto.social.Mensajes.orden(j, new com.tercerimpacto.social.ChatPayload(2, "hola, ¿cómo estás?", 0));
+            j.getInventory().placeItemBackInInventory(new ItemStack(net.minecraft.world.item.Items.WHEAT, 6));
+            com.tercerimpacto.social.Mensajes.orden(j, new com.tercerimpacto.social.ChatPayload(1, "", 1));
+            int antes = com.tercerimpacto.social.Honor.ver(j);
+            com.tercerimpacto.social.Honor.sumar(j, -5, "prueba");
+            com.tercerimpacto.npc.Trueque.abrir(j, lenador);
+            com.tercerimpacto.npc.Trueque.trato(j, new com.tercerimpacto.npc.TratoPayload(lenador.getId(), 0));
+            LOG.info("CHEQUEO social mate={} honor={}->{} celular={}",
+                    j.getInventory().countItem(com.tercerimpacto.rol.Rolplay.MATE.get()), antes,
+                    com.tercerimpacto.social.Honor.ver(j),
+                    j.getInventory().countItem(Contenido.CELULAR.get()));
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 
@@ -224,6 +238,11 @@ final class Prueba {
             nivel.getEntitiesOfClass(com.tercerimpacto.enemigo.Latigo.class, j.getBoundingBox().inflate(40))
                     .forEach(com.tercerimpacto.enemigo.Enemigo::destellar);
         }
+        if (fase == 400 && nombre.equals("desfile")) {
+            var h = nivel.getEntitiesOfClass(com.tercerimpacto.npc.Habitante.class, j.getBoundingBox().inflate(200));
+            if (!h.isEmpty()) com.tercerimpacto.npc.Trueque.abrir(j, h.get(0));
+        }
+        if (fase == 400 && nombre.equals("aldea")) com.tercerimpacto.social.Mensajes.enviar(j, 1, true);
         if (fase == 100 && nombre.equals("terminal")) {
             com.tercerimpacto.progreso.Terminales.abrir(j, "misiones", j.blockPosition());
         }

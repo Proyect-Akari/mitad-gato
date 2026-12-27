@@ -70,6 +70,7 @@ public final class Diario {
 
     public static void evento(ServerPlayer j, String que, int n) {
         renovar(j);
+        com.tercerimpacto.social.Favores.evento(j, que, n);
         boolean cambio = anotar(j, elegir(j, PRINCIPALES, 1), "dp", que, n, true)
                 | anotar(j, elegir(j, SECUNDARIAS, 2), "ds", que, n, false);
         if (!cambio) return;
@@ -81,6 +82,7 @@ public final class Diario {
                 Progreso.poner(j, "diario_bono", 1);
                 j.displayClientMessage(Component.literal("§6¡Día completo! WILLE lo anota en tu expediente."), false);
                 Progreso.premiar(j, 60, 40);
+                com.tercerimpacto.social.Honor.sumar(j, 3, "día completo");
             }
         }
         enviar(j);
@@ -97,8 +99,12 @@ public final class Diario {
             if (antes + n < t.meta()) continue;
             j.displayClientMessage(Component.literal("§a✔ " + t.texto()
                     + (principal ? " §7(+25 rango, +15 créditos)" : " §7(+25 experiencia)")), false);
-            if (principal) Progreso.premiar(j, 25, 15);
-            else j.giveExperiencePoints(25);
+            if (principal) {
+                Progreso.premiar(j, 25, 15);
+                com.tercerimpacto.social.Honor.sumar(j, 1, "hiciste tu parte");
+            } else {
+                j.giveExperiencePoints(25);
+            }
             j.level().playSound(null, j.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.2F);
         }
         return cambio;
@@ -108,6 +114,7 @@ public final class Diario {
         if (j.isSpectator()) return;
         renovar(j);
         Rolplay.bolso(j);
+        com.tercerimpacto.social.Citas.tick(j);
         if (j.getVehicle() != null && j.getVehicle().getType() == com.tercerimpacto.mueble.Muebles.ASIENTO.get()) {
             evento(j, "sentarse", 1);
         }
@@ -124,6 +131,10 @@ public final class Diario {
         List<String> lineas = new ArrayList<>();
         agregar(j, lineas, elegir(j, PRINCIPALES, 1), "dp", "P");
         agregar(j, lineas, elegir(j, SECUNDARIAS, 2), "ds", "S");
+        lineas.addAll(com.tercerimpacto.social.Citas.lineas(j));
+        lineas.addAll(com.tercerimpacto.social.Favores.lineas(j));
+        lineas.add("H|" + com.tercerimpacto.social.Honor.ver(j) + "|" + com.tercerimpacto.social.Honor.nombre(j));
+        lineas.add("M|" + com.tercerimpacto.social.Mensajes.sinLeer(j) + "|");
         String junto = String.join("\n", lineas);
         // Se reenvía cada tanto por si la pantalla se reinició.
         if (junto.equals(ENVIADO.put(j, junto)) && j.tickCount % 200 != 0) return;

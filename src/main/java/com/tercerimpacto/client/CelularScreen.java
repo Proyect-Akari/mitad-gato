@@ -13,7 +13,7 @@ import com.tercerimpacto.npc.Rol;
 
 /** Pantalla del celular. */
 public class CelularScreen extends Screen {
-    private static final int ANCHO = 256, ALTO = 212;
+    private static final int ANCHO = 256, ALTO = 232;
     private final AbrirCelularPayload datos;
 
     public CelularScreen(AbrirCelularPayload datos) {
@@ -36,6 +36,9 @@ public class CelularScreen extends Screen {
         boton("Suministros", izq() + 10, y, 76, 0, Celular.SUMINISTROS);
         boton("Subir a la nave", izq() + 90, y, 82, 0, Celular.SUBIR);
         boton("Bajar", izq() + 176, y, 70, 0, Celular.BAJAR);
+        addRenderableWidget(Button.builder(Component.literal("✉ Mensajes"), b -> ClientPacketDistributor.sendToServer(
+                new com.tercerimpacto.social.ChatPayload(0, "", com.tercerimpacto.social.ChatPayload.VER)))
+                .bounds(izq() + 10, y + 20, 236, 16).build());
     }
 
     private void boton(String texto, int x, int y, int ancho, int contacto, int accion) {

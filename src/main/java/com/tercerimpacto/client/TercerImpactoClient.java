@@ -54,6 +54,10 @@ public class TercerImpactoClient {
         modBus.addListener(TercerImpactoClient::renderizadores);
         modBus.addListener(Sentidos::registrarHud);
         modBus.addListener(DiarioHud::registrar);
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.social.MensajesPayload.TYPE,
+                (paquete, contexto) -> MensajesScreen.recibir(paquete)));
+        modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.npc.TruequePayload.TYPE,
+                (paquete, contexto) -> Minecraft.getInstance().setScreen(new TruequeScreen(paquete))));
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.progreso.DiarioPayload.TYPE,
                 (paquete, contexto) -> DiarioHud.lineas = paquete.lineas()));
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(

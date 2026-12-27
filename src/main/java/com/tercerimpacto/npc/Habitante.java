@@ -164,9 +164,16 @@ public class Habitante extends PathfinderMob implements Trabajador {
             if (com.tercerimpacto.rol.Rolplay.semillas(j, this) || com.tercerimpacto.rol.Rolplay.gesto(j, this)) {
                 return InteractionResult.SUCCESS;
             }
-            j.displayClientMessage(Component.literal("§7" + Trueque.describir(oficio())), false);
+            int honor = com.tercerimpacto.social.Honor.nivel(j);
+            if (honor == 0) {
+                j.displayClientMessage(Component.literal(oficio().nombre + ": No tengo nada para vos."), false);
+                return InteractionResult.SUCCESS;
+            }
             String[] frases = oficio().frases;
-            j.displayClientMessage(Component.literal(oficio().nombre + ": " + frases[getRandom().nextInt(frases.length)]), false);
+            String frase = honor == 1 ? "Te estoy mirando. Que sea rápido."
+                    : honor == 4 ? "¡Akari! Para vos siempre hay algo." : frases[getRandom().nextInt(frases.length)];
+            j.displayClientMessage(Component.literal(oficio().nombre + ": " + frase), false);
+            Trueque.abrir(j, this);
         }
         return InteractionResult.SUCCESS;
     }
@@ -180,6 +187,7 @@ public class Habitante extends PathfinderMob implements Trabajador {
                 return true;
             }
             j.displayClientMessage(Component.literal(oficio().nombre + ": ¡Eh! ¿Qué te pasa?"), false);
+            if (com.tercerimpacto.dialogo.Esperas.usar(j, "golpe", 100)) com.tercerimpacto.social.Honor.sumar(j, -5, "golpeaste a alguien");
             return false;
         }
         return super.hurtServer(nivel, fuente, cantidad);
