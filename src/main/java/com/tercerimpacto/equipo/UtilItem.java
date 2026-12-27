@@ -49,7 +49,11 @@ public class UtilItem extends Item {
                 espera = 200;
             }
             case VENDA, PARCHE -> {
-                if (j.getHealth() >= j.getMaxHealth()) {
+                boolean curo = tipo == Tipo.VENDA
+                        ? com.tercerimpacto.supervivencia.Cuerpo.curar(j, com.tercerimpacto.supervivencia.Cuerpo.Herida.CORTE)
+                        : com.tercerimpacto.supervivencia.Cuerpo.curar(j, com.tercerimpacto.supervivencia.Cuerpo.Herida.QUEMADURA,
+                                com.tercerimpacto.supervivencia.Cuerpo.Herida.MORETON);
+                if (!curo && j.getHealth() >= j.getMaxHealth()) {
                     j.displayClientMessage(Component.literal("No tenés heridas."), true);
                     return InteractionResult.SUCCESS;
                 }

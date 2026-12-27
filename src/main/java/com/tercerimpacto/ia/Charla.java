@@ -154,6 +154,13 @@ public final class Charla {
         }));
     }
 
+    /** Para /ark debug_ai. Nunca muestra la clave. */
+    public static String estado() {
+        Ajustes a = Ajustes.leer();
+        return "clave " + (a.clave().isEmpty() ? "no cargada" : "cargada") + " · modelo " + a.modelo()
+                + " · autonomía " + (a.autonomia() ? "sí" : "no") + " cada " + a.intervalo() + " s · archivo " + Ajustes.archivo().toAbsolutePath();
+    }
+
     private static final Set<String> TAREAS = Set.of("construir", "juntar", "cosechar", "fabricar", "dar", "ir", "atacar", "seguir", "esperar");
 
     /** Convierte lo que decidió el modelo en pendientes; lo que no está en la lista se ignora. */

@@ -154,6 +154,27 @@ final class Prueba {
             LOG.info("CHEQUEO alertas armadas={} caldo={}", armadas,
                     j.getInventory().countItem(com.tercerimpacto.sistemas.Sistemas.CALDO.get()));
         }
+        if (ticks == 1487) {
+            var cuerpo = com.tercerimpacto.supervivencia.Cuerpo.Herida.CORTE;
+            com.tercerimpacto.progreso.Progreso.poner(j, cuerpo.clave(), 1);
+            boolean curo = com.tercerimpacto.supervivencia.Cuerpo.curar(j, cuerpo);
+            com.tercerimpacto.supervivencia.Clima.forzar(nivel, com.tercerimpacto.supervivencia.Clima.Tipo.TORMENTA);
+            com.tercerimpacto.supervivencia.Clima.tick(j);
+            com.tercerimpacto.supervivencia.Cuerpo.tick(j);
+            com.tercerimpacto.supervivencia.Sueno.pesadilla(j);
+            BlockPos p = j.blockPosition().offset(1, 0, 0);
+            var antes = nivel.getBlockState(p);
+            nivel.setBlockAndUpdate(p, Contenido.CHATARRA.get().defaultBlockState());
+            com.tercerimpacto.supervivencia.Reciclaje.empezar(j, p);
+            com.tercerimpacto.supervivencia.Reciclaje.resolver(j, true);
+            boolean desarmado = nivel.getBlockState(p).isAir();
+            nivel.setBlockAndUpdate(p, antes);
+            nivel.getServer().getCommands().performPrefixedCommand(j.createCommandSourceStack(), "ark set_trust asuka 30");
+            nivel.getServer().getCommands().performPrefixedCommand(j.createCommandSourceStack(), "ark debug_ai");
+            com.tercerimpacto.supervivencia.Clima.forzar(nivel, com.tercerimpacto.supervivencia.Clima.Tipo.DESPEJADO);
+            j.removeAllEffects();
+            LOG.info("CHEQUEO cuerpo curo={} desarmado={} clima=ok", curo, desarmado);
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

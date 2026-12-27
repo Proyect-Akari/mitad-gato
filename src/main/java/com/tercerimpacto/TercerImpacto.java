@@ -39,6 +39,12 @@ public class TercerImpacto {
         com.tercerimpacto.social.Mensajes.cargar();
         modBus.addListener(com.tercerimpacto.social.Mensajes::registrarPaquetes);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.social.Citas::comio);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Cuerpo::golpe);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Cuerpo::comio);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Sueno::tick);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Sueno::despertar);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Reciclaje::usar);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Comandos::registrar);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::sembrar);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::cosechar);

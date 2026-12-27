@@ -60,6 +60,10 @@ public final class Terminales {
     }
 
     private static void ordenar(ServerPlayer j, OrdenTerminalPayload p) {
+        if (p.terminal().equals("precision")) {
+            com.tercerimpacto.supervivencia.Reciclaje.resolver(j, p.valor() == 1);
+            return;
+        }
         if (p.terminal().equals("teclado")) {
             com.tercerimpacto.sistemas.PuertaBlindadaBlock.marcar(j, p.accion(), p.valor());
             return;
