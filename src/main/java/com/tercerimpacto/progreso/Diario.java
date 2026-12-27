@@ -73,6 +73,7 @@ public final class Diario {
         if (que.equals("ducha")) com.tercerimpacto.supervivencia.Cuerpo.lavarse(j);
         com.tercerimpacto.social.Favores.evento(j, que, n);
         com.tercerimpacto.social.Alertas.evento(j, que, n);
+        com.tercerimpacto.social.Contratos.evento(j, que, n);
         boolean cambio = anotar(j, elegir(j, PRINCIPALES, 1), "dp", que, n, true)
                 | anotar(j, elegir(j, SECUNDARIAS, 2), "ds", que, n, false);
         if (!cambio) return;
@@ -118,6 +119,7 @@ public final class Diario {
         Rolplay.bolso(j);
         com.tercerimpacto.social.Citas.tick(j);
         com.tercerimpacto.social.Alertas.tick(j);
+        com.tercerimpacto.social.Contratos.tick(j);
         com.tercerimpacto.supervivencia.Cuerpo.tick(j);
         com.tercerimpacto.supervivencia.Clima.tick(j);
         if (j.getVehicle() != null && j.getVehicle().getType() == com.tercerimpacto.mueble.Muebles.ASIENTO.get()) {
@@ -135,6 +137,7 @@ public final class Diario {
     private static void enviar(ServerPlayer j) {
         List<String> lineas = new ArrayList<>();
         lineas.addAll(com.tercerimpacto.social.Alertas.lineas(j));
+        lineas.addAll(com.tercerimpacto.social.Contratos.lineas(j));
         lineas.addAll(com.tercerimpacto.supervivencia.Cuerpo.lineas(j));
         agregar(j, lineas, elegir(j, PRINCIPALES, 1), "dp", "P");
         agregar(j, lineas, elegir(j, SECUNDARIAS, 2), "ds", "S");

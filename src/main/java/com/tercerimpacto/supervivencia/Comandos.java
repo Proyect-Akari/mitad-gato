@@ -57,6 +57,10 @@ public final class Comandos {
                 }))
                 .then(numero("event", Alertas.cuantas() - 1, (j, n) -> Alertas.empezar(j, n) ? "evento " + n
                         : "no se pudo (falta el objeto o no hay terreno)"))
+                .then(numero("contract", com.tercerimpacto.social.Contratos.cuantos() - 1, (j, n) -> {
+                    com.tercerimpacto.social.Contratos.empezar(j, n);
+                    return "contrato " + n;
+                }))
                 .then(numero("surprise", Momentos.CUANTOS - 1, (j, n) -> {
                     Momentos.ocurrir(j, n);
                     return "sorpresa " + n;
@@ -85,6 +89,19 @@ public final class Comandos {
                     }, IntegerArgumentType.getInteger(c, "n")))));
         }
         e.getDispatcher().register(ark.then(confianza));
+        e.getDispatcher().register(Commands.literal("contrato")
+                .executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.social.Contratos.pedir(j);
+                    return "contratos nivel " + com.tercerimpacto.social.Contratos.nivel(j);
+                }, 0))
+                .then(Commands.literal("abandonar").executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.social.Contratos.abandonar(j);
+                    return "contrato abandonado";
+                }, 0)))
+                .then(Commands.literal("registros").executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.social.Contratos.leer(j);
+                    return "registros";
+                }, 0))));
     }
 
     private Comandos() { }

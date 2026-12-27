@@ -53,6 +53,7 @@ public final class DiarioHud {
                     g.drawString(mc.font, switch (tipo) {
                         case "A" -> "§c¡Evento!";
                         case "B" -> "§cCuerpo";
+                        case "K" -> "§bContrato";
                         case "P" -> "§6Principales";
                         case "S" -> "§bSecundarias";
                         case "C" -> "§dCon horario";

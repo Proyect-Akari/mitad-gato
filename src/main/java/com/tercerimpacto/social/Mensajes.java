@@ -75,6 +75,14 @@ public final class Mensajes {
             if (texto.length() > 200) texto = texto.substring(0, 200);
             anotar(j, rol, "yo", texto);
             Honor.palabras(j, texto);
+            String pedido = texto.toLowerCase(java.util.Locale.ROOT);
+            if (pedido.equals("contrato") || pedido.equals("abandonar") || pedido.equals("registros")) {
+                if (pedido.equals("contrato")) Contratos.pedir(j);
+                else if (pedido.equals("abandonar")) Contratos.abandonar(j);
+                else Contratos.leer(j);
+                enviar(j, p.contacto(), false);
+                return;
+            }
             com.tercerimpacto.progreso.Diario.evento(j, "hablar", 1);
             com.tercerimpacto.ia.Charla.porCelular(j, rol, texto);
         }

@@ -175,6 +175,15 @@ final class Prueba {
             j.removeAllEffects();
             LOG.info("CHEQUEO cuerpo curo={} desarmado={} clima=ok", curo, desarmado);
         }
+        if (ticks == 1486) {
+            com.tercerimpacto.social.Contratos.empezar(j, 0);
+            com.tercerimpacto.social.Contratos.evento(j, "cosechar", 50);
+            for (int i = 1; i < com.tercerimpacto.social.Contratos.cuantos(); i++) com.tercerimpacto.social.Contratos.empezar(j, i);
+            com.tercerimpacto.social.Contratos.tick(j);
+            LOG.info("CHEQUEO contratos total={} lineas={}", com.tercerimpacto.progreso.Progreso.ver(j, "con_total"),
+                    com.tercerimpacto.social.Contratos.lineas(j));
+            com.tercerimpacto.social.Contratos.abandonar(j);
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 
