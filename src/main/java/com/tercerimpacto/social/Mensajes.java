@@ -83,6 +83,11 @@ public final class Mensajes {
             anotar(j, rol, "yo", texto);
             Honor.palabras(j, texto);
             String pedido = texto.toLowerCase(java.util.Locale.ROOT);
+            if (pedido.equals("expediente")) {
+                Secreto.ver(j);
+                enviar(j, p.contacto(), false);
+                return;
+            }
             if (pedido.startsWith("permiso")) {
                 Accesos.pedir(j, rol);
                 enviar(j, p.contacto(), false);

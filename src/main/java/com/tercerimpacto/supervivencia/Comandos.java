@@ -93,6 +93,10 @@ public final class Comandos {
                     }, IntegerArgumentType.getInteger(c, "n")))));
         }
         e.getDispatcher().register(ark.then(confianza));
+        e.getDispatcher().register(Commands.literal("expediente").executes(c -> correr(c, (j, n) -> {
+            com.tercerimpacto.social.Secreto.ver(j);
+            return "expediente";
+        }, 0)));
         e.getDispatcher().register(Commands.literal("album").executes(c -> correr(c, (j, n) -> {
             com.tercerimpacto.social.Archivo.album(j);
             return "álbum";

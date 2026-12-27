@@ -51,5 +51,20 @@ public final class Zonas {
         return null;
     }
 
+    /** El tipo de sala del arca en ese punto, o null. */
+    public static String tipo(ServerLevel nivel, BlockPos pos) {
+        var centro = Sitio.centro(nivel);
+        int h = pos.getY() - Nave.ALTURA;
+        if (centro.isEmpty() || h < 0 || h > 5 * Nave.CUBIERTA) return null;
+        return Interior.tipoEn(pos.getX() - centro.get().getX(), Math.floorDiv(h, Nave.CUBIERTA),
+                pos.getZ() - centro.get().getZ());
+    }
+
+    /** Número de cubierta (como en los carteles) donde hay una sala de ese tipo. */
+    public static int cubierta(String tipo) {
+        int[] donde = Interior.ubicar(tipo);
+        return donde == null ? 0 : 5 - donde[1];
+    }
+
     private Zonas() { }
 }

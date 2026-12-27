@@ -56,11 +56,15 @@ public class Habitante extends PathfinderMob implements Trabajador {
                 .add(Attributes.FOLLOW_RANGE, 56.0);
     }
 
+    private static final String[] NOMBRES = {"Aoi", "Bruno", "Kenji", "Lucía", "Midori", "Ramiro", "Sakura", "Tadeo",
+            "Hana", "Julián", "Ren", "Carmen", "Daichi", "Elena", "Yui", "Mateo", "Noa", "Pilar", "Sora", "Iván", "Emi",
+            "Lautaro", "Koji", "Abril", "Mei"};
+
     public void asignar(Oficio oficio, BlockPos casa, int puesto) {
         entityData.set(OFICIO, oficio.ordinal());
         this.casa = casa;
         this.puesto = puesto;
-        setCustomName(Component.literal(oficio.nombre));
+        setCustomName(Component.literal(puesto < 0 ? oficio.nombre : NOMBRES[puesto % NOMBRES.length] + " · " + oficio.nombre));
     }
 
     public Oficio oficio() {

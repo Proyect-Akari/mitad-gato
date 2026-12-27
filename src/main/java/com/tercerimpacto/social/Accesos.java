@@ -165,6 +165,15 @@ public final class Accesos {
         }
     }
 
+    private static final int LIMITE = 5;
+
+    /** El ojo: cuánto falta para que te atrapen. Solo en zonas sin permiso. */
+    private static void medidor(ServerPlayer j, int s, boolean miran) {
+        String color = s >= 4 ? "§c" : s >= 2 ? "§6" : s >= 1 ? "§e" : "§a";
+        j.displayClientMessage(Component.literal(color + (miran ? "👁 te ven " : "◡ oculta ")
+                + "▮".repeat(s) + "§8" + "▯".repeat(LIMITE - s)), true);
+    }
+
     private static void vigilancia(ServerPlayer j, ServerLevel nivel) {
         Area a = Zonas.en(nivel, j.blockPosition());
         if (a == null || a == Area.PROPIA || permitido(j, a)) {
@@ -177,11 +186,13 @@ public final class Accesos {
                         && m.distanceTo(j) < (j.isShiftKeyDown() ? 6 : 12)).isEmpty();
         if (!visto) {
             SOSPECHA.computeIfPresent(j, (k, v) -> v > 1 ? v - 1 : null);
+            medidor(j, SOSPECHA.getOrDefault(j, 0), false);
             return;
         }
         int s = SOSPECHA.merge(j, 1, Integer::sum);
         if (s == 1) j.displayClientMessage(Component.literal("§eGuardia: ¿Quién anda ahí? §7Escondete."), false);
-        if (s < 4) return;
+        medidor(j, Math.min(s, LIMITE), true);
+        if (s < LIMITE) return;
         SOSPECHA.remove(j);
         var c = Sitio.centro(nivel).orElseThrow();
         for (Area x : Area.values()) {

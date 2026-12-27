@@ -253,6 +253,14 @@ final class Prueba {
             j.setGameMode(modo);
             j.teleportTo(antes.x, antes.y, antes.z);
             LOG.info("CHEQUEO accesos puertas={} cerradas={} rejillas={}", puertas, cerradas, rejillas);
+            StringBuilder salas = new StringBuilder();
+            for (String sala : new String[] {"registro", "farmacia", "laboratorio", "misato", "pilotos", "comunicaciones", "puente"}) {
+                salas.append(sala).append('=').append(com.tercerimpacto.mundo.Zonas.cubierta(sala)).append(' ');
+            }
+            com.tercerimpacto.progreso.Progreso.poner(j, "tarjeta_dada", 1);
+            for (int i = 0; i < 7; i++) com.tercerimpacto.social.Secreto.hallar(j);
+            LOG.info("CHEQUEO secreto paso={} {}", com.tercerimpacto.progreso.Progreso.ver(j, "secreto"), salas);
+            com.tercerimpacto.progreso.Progreso.poner(j, "secreto", 0);
         }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }

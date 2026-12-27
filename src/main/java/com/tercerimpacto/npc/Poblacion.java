@@ -73,6 +73,84 @@ public class Poblacion extends SavedData {
             new Puesto(PESCADOR, 46, 0, 26),
             new Puesto(COCINERA, 12, 0, -20),
             new Puesto(ALMACENERO, 30, 0, 22),
+            new Puesto(SOLDADO, -335, AIRE + 0 * C, -11),
+            new Puesto(SOLDADO, -265, AIRE + 0 * C, 11),
+            new Puesto(SOLDADO, -195, AIRE + 0 * C, -11),
+            new Puesto(SOLDADO, -125, AIRE + 0 * C, 11),
+            new Puesto(SOLDADO, -55, AIRE + 0 * C, -11),
+            new Puesto(SOLDADO, 15, AIRE + 0 * C, 11),
+            new Puesto(SOLDADO, 85, AIRE + 0 * C, -11),
+            new Puesto(SOLDADO, 155, AIRE + 0 * C, 11),
+            new Puesto(SOLDADO, 225, AIRE + 0 * C, -11),
+            new Puesto(SOLDADO, -324, AIRE + 1 * C, -11),
+            new Puesto(SOLDADO, -254, AIRE + 1 * C, 11),
+            new Puesto(SOLDADO, -184, AIRE + 1 * C, -11),
+            new Puesto(SOLDADO, -114, AIRE + 1 * C, 11),
+            new Puesto(SOLDADO, -44, AIRE + 1 * C, -11),
+            new Puesto(SOLDADO, 26, AIRE + 1 * C, 11),
+            new Puesto(SOLDADO, 96, AIRE + 1 * C, -11),
+            new Puesto(SOLDADO, 166, AIRE + 1 * C, 11),
+            new Puesto(SOLDADO, 236, AIRE + 1 * C, -11),
+            new Puesto(SOLDADO, -313, AIRE + 2 * C, -11),
+            new Puesto(SOLDADO, -243, AIRE + 2 * C, 11),
+            new Puesto(SOLDADO, -173, AIRE + 2 * C, -11),
+            new Puesto(SOLDADO, -103, AIRE + 2 * C, 11),
+            new Puesto(SOLDADO, -33, AIRE + 2 * C, -11),
+            new Puesto(SOLDADO, 37, AIRE + 2 * C, 11),
+            new Puesto(SOLDADO, 107, AIRE + 2 * C, -11),
+            new Puesto(SOLDADO, 177, AIRE + 2 * C, 11),
+            new Puesto(SOLDADO, 247, AIRE + 2 * C, -11),
+            new Puesto(SOLDADO, -302, AIRE + 3 * C, -11),
+            new Puesto(SOLDADO, -232, AIRE + 3 * C, 11),
+            new Puesto(SOLDADO, -162, AIRE + 3 * C, -11),
+            new Puesto(SOLDADO, -92, AIRE + 3 * C, 11),
+            new Puesto(SOLDADO, -22, AIRE + 3 * C, -11),
+            new Puesto(SOLDADO, 48, AIRE + 3 * C, 11),
+            new Puesto(SOLDADO, 118, AIRE + 3 * C, -11),
+            new Puesto(SOLDADO, 188, AIRE + 3 * C, 11),
+            new Puesto(SOLDADO, -291, AIRE + 4 * C, -11),
+            new Puesto(SOLDADO, -221, AIRE + 4 * C, 11),
+            new Puesto(SOLDADO, -151, AIRE + 4 * C, -11),
+            new Puesto(SOLDADO, -81, AIRE + 4 * C, 11),
+            new Puesto(SOLDADO, -11, AIRE + 4 * C, -11),
+            new Puesto(SOLDADO, 59, AIRE + 4 * C, 11),
+            new Puesto(SOLDADO, 129, AIRE + 4 * C, -11),
+            new Puesto(SOLDADO, 199, AIRE + 4 * C, 11),
+            new Puesto(TECNICO, -310, AIRE + 0 * C, 11),
+            new Puesto(OPERADORA, -205, AIRE + 0 * C, -11),
+            new Puesto(MECANICO, -100, AIRE + 0 * C, 11),
+            new Puesto(MEDICA, 5, AIRE + 0 * C, -11),
+            new Puesto(COCINERA, 110, AIRE + 0 * C, 11),
+            new Puesto(ALMACENERO, 215, AIRE + 0 * C, -11),
+            new Puesto(AGRICULTORA, -293, AIRE + 1 * C, 11),
+            new Puesto(TECNICO, -188, AIRE + 1 * C, -11),
+            new Puesto(OPERADORA, -83, AIRE + 1 * C, 11),
+            new Puesto(MECANICO, 22, AIRE + 1 * C, -11),
+            new Puesto(MEDICA, 127, AIRE + 1 * C, 11),
+            new Puesto(COCINERA, 232, AIRE + 1 * C, -11),
+            new Puesto(ALMACENERO, -276, AIRE + 2 * C, 11),
+            new Puesto(AGRICULTORA, -171, AIRE + 2 * C, -11),
+            new Puesto(TECNICO, -66, AIRE + 2 * C, 11),
+            new Puesto(OPERADORA, 39, AIRE + 2 * C, -11),
+            new Puesto(MECANICO, 144, AIRE + 2 * C, 11),
+            new Puesto(MEDICA, -259, AIRE + 3 * C, 11),
+            new Puesto(COCINERA, -154, AIRE + 3 * C, -11),
+            new Puesto(ALMACENERO, -49, AIRE + 3 * C, 11),
+            new Puesto(AGRICULTORA, 56, AIRE + 3 * C, -11),
+            new Puesto(TECNICO, 161, AIRE + 3 * C, 11),
+            new Puesto(OPERADORA, -242, AIRE + 4 * C, 11),
+            new Puesto(MECANICO, -137, AIRE + 4 * C, -11),
+            new Puesto(MEDICA, -32, AIRE + 4 * C, 11),
+            new Puesto(COCINERA, 73, AIRE + 4 * C, -11),
+            new Puesto(ALMACENERO, 178, AIRE + 4 * C, 11),
+            new Puesto(SOLDADO, 33, 0, 12),
+            new Puesto(SOLDADO, -33, 0, 12),
+            new Puesto(SOLDADO, -33, 0, -12),
+            new Puesto(SOLDADO, 10, 0, 24),
+            new Puesto(AGRICULTORA, -10, 0, 30),
+            new Puesto(MECANICO, 30, 0, -30),
+            new Puesto(LENADOR, -30, 0, -30),
+            new Puesto(COCINERA, 8, 0, 16),
     };
 
     private static final SavedDataType<Poblacion> TIPO = new SavedDataType<>("tercerimpacto_habitantes",
@@ -105,9 +183,6 @@ public class Poblacion extends SavedData {
         var centro = Sitio.centro(nivel);
         if (centro.isEmpty()) return;
         BlockPos c = centro.get();
-        boolean cerca = nivel.players().stream()
-                .anyMatch(j -> Math.abs(j.getX() - c.getX()) < 160 && Math.abs(j.getZ() - c.getZ()) < 160);
-        if (!cerca) return;
         Poblacion poblacion = de(evento.getServer());
         for (int i = 0; i < PUESTOS.length; i++) {
             long cuando = poblacion.estado.getOrDefault(Integer.toString(i), 0L);
@@ -116,7 +191,9 @@ public class Poblacion extends SavedData {
             BlockPos pos = p.h() >= AIRE
                     ? new BlockPos(c.getX() + p.u(), Nave.ALTURA + p.h() - AIRE + 1, c.getZ() + p.v())
                     : c.offset(p.u(), 0, p.v());
-            if (!nivel.isPositionEntityTicking(pos)) continue;
+            // Cerca de este puesto, no del centro: el arca mide casi mil bloques.
+            if (nivel.players().stream().noneMatch(j -> Math.abs(j.getX() - pos.getX()) < 96
+                    && Math.abs(j.getZ() - pos.getZ()) < 96) || !nivel.isPositionEntityTicking(pos)) continue;
             Habitante h = Contenido.HABITANTE.get().create(nivel, EntitySpawnReason.EVENT);
             if (h == null) continue;
             h.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, nivel.getRandom().nextFloat() * 360, 0);
