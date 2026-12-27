@@ -188,6 +188,13 @@ final class Prueba {
             com.tercerimpacto.mundo.Obras.ver(j);
             var modo = j.gameMode.getGameModeForPlayer();
             j.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            var sitio = com.tercerimpacto.mundo.Sitio.centro(nivel);
+            LOG.info("CHEQUEO sitio {}", sitio);
+            sitio.ifPresent(c -> {
+                for (int u = -88; u <= 88; u += 8) {
+                    for (int v = -56; v <= 56; v += 8) nivel.getChunk(c.offset(u, 0, v));
+                }
+            });
             for (int i = 0; i < 5; i++) com.tercerimpacto.mundo.Obras.entregar(j);
             j.setGameMode(modo);
             BlockPos g = j.blockPosition().offset(0, 8, 0);
