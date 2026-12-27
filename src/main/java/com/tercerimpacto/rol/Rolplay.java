@@ -100,6 +100,7 @@ public final class Rolplay {
                 vapor(j, ParticleTypes.END_ROD, 12);
                 if (!salen.isEmpty()) comentar(j, "¡Avisá antes! Salí con los ojos cerrados.");
                 Diario.evento(j, "foto", 1);
+                com.tercerimpacto.social.Archivo.foto(j);
             }
             case ARMONICA -> {
                 if (TOCANDO.containsKey(j)) return;

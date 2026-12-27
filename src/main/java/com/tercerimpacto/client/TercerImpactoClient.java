@@ -54,6 +54,7 @@ public class TercerImpactoClient {
         modBus.addListener(TercerImpactoClient::renderizadores);
         modBus.addListener(Sentidos::registrarHud);
         modBus.addListener(DiarioHud::registrar);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(TercerImpactoClient::menu);
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.social.MensajesPayload.TYPE,
                 (paquete, contexto) -> MensajesScreen.recibir(paquete)));
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.npc.TruequePayload.TYPE,
@@ -146,5 +147,15 @@ public class TercerImpactoClient {
                         avatar.skin = PlayerSkin.insecure(avatar.skin.model() == PlayerModelType.SLIM ? AKARI_FINA : AKARI, avatar.skin.cape(), avatar.skin.elytra(), avatar.skin.model());
                     }
                 });
+    }
+
+    /** Sello del mod sobre el menú principal. */
+    private static void menu(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) {
+        if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen)) return;
+        var g = e.getGuiGraphics();
+        var letra = net.minecraft.client.Minecraft.getInstance().font;
+        g.fill(0, 0, e.getScreen().width, 3, 0xFF8A1020);
+        g.drawString(letra, "TERCER IMPACTO", 6, 8, 0xFFFF4040);
+        g.drawString(letra, "14 años después", 6, 19, 0xFFFFB454);
     }
 }

@@ -22,6 +22,26 @@ public abstract class Angel extends Volador {
         xpReward = 80;
     }
 
+    /** Según dónde pegue: la máscara recibe más; las patas lo frenan. */
+    @Override
+    public boolean hurtServer(ServerLevel nivel, net.minecraft.world.damagesource.DamageSource fuente, float cantidad) {
+        if (fuente.getEntity() instanceof ServerPlayer j && fuente.getDirectEntity() != null) {
+            var directo = fuente.getDirectEntity();
+            double y = directo == j ? getBoundingBox().inflate(0.3)
+                    .clip(j.getEyePosition(), j.getEyePosition().add(j.getLookAngle().scale(8)))
+                    .map(v -> v.y).orElse(getY() + getBbHeight() / 2) : directo.getY();
+            double alto = (y - getY()) / getBbHeight();
+            if (alto > 0.66) {
+                cantidad *= 1.4F;
+                j.displayClientMessage(Component.literal("§cGolpe a la máscara."), true);
+            } else if (alto < 0.33) {
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 80, 2));
+                j.displayClientMessage(Component.literal("§eLe fallan los apoyos."), true);
+            }
+        }
+        return super.hurtServer(nivel, fuente, cantidad);
+    }
+
     @Override
     protected void customServerAiStep(ServerLevel nivel) {
         super.customServerAiStep(nivel);

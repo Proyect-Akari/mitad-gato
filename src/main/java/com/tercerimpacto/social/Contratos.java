@@ -117,7 +117,7 @@ public final class Contratos {
         Tipo t = actual(j);
         if (t == null) {
             // Uno nuevo cada cinco minutos de calma.
-            if (!j.isCreative() && ESPERA.merge(j, 1, Integer::sum) >= 300) {
+            if (!j.isCreative() && ESPERA.merge(j, 1, Integer::sum) >= com.tercerimpacto.Ajustes.MINUTOS_CONTRATO.get() * 60) {
                 ESPERA.put(j, 0);
                 pedir(j);
             }

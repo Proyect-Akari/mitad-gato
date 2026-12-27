@@ -34,6 +34,7 @@ public final class Clima {
     }
 
     public static Tipo actual(ServerLevel nivel) {
+        if (!com.tercerimpacto.Ajustes.CLIMA.get()) return Tipo.DESPEJADO;
         if (nivel.getGameTime() < forzadoHasta && forzadoHasta - nivel.getGameTime() <= 2400) return forzado;
         long total = nivel.getDayTime();
         Random azar = new Random(nivel.getSeed() ^ (total / 24000) * 92821L);

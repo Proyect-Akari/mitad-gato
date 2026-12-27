@@ -30,6 +30,7 @@ public final class Reciclaje {
 
     private static boolean desarmable(ServerLevel nivel, BlockPos pos) {
         var id = BuiltInRegistries.BLOCK.getKey(nivel.getBlockState(pos).getBlock());
+        if (nivel.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.DoorBlock) return true;
         return id.getNamespace().equals(TercerImpacto.MOD_ID) && DESARMABLES.contains(id.getPath());
     }
 
@@ -55,6 +56,13 @@ public final class Reciclaje {
             nivel.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.0F, 1.6F);
             Ruido.emitir(nivel, j, 24);
             j.displayClientMessage(Component.literal("§cChasquido metálico. Eso se oyó lejos."), false);
+            return;
+        }
+        var estado = nivel.getBlockState(pos);
+        if (estado.getBlock() instanceof net.minecraft.world.level.block.DoorBlock puerta) {
+            puerta.setOpen(j, nivel, estado, pos, true);
+            nivel.scheduleTick(pos, puerta, 80);
+            j.displayClientMessage(Component.literal("§aLa cerradura cede."), true);
             return;
         }
         nivel.destroyBlock(pos, false);

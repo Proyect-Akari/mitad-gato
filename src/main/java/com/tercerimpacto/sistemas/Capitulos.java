@@ -29,6 +29,7 @@ public final class Capitulos {
         if (!cumplido) return;
         Progreso.poner(j, "capitulo", c + 1);
         Progreso.premiar(j, 100, 80);
+        com.tercerimpacto.social.Archivo.respaldar(j, c + 1);
         j.displayClientMessage(Component.literal("§6" + NOMBRES[c + 1]), false);
         j.displayClientMessage(Component.literal("§7" + METAS[c + 1]), false);
     }

@@ -31,7 +31,13 @@ public class TercerImpacto {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    public TercerImpacto(IEventBus modBus) {
+    public TercerImpacto(IEventBus modBus, net.neoforged.fml.ModContainer contenedor) {
+        contenedor.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Ajustes.SPEC);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sigilo.Sigilo::golpe);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sigilo.Sigilo::desarmar);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sigilo.Sigilo::volver);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sigilo.Sigilo::tick);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.social.Radio::usar);
         com.tercerimpacto.enemigo.Enemigos.cargar();
         com.tercerimpacto.equipo.Equipo.cargar();
         com.tercerimpacto.sistemas.Sistemas.cargar();

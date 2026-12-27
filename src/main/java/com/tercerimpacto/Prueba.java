@@ -200,6 +200,20 @@ final class Prueba {
             LOG.info("CHEQUEO aldea obras={} focos={} luz={}", com.tercerimpacto.mundo.Obras.nivel(j), focos, luz);
             com.tercerimpacto.progreso.Progreso.poner(j, "obras", 0);
         }
+        if (ticks == 1484) {
+            var guardia = Contenido.HABITANTE.get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            guardia.snapTo(j.getX() + 1, j.getY(), j.getZ(), 0, 0);
+            guardia.asignar(com.tercerimpacto.npc.Oficio.SOLDADO, j.blockPosition(), -1);
+            nivel.addFreshEntity(guardia);
+            com.tercerimpacto.sigilo.Sigilo.noquear(j, guardia);
+            boolean ko = guardia.isNoAi();
+            guardia.discard();
+            com.tercerimpacto.social.Radio.sintonizar(j);
+            com.tercerimpacto.social.Archivo.foto(j);
+            com.tercerimpacto.social.Archivo.expedientes(j);
+            com.tercerimpacto.social.Archivo.respaldar(j, 9);
+            LOG.info("CHEQUEO sigilo ko={} album={}", ko, com.tercerimpacto.progreso.Progreso.ver(j, "alb_total"));
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

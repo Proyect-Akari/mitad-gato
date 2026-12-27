@@ -43,7 +43,7 @@ public final class Cuerpo {
 
     /** Modo narrativo: sin heridas ni frío. */
     private static boolean suave(ServerPlayer j) {
-        return Progreso.ver(j, "modo_narrativo") == 1 || j.isCreative() || j.isSpectator();
+        return !com.tercerimpacto.Ajustes.REALISMO_DURO.get() || Progreso.ver(j, "modo_narrativo") == 1 || j.isCreative() || j.isSpectator();
     }
 
     public static void herir(ServerPlayer j, Herida h) {

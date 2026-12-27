@@ -61,6 +61,10 @@ public final class Comandos {
                     com.tercerimpacto.social.Contratos.empezar(j, n);
                     return "contrato " + n;
                 }))
+                .then(Commands.literal("radio").executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.social.Radio.sintonizar(j);
+                    return "onda corta";
+                }, 0)))
                 .then(numero("surprise", Momentos.CUANTOS - 1, (j, n) -> {
                     Momentos.ocurrir(j, n);
                     return "sorpresa " + n;
@@ -89,6 +93,14 @@ public final class Comandos {
                     }, IntegerArgumentType.getInteger(c, "n")))));
         }
         e.getDispatcher().register(ark.then(confianza));
+        e.getDispatcher().register(Commands.literal("album").executes(c -> correr(c, (j, n) -> {
+            com.tercerimpacto.social.Archivo.album(j);
+            return "álbum";
+        }, 0)));
+        e.getDispatcher().register(Commands.literal("expedientes").executes(c -> correr(c, (j, n) -> {
+            com.tercerimpacto.social.Archivo.expedientes(j);
+            return "expedientes";
+        }, 0)));
         e.getDispatcher().register(Commands.literal("aldea")
                 .executes(c -> correr(c, (j, n) -> {
                     com.tercerimpacto.mundo.Obras.ver(j);
