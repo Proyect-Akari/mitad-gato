@@ -117,7 +117,7 @@
  "block.tercerimpacto.lavabo": "Lavabo",
  "block.tercerimpacto.lavadora": "Lavadora",
  "block.tercerimpacto.servidor": "Servidor MAGNUS",
- "block.tercerimpacto.generador": "Generador portátil",
+ "block.tercerimpacto.generador": "Generador auxiliar",
  "block.tercerimpacto.radio": "Radio de cinta",
  "block.tercerimpacto.barril_lcl": "Bidón de LCL",
  "block.tercerimpacto.caja_militar": "Caja de suministros",
@@ -239,5 +239,6 @@
  "item.tercerimpacto.foto": "Foto",
  "key.tercerimpacto.diario": "Mostrar u ocultar las misiones del día",
  "block.tercerimpacto.rele": "Relé",
- "block.tercerimpacto.foco": "Foco de perímetro"
+ "block.tercerimpacto.foco": "Foco de perímetro",
+ "block.tercerimpacto.grupo_electrogeno": "Grupo electrógeno"
 }

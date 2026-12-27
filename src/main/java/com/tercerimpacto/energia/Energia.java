@@ -13,7 +13,7 @@ import com.tercerimpacto.Contenido;
 import com.tercerimpacto.enemigo.Angel;
 
 public final class Energia {
-    public static final DeferredBlock<GeneradorBlock> GENERADOR = Contenido.BLOQUES.registerBlock("generador",
+    public static final DeferredBlock<GeneradorBlock> GENERADOR = Contenido.BLOQUES.registerBlock("grupo_electrogeno",
             GeneradorBlock::new, () -> BlockBehaviour.Properties.of().strength(2.0F));
     public static final DeferredBlock<ReleBlock> RELE = Contenido.BLOQUES.registerBlock("rele",
             ReleBlock::new, () -> BlockBehaviour.Properties.of().strength(1.0F));
