@@ -60,6 +60,8 @@ public final class Reciclaje {
         }
         var estado = nivel.getBlockState(pos);
         if (estado.getBlock() instanceof net.minecraft.world.level.block.DoorBlock puerta) {
+            com.tercerimpacto.social.Accesos.forzada(j, estado.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
+                    == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? pos : pos.below());
             puerta.setOpen(j, nivel, estado, pos, true);
             nivel.scheduleTick(pos, puerta, 80);
             j.displayClientMessage(Component.literal("§aLa cerradura cede."), true);

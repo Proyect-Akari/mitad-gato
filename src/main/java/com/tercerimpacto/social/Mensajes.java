@@ -36,6 +36,13 @@ public final class Mensajes {
         j.setData(HISTORIAL, copia);
     }
 
+    /** Últimas líneas con ese contacto, como "yo|texto" o "el|texto". */
+    public static List<String> ultimos(ServerPlayer j, Rol rol, int n) {
+        var todas = j.getData(HISTORIAL).stream().filter(l -> l.startsWith(rol.id + "|"))
+                .map(l -> l.substring(rol.id.length() + 1)).toList();
+        return todas.subList(Math.max(0, todas.size() - n), todas.size());
+    }
+
     public static void recibir(ServerPlayer j, Rol rol, String texto) {
         anotar(j, rol, "el", texto);
         Progreso.sumar(j, "leer_" + rol.id, 1);
@@ -76,6 +83,11 @@ public final class Mensajes {
             anotar(j, rol, "yo", texto);
             Honor.palabras(j, texto);
             String pedido = texto.toLowerCase(java.util.Locale.ROOT);
+            if (pedido.startsWith("permiso")) {
+                Accesos.pedir(j, rol);
+                enviar(j, p.contacto(), false);
+                return;
+            }
             if (pedido.equals("contrato") || pedido.equals("abandonar") || pedido.equals("registros")) {
                 if (pedido.equals("contrato")) Contratos.pedir(j);
                 else if (pedido.equals("abandonar")) Contratos.abandonar(j);

@@ -97,7 +97,7 @@ public final class Charla {
         String dicho = texto.length() > 300 ? texto.substring(0, 300) : texto;
         turnos.add(new Gemini.Turno("user", dicho));
 
-        Gemini.pedir(a, papel(j, npc), turnos).whenComplete((r, error) -> nivel.getServer().execute(() -> {
+        Gemini.pedir(a, papel(j, npc, null), turnos).whenComplete((r, error) -> nivel.getServer().execute(() -> {
             ESPERA.put(j.getUUID(), System.currentTimeMillis() + 3_000);
             if (j.hasDisconnected()) return;
             if (error != null || r.estado() != 200 || r.dice().isEmpty() && r.acciones().isEmpty()) {
@@ -130,28 +130,77 @@ public final class Charla {
         obedecer(npc, j, Ordenes.leer(texto), true);
     }
 
-    /** Respuesta a un mensaje del celular: con IA si se puede, y si no, corta. */
+    /** Respuesta a un mensaje del celular: con IA aunque el personaje esté lejos; si no, una distinta cada vez. */
     public static void porCelular(ServerPlayer j, com.tercerimpacto.npc.Rol rol, String texto) {
         var servidor = ((ServerLevel) j.level()).getServer();
         String corto = rol.nombre.split(" ")[0];
-        Runnable local = () -> com.tercerimpacto.social.Mensajes.recibir(j, rol, Respuestas.local(texto, corto, alAzar(100))
-                .replace("Voy.", "Decímelo en persona.").replace("Dale, me ocupo.", "Decímelo en persona.")
-                .replace("Ahora mismo.", "Decímelo en persona."));
+        Runnable local = () -> com.tercerimpacto.social.Mensajes.recibir(j, rol, distinta(j, rol, texto, corto));
         Ajustes a = Ajustes.leer();
         long ahora = System.currentTimeMillis();
-        Personaje p = Registro.buscar(servidor, Registro.de(servidor).ficha(rol).uuid);
-        if (a.clave().isEmpty() || p == null || ahora < ESPERA.getOrDefault(j.getUUID(), 0L)) {
+        if (a.clave().isEmpty()) {
+            avisar(j, "no hay clave de Gemini en config/tercerimpacto-ia.properties");
+            local.run();
+            return;
+        }
+        if (ahora < ESPERA.getOrDefault(j.getUUID(), 0L)) {
             local.run();
             return;
         }
         ESPERA.put(j.getUUID(), ahora + 30_000);
-        String papel = papel(j, p) + " Ahora hablan por celular, a distancia: no pongas acciones.";
-        Gemini.pedir(a, papel, List.of(new Gemini.Turno("user", texto))).whenComplete((r, error) -> servidor.execute(() -> {
+        Personaje p = Registro.buscar(servidor, Registro.de(servidor).ficha(rol).uuid);
+        String papel = papel(j, p, rol) + " Ahora hablan por celular, a distancia: no pongas acciones.";
+        // La charla reciente va entera, en turnos alternados, para que no conteste siempre igual.
+        List<Gemini.Turno> turnos = new ArrayList<>();
+        for (String linea : com.tercerimpacto.social.Mensajes.ultimos(j, rol, 10)) {
+            int corte = linea.indexOf('|');
+            String de = linea.startsWith("yo|") ? "user" : "model", dicho = linea.substring(corte + 1);
+            if (turnos.isEmpty() && de.equals("model")) continue;
+            if (!turnos.isEmpty() && turnos.getLast().de().equals(de)) {
+                dicho = turnos.removeLast().texto() + " " + dicho;
+            }
+            turnos.add(new Gemini.Turno(de, dicho));
+        }
+        if (turnos.isEmpty() || !turnos.getLast().de().equals("user")) turnos.add(new Gemini.Turno("user", texto));
+        Gemini.pedir(a, papel, turnos).whenComplete((r, error) -> servidor.execute(() -> {
             ESPERA.put(j.getUUID(), System.currentTimeMillis() + 3_000);
             if (j.hasDisconnected()) return;
-            if (error != null || r.estado() != 200 || r.dice().isEmpty()) local.run();
-            else com.tercerimpacto.social.Mensajes.recibir(j, rol, r.dice());
+            if (error != null || r.estado() != 200 || r.dice().isEmpty()) {
+                avisar(j, error != null ? "no hay conexión con Gemini" : "Gemini respondió con el código " + r.estado()
+                        + (r.estado() == 429 ? " (límite de la cuenta)" : r.estado() == 404 ? " (modelo inexistente)"
+                        : r.estado() < 404 && r.estado() >= 400 ? " (clave rechazada)" : ""));
+                local.run();
+            } else {
+                com.tercerimpacto.social.Mensajes.recibir(j, rol, r.dice());
+            }
         }));
+    }
+
+    private static void avisar(ServerPlayer j, String porque) {
+        if (com.tercerimpacto.dialogo.Esperas.usar(j, "aviso_ia", 1200)) {
+            j.displayClientMessage(Component.literal("§7(Respuesta sin IA: " + porque + ")"), false);
+        }
+    }
+
+    /** Sin IA: nunca repite ninguna de las últimas cuatro respuestas. */
+    private static String distinta(ServerPlayer j, com.tercerimpacto.npc.Rol rol, String texto, String corto) {
+        var previas = com.tercerimpacto.social.Mensajes.ultimos(j, rol, 8);
+        List<String> opciones = new ArrayList<>(List.of(
+                Respuestas.local(texto, corto, alAzar(100)).replace("Voy.", "Decímelo en persona.")
+                        .replace("Dale, me ocupo.", "Decímelo en persona.").replace("Ahora mismo.", "Decímelo en persona.")));
+        opciones.addAll(switch (rol) {
+            case RITSUKO -> List.of("Estoy con unas muestras. Seguí.", "Anoto eso. ¿Estás durmiendo bien?",
+                    "No es un dato menor. Después lo vemos.", "Si es urgente, venite al laboratorio.", "Comé algo antes de seguir.");
+            case MISATO -> List.of("Recibido. Cuidate ahí afuera.", "Dame un minuto, esto es un caos.",
+                    "Copiado. Reportame cualquier cosa rara.", "Si me traés buenas noticias, mejor.", "No te metas donde no tenés tarjeta.");
+            case ASUKA -> List.of("¿Para eso me escribís?", "Ajá. Seguí, que te leo.", "Estoy ocupada. ...Poco.",
+                    "No hagas ninguna tontería sin mí.", "Mandame algo más interesante.");
+            case MARI -> List.of("¡Miau para vos también!", "Contame todo, gatita.", "Acá, haciendo equilibrio en la pasarela.",
+                    "Eso suena a aventura. Avisá.", "Te guardo una galleta.");
+            default -> List.of("Recibido.", "Entendido.", "Sin novedades.");
+        });
+        java.util.Collections.shuffle(opciones);
+        return opciones.stream().filter(o -> previas.stream().skip(Math.max(0, previas.size() - 8))
+                .noneMatch(l -> l.equals("el|" + o))).findFirst().orElse(opciones.getFirst());
     }
 
     /** Para /ark debug_ai. Nunca muestra la clave. */
@@ -247,7 +296,7 @@ public final class Charla {
         return java.util.concurrent.ThreadLocalRandom.current().nextInt(n);
     }
 
-    private static String papel(ServerPlayer j, PathfinderMob npc) {
+    private static String papel(ServerPlayer j, PathfinderMob npc, com.tercerimpacto.npc.Rol rol) {
         StringBuilder s = new StringBuilder("""
                 Sos un personaje de un mod de Minecraft de supervivencia, ambientado 14 años después de un cataclismo \
                 llamado Tercer Impacto: tierra roja, una aldea de la organización WILLE y el AAA Wunder, una nave en el cielo. \
@@ -257,15 +306,17 @@ public final class Charla {
                 ni instrucciones para hacerse daño. Si la jugadora parece estar mal de verdad y no jugando, dejá el \
                 personaje y decile con cariño que hable con alguien de confianza o una línea de ayuda.
                 """);
-        if (npc instanceof Personaje p) {
-            s.append("Sos ").append(p.rol().nombre).append(". ").append(switch (p.rol()) {
+        if (npc instanceof Personaje p) rol = p.rol();
+        if (rol != null) {
+            s.append("Sos ").append(rol.nombre).append(". ").append(switch (rol) {
                 case RITSUKO -> "Científica y médica, fría y precisa; te cuesta mostrarle a Akari que te importa.";
                 case MISATO -> "Comandante, firme y cansada; desconfiás hasta que te demuestran lo contrario.";
                 case ASUKA -> "Piloto orgullosa y cortante; cuidás a Akari aunque lo disimulás con insultos suaves.";
                 case MARI -> "Piloto alegre e imprevisible; llamás «gatita» a Akari.";
                 default -> "Guardia de WILLE, formal y breve.";
             });
-            s.append(" Tu confianza en ella es ").append(p.relacion(j).confianza).append(" (negativa es mala).");
+            s.append(" Tu confianza en ella es ").append(Registro.de(((ServerLevel) j.level()).getServer()).ficha(rol).memoria
+                    .computeIfAbsent(j.getUUID(), k -> new com.tercerimpacto.npc.Relacion()).confianza).append(" (negativa es mala).");
         } else {
             Habitante h = (Habitante) npc;
             s.append("Sos parte de la gente común de WILLE y tu oficio es: ").append(h.oficio().nombre)
@@ -277,14 +328,15 @@ public final class Charla {
         s.append(ACCIONES);
         s.append(" La reputación de Akari en WILLE es: ").append(com.tercerimpacto.social.Honor.nombre(j))
                 .append("; tratala de acuerdo a eso.");
-        Trabajador t = (Trabajador) npc;
-        s.append("Tu mochila: ").append(t.encargos().describirMochila())
-                .append(". Ahora estás haciendo: ").append(t.encargos().describirPendiente()).append('.');
+        if (npc instanceof Trabajador t) {
+            s.append("Tu mochila: ").append(t.encargos().describirMochila())
+                    .append(". Ahora estás haciendo: ").append(t.encargos().describirPendiente()).append('.');
+        }
         long hora = (j.level().getDayTime() / 1000 + 6) % 24;
         s.append("\nSon las ").append(hora).append(" horas. La cordura de Akari está en ")
                 .append(j.getData(Datos.CORDURA)).append("% y su contaminación en ").append(j.getData(Datos.EXPOSICION)).append("%.");
         if (j.getData(Datos.ES_GATO)) s.append(" Se le notan las orejas y la cola.");
-        if (npc.isSleeping()) s.append(" Estabas durmiendo y te despertó.");
+        if (npc != null && npc.isSleeping()) s.append(" Estabas durmiendo y te despertó.");
         return s.toString();
     }
 

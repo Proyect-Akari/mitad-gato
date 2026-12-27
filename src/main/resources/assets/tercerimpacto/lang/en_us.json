@@ -240,5 +240,7 @@
  "key.tercerimpacto.diario": "Mostrar u ocultar las misiones del día",
  "block.tercerimpacto.rele": "Relé",
  "block.tercerimpacto.foco": "Foco de perímetro",
- "block.tercerimpacto.grupo_electrogeno": "Grupo electrógeno"
+ "block.tercerimpacto.grupo_electrogeno": "Grupo electrógeno",
+ "block.tercerimpacto.rejilla": "Rejilla de ventilación",
+ "item.tercerimpacto.tarjeta_de_acceso": "Tarjeta de acceso"
 }

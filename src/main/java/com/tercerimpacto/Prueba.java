@@ -221,6 +221,39 @@ final class Prueba {
             com.tercerimpacto.social.Archivo.respaldar(j, 9);
             LOG.info("CHEQUEO sigilo ko={} album={}", ko, com.tercerimpacto.progreso.Progreso.ver(j, "alb_total"));
         }
+        if (ticks == 1483) {
+            var c = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
+            int y = com.tercerimpacto.mundo.Nave.ALTURA + 1;
+            int puertas = 0, rejillas = 0, cerradas = 0;
+            var antes = j.position();
+            var modo = j.gameMode.getGameModeForPlayer();
+            j.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            for (int u = -300; u <= 200 && puertas < 6; u++) {
+                BlockPos p = new BlockPos(c.getX() + u, y, c.getZ() + 9);
+                nivel.getChunk(p.getX() >> 4, p.getZ() >> 4);
+                var estado = nivel.getBlockState(p);
+                if (!estado.is(Contenido.COMPUERTA.get())) continue;
+                var area = com.tercerimpacto.mundo.Zonas.en(nivel, p);
+                if (area == null || area == com.tercerimpacto.mundo.Zonas.Area.PROPIA) continue;
+                puertas++;
+                j.teleportTo(p.getX() + 0.5, y, p.getZ() + 2.5);
+                j.tickCount = 0;
+                com.tercerimpacto.social.Accesos.tick(j);
+                if (!nivel.getBlockState(p).getValue(net.minecraft.world.level.block.DoorBlock.OPEN)) cerradas++;
+                for (int d = -7; d <= 7; d++) {
+                    if (nivel.getBlockState(p.east(d)).is(com.tercerimpacto.social.Accesos.REJILLA.get())) {
+                        rejillas++;
+                        break;
+                    }
+                }
+                u += 8;
+            }
+            com.tercerimpacto.social.Accesos.pedir(j, com.tercerimpacto.npc.Rol.RITSUKO);
+            com.tercerimpacto.ia.Charla.porCelular(j, com.tercerimpacto.npc.Rol.MARI, "hola");
+            j.setGameMode(modo);
+            j.teleportTo(antes.x, antes.y, antes.z);
+            LOG.info("CHEQUEO accesos puertas={} cerradas={} rejillas={}", puertas, cerradas, rejillas);
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

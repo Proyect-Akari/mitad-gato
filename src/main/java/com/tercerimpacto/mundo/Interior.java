@@ -87,6 +87,24 @@ final class Interior {
         return Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
     }
 
+    /** Tipo de sala en (u, cubierta, v), o null si es pasillo o está fuera. */
+    static String tipoEn(int u, int p, int v) {
+        if (p < 0 || p > 4 || u < CUERPO || u > FRENTE) return null;
+        int lado = Math.abs(v) <= 9 ? 0 : v < 0 ? -1 : 1;
+        String[] salas = (lado == 0 ? CENTRAL : lado < 0 ? BABOR : ESTRIBOR)[p].split(" ");
+        int desde = CUERPO;
+        for (int n = 0; n < salas.length && desde < FRENTE; n++) {
+            String[] d = salas[n].split(":");
+            int largo = n == salas.length - 1 || desde + Integer.parseInt(d[1]) > FRENTE - 9 ? FRENTE - desde : Integer.parseInt(d[1]);
+            if (u <= desde + largo) {
+                if (lado != 0 && (Math.abs(v) < 15 + Integer.parseInt(d[2]) || Math.abs(v) > 39)) return null;
+                return d[0].equals("cruce") ? null : d[0];
+            }
+            desde += largo;
+        }
+        return null;
+    }
+
     static void cubiertas(Obra o) {
         for (int p = 0; p < 5; p++) {
             int s = p * C;
