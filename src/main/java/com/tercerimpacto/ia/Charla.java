@@ -283,7 +283,7 @@ public final class Charla {
             Trabajador t = (Trabajador) npc;
             var turno = List.of(new Gemini.Turno("user", "(Nadie te pidió nada. Akari está cerca. Decidí por tu cuenta "
                     + "si le decís algo corto o hacés algo útil. Si no tenés nada que decir, dejá \"dice\" vacío.)"));
-            Gemini.pedir(a, papel(j, npc), turno).whenComplete((r, error) -> servidor.execute(() -> {
+            Gemini.pedir(a, papel(j, npc, null), turno).whenComplete((r, error) -> servidor.execute(() -> {
                 // En iniciativa propia los errores no molestan: solo se reintenta más tarde.
                 if (error != null || r.estado() != 200 || j.hasDisconnected() || !npc.isAlive() || t.encargos().ocupado()) return;
                 if (!r.dice().isEmpty()) j.displayClientMessage(Component.literal(t.nombreVisible() + ": " + r.dice()), false);
