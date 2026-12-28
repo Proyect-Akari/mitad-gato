@@ -68,6 +68,10 @@ public final class Accesos {
 
     /** Pedirle permiso a la persona responsable. */
     public static void pedir(ServerPlayer j, Rol rol) {
+        if (rol == Rol.MISATO) {
+            Entrevista.empezar(j);
+            return;
+        }
         var registro = Registro.de(((ServerLevel) j.level()).getServer());
         int confianza = registro.ficha(rol).memoria.computeIfAbsent(j.getUUID(), k -> new Relacion()).confianza;
         boolean alguna = false;
@@ -140,7 +144,10 @@ public final class Accesos {
             if (!estado.is(Contenido.COMPUERTA.get()) || estado.getValue(DoorBlock.HALF) != DoubleBlockHalf.LOWER) continue;
             Area a = detras(nivel, p);
             if (a == null) continue;
-            if (a != Area.PROPIA) rejilla(nivel, p.immutable());
+            if (a != Area.PROPIA) {
+                rejilla(nivel, p.immutable());
+                techo(nivel, p.immutable());
+            }
             if (estado.getValue(DoorBlock.OPEN) && !permitido(j, a) && Zonas.en(nivel, j.blockPosition()) != a
                     && FORZADAS.getOrDefault(GlobalPos.of(nivel.dimension(), p.immutable()), 0L) < ahora) {
                 ((DoorBlock) estado.getBlock()).setOpen(null, nivel, estado, p.immutable(), false);
@@ -172,6 +179,50 @@ public final class Accesos {
         String color = s >= 4 ? "§c" : s >= 2 ? "§6" : s >= 1 ? "§e" : "§a";
         j.displayClientMessage(Component.literal(color + (miran ? "👁 te ven " : "◡ oculta ")
                 + "▮".repeat(s) + "§8" + "▯".repeat(LIMITE - s)), true);
+    }
+
+    /**
+     * Conducto por el techo que cruza la pared: se sube por una corriente de aire a cada lado
+     * y se pasa por una rejilla. Solo cabe Akari en cuatro patas.
+     */
+    private static void techo(ServerLevel nivel, BlockPos puerta) {
+        for (int d = -8; d <= 8; d++) {
+            if (nivel.getBlockState(puerta.offset(d, 4, 0)).is(REJILLA.get())) return;
+        }
+        BlockState casco = Contenido.CASCO_NAVE.get().defaultBlockState();
+        for (int d : new int[] {-4, 5, -5, 6, -6, 4, -3, 7, -7}) {
+            BlockPos base = puerta.offset(d, 0, 0);
+            if (!libre(nivel, base)) continue;
+            for (int z = -3; z <= 3; z++) {
+                nivel.setBlockAndUpdate(base.offset(0, 3, z), casco);
+                nivel.setBlockAndUpdate(base.offset(0, 4, z), z == 0 ? REJILLA.get().defaultBlockState()
+                        : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                nivel.setBlockAndUpdate(base.offset(0, 5, z), casco);
+                for (int x : new int[] {-1, 1}) {
+                    if (nivel.getBlockState(base.offset(x, 4, z)).isAir()) nivel.setBlockAndUpdate(base.offset(x, 4, z), casco);
+                }
+            }
+            for (int z : new int[] {-4, 4}) {
+                for (int y = 0; y <= 4; y++) nivel.setBlockAndUpdate(base.offset(0, y, z), Contenido.CONDUCTO.get().defaultBlockState());
+                nivel.setBlockAndUpdate(base.offset(0, 5, z), casco);
+            }
+            return;
+        }
+    }
+
+    /** Hay pared donde cruzar y aire a los dos lados: no se pisa ningún mueble. */
+    private static boolean libre(ServerLevel nivel, BlockPos base) {
+        for (int y = 3; y <= 5; y++) {
+            BlockPos p = base.above(y);
+            if (!nivel.getBlockState(p).isCollisionShapeFullBlock(nivel, p) || nivel.getBlockEntity(p) != null) return false;
+        }
+        for (int z = -4; z <= 4; z++) {
+            if (z == 0) continue;
+            for (int y = Math.abs(z) == 4 ? 0 : 3; y <= 5; y++) {
+                if (!nivel.getBlockState(base.offset(0, y, z)).isAir()) return false;
+            }
+        }
+        return true;
     }
 
     private static void vigilancia(ServerPlayer j, ServerLevel nivel) {

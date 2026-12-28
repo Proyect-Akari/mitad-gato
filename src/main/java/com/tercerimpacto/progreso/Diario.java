@@ -123,6 +123,7 @@ public final class Diario {
         com.tercerimpacto.social.Radio.tick(j);
         com.tercerimpacto.social.Accesos.tick(j);
         com.tercerimpacto.social.Secreto.tick(j);
+        com.tercerimpacto.social.Reacciones.tick(j);
         com.tercerimpacto.social.Archivo.tick(j);
         com.tercerimpacto.supervivencia.Cuerpo.tick(j);
         com.tercerimpacto.supervivencia.Clima.tick(j);

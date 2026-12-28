@@ -1,0 +1,47 @@
+package com.tercerimpacto.client;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public class GuiaScreen extends Screen {
+    private static final String[][] PAGINAS = {
+            {"Lo básico", "Tecla J: lista de misiones.", "Celular: llamar y escribir a la gente.", "Ducha o agua: sacan el polvo.", "Venda: cortes. Parche: quemaduras y golpes.", "De noche, abrigate o buscá un fuego."},
+            {"Accesos", "La tarjeta abre tus áreas.", "Escribí «permiso» a quien manda.", "Misato te hace una entrevista.", "Ganzúa: agachada + cortador en la puerta.", "Cortador: 3 hierro, 1 cuero, 1 redstone."},
+            {"Sigilo", "Cuatro patas para entrar en rejillas.", "Conducto de techo: entrá en la corriente,", "mirá arriba para subir, agachate para bajar.", "Por la espalda, sin nada en la mano:", "golpe noquea, clic derecho desarma."},
+            {"Expediente", "Agachada y quieta 5 s en la sala indicada.", "/expediente muestra lo encontrado.", "El ojo lleno: te atrapan."},
+            {"Aldea y trabajo", "/aldea y /aldea entregar.", "Mensaje «contrato», o /contrato.", "«registros», /album, /expedientes.", "Radio: agachada, mano vacía."},
+            {"Electricidad", "Grupo electrógeno + cable + foco.", "Cargalo con carbón.", "El relé corta la línea."},
+            {"Para probar", "/ark chapter 2   /ark weather 1", "/ark set_trust misato 60", "/ark set_honor 90   /ark contract 4", "/ark debug_ai"}};
+    private int pagina;
+
+    public GuiaScreen() {
+        super(Component.literal("Guía"));
+    }
+
+    @Override
+    protected void init() {
+        addRenderableWidget(Button.builder(Component.literal("< Anterior"), b -> pagina = (pagina + PAGINAS.length - 1) % PAGINAS.length)
+                .bounds(width / 2 - 130, height / 2 + 50, 80, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Siguiente >"), b -> pagina = (pagina + 1) % PAGINAS.length)
+                .bounds(width / 2 + 50, height / 2 + 50, 80, 18).build());
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
+        g.fill(width / 2 - 140, height / 2 - 75, width / 2 + 140, height / 2 + 75, 0xF0101418);
+        String[] p = PAGINAS[pagina];
+        g.drawCenteredString(font, "Guía · " + p[0] + " (" + (pagina + 1) + "/" + PAGINAS.length + ")", width / 2, height / 2 - 64, 0xFFFFB454);
+        for (int i = 1; i < p.length; i++) g.drawString(font, p[i], width / 2 - 128, height / 2 - 48 + i * 14, 0xFFE0E0E0);
+        super.render(g, mouseX, mouseY, parcial);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float parcial) { }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

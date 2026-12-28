@@ -93,6 +93,11 @@ public final class Comandos {
                     }, IntegerArgumentType.getInteger(c, "n")))));
         }
         e.getDispatcher().register(ark.then(confianza));
+        e.getDispatcher().register(Commands.literal("guia").executes(c -> correr(c, (j, n) -> {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(j, new com.tercerimpacto.progreso.TerminalPayload(
+                    "juego_guia", "Guía", java.util.List.of(), java.util.List.of(), java.util.List.of()));
+            return "guía abierta";
+        }, 0)));
         e.getDispatcher().register(Commands.literal("expediente").executes(c -> correr(c, (j, n) -> {
             com.tercerimpacto.social.Secreto.ver(j);
             return "expediente";

@@ -60,6 +60,10 @@ public final class Terminales {
     }
 
     private static void ordenar(ServerPlayer j, OrdenTerminalPayload p) {
+        if (p.terminal().equals("misato")) {
+            com.tercerimpacto.social.Entrevista.responder(j, p.valor());
+            return;
+        }
         if (p.terminal().equals("precision")) {
             com.tercerimpacto.supervivencia.Reciclaje.resolver(j, p.valor() == 1);
             return;

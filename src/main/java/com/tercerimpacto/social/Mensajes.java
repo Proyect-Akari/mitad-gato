@@ -83,6 +83,11 @@ public final class Mensajes {
             anotar(j, rol, "yo", texto);
             Honor.palabras(j, texto);
             String pedido = texto.toLowerCase(java.util.Locale.ROOT);
+            if (pedido.equals("guia") || pedido.equals("guía")) {
+                PacketDistributor.sendToPlayer(j, new com.tercerimpacto.progreso.TerminalPayload(
+                        "juego_guia", "Guía", List.of(), List.of(), List.of()));
+                return;
+            }
             if (pedido.equals("expediente")) {
                 Secreto.ver(j);
                 enviar(j, p.contacto(), false);

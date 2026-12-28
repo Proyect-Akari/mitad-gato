@@ -224,7 +224,7 @@ final class Prueba {
         if (ticks == 1483) {
             var c = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
             int y = com.tercerimpacto.mundo.Nave.ALTURA + 1;
-            int puertas = 0, rejillas = 0, cerradas = 0;
+            int puertas = 0, rejillas = 0, cerradas = 0, techos = 0;
             var antes = j.position();
             var modo = j.gameMode.getGameModeForPlayer();
             j.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
@@ -246,6 +246,12 @@ final class Prueba {
                         break;
                     }
                 }
+                for (int d = -8; d <= 8; d++) {
+                    if (nivel.getBlockState(p.offset(d, 4, 0)).is(com.tercerimpacto.social.Accesos.REJILLA.get())) {
+                        techos++;
+                        break;
+                    }
+                }
                 u += 8;
             }
             com.tercerimpacto.social.Accesos.pedir(j, com.tercerimpacto.npc.Rol.RITSUKO);
@@ -253,6 +259,10 @@ final class Prueba {
             j.setGameMode(modo);
             j.teleportTo(antes.x, antes.y, antes.z);
             LOG.info("CHEQUEO accesos puertas={} cerradas={} rejillas={}", puertas, cerradas, rejillas);
+            com.tercerimpacto.social.Entrevista.empezar(j);
+            for (int i = 0; i < 3; i++) com.tercerimpacto.social.Entrevista.responder(j, 0);
+            com.tercerimpacto.social.Reacciones.tick(j);
+            LOG.info("CHEQUEO nuevo techos={} entrevista=ok", techos);
             StringBuilder salas = new StringBuilder();
             for (String sala : new String[] {"registro", "farmacia", "laboratorio", "misato", "pilotos", "comunicaciones", "puente"}) {
                 salas.append(sala).append('=').append(com.tercerimpacto.mundo.Zonas.cubierta(sala)).append(' ');
