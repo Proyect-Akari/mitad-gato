@@ -35,13 +35,6 @@ final class PruebaCliente {
             mc.setScreen(null);
             social = 0;
         }
-        if (ticks == 700) {
-            mc.setScreen(new MenuScreen());
-        }
-        if (mc.screen instanceof MenuScreen && ticks == 730) {
-            marca("CHEQUEO menu dibujado=true");
-            mc.setScreen(null);
-        }
         if (mc.screen instanceof CelularScreen && ++celular > 400) mc.setScreen(null);
         if (mc.screen instanceof TerminalScreen && ++terminal > 420) mc.setScreen(null);
         if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen) {
@@ -56,6 +49,13 @@ final class PruebaCliente {
             mc.options.hideGui = true;
             mc.options.renderDistance().set(14);
             mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+        // El menú propio se abre un momento después del diálogo, para verlo dibujado.
+        if (dialogo > 0 && ticks == dialogo + 140) mc.setScreen(new MenuScreen());
+        if (mc.screen instanceof MenuScreen && ticks == dialogo + 190) marca("MENU ABIERTO");
+        if (mc.screen instanceof MenuScreen && ticks == dialogo + 240) {
+            marca("CHEQUEO menu dibujado=true");
+            mc.setScreen(null);
         }
     }
 
