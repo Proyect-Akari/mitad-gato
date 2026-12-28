@@ -301,6 +301,20 @@ final class Prueba {
             com.tercerimpacto.mundo.Unidades.ver(j);
             LOG.info("CHEQUEO maquinas bateria={} luzConReserva={}", guardada, luz);
         }
+        if (ticks == 1481) {
+            int antes = com.tercerimpacto.progreso.Progreso.ver(j, "obras");
+            com.tercerimpacto.progreso.Progreso.poner(j, "obras", Math.max(1, antes));
+            com.tercerimpacto.mundo.Unidades.ver(j);
+            var centro = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
+            int y = com.tercerimpacto.progreso.Progreso.ver(j, "unidad_y_0");
+            BlockPos b = new BlockPos(centro.getX() - 18, y, centro.getZ() + 72);
+            int rojos = 0;
+            for (BlockPos p : BlockPos.betweenClosed(b.offset(-1, 0, 0), b.offset(1, 7, 0))) {
+                if (nivel.getBlockState(p).is(net.minecraft.world.level.block.Blocks.RED_CONCRETE)) rojos++;
+            }
+            LOG.info("CHEQUEO unidades paneles={} en {}", rojos, b.toShortString());
+            com.tercerimpacto.progreso.Progreso.poner(j, "obras", antes);
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

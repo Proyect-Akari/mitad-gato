@@ -71,7 +71,26 @@ public final class Unidades {
         }
     }
 
+    /** Construye los puestos aunque estén lejos y dice dónde quedaron. */
+    private static void ubicar(ServerPlayer j) {
+        ServerLevel nivel = (ServerLevel) j.level();
+        var centro = Sitio.centro(nivel);
+        if (centro.isEmpty()) return;
+        if (Obras.nivel(j) < 1) {
+            j.displayClientMessage(Component.literal("§7Todavía no hay puestos: entregá una obra con /aldea entregar."), false);
+            return;
+        }
+        for (int i = 0; i < 2; i++) nivel.getChunkAt(centro.get().offset(i == 0 ? -18 : 18, 0, 72));
+        dibujar(j, nivel);
+        for (int i = 0; i < 2; i++) {
+            BlockPos b = base(nivel, i);
+            if (b != null) j.displayClientMessage(Component.literal("§7Puesto de la " + NOMBRES[i] + ": X " + b.getX()
+                    + ", Y " + Progreso.ver(j, "unidad_y_" + i) + ", Z " + b.getZ()), false);
+        }
+    }
+
     public static void ver(ServerPlayer j) {
+        ubicar(j);
         for (int i = 0; i < 2; i++) {
             j.displayClientMessage(Component.literal("§6" + NOMBRES[i] + ": §f" + (100 - desgaste(j, i)) + "% operativa"), false);
         }
