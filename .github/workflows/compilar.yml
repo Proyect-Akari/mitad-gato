@@ -83,7 +83,6 @@ jobs:
         if: always()
         run: |
           f=""; for n in 1 2 3 4; do [ -f captura$n.jpg ] && f="$f captura$n.jpg"; done
-          [ -f menu.jpg ] && f="$f menu.jpg"
           [ -n "$f" ] || exit 0
           montage $f -tile 2x -geometry 360x203+2+2 -quality 35 hoja1.jpg
           base64 -w0 hoja1.jpg | fold -w 3800 | awk '{printf "::notice title=IMG1_%02d::%s\n", NR, $0}'
@@ -101,6 +100,11 @@ jobs:
           [ -n "$f" ] || exit 0
           montage $f -tile 2x -geometry 360x203+2+2 -quality 35 hoja3.jpg
           base64 -w0 hoja3.jpg | fold -w 3800 | awk '{printf "::notice title=IMG3_%02d::%s\n", NR, $0}'
+      - name: Publicar menú
+        if: always()
+        run: |
+          [ -f menu.jpg ] || exit 0
+          base64 -w0 menu.jpg | fold -w 3800 | awk '{printf "::notice title=IMG4_%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: tercer-impacto-jar
