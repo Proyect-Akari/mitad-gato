@@ -55,6 +55,7 @@ public final class DiarioHud {
                         case "B" -> "§cCuerpo";
                         case "K" -> "§bContrato";
                         case "E" -> "§6Expediente Akagi";
+                        case "Y" -> "§fHistoria";
                         case "P" -> "§6Principales";
                         case "S" -> "§bSecundarias";
                         case "C" -> "§dCon horario";

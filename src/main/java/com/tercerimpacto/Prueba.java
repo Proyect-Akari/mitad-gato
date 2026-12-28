@@ -263,6 +263,19 @@ final class Prueba {
             for (int i = 0; i < 3; i++) com.tercerimpacto.social.Entrevista.responder(j, 0);
             com.tercerimpacto.social.Reacciones.tick(j);
             LOG.info("CHEQUEO nuevo techos={} entrevista=ok", techos);
+            for (int i = 6; i < com.tercerimpacto.social.Contratos.cuantos(); i++) com.tercerimpacto.social.Contratos.empezar(j, i);
+            com.tercerimpacto.social.Contratos.tick(j);
+            com.tercerimpacto.social.Contratos.abandonar(j);
+            com.tercerimpacto.social.Historia.tick(j);
+            com.tercerimpacto.social.Rutinas.tick(j);
+            int camaras = 0;
+            for (int u = -300; u <= 200; u++) {
+                for (int v : new int[] {8, 10}) {
+                    if (nivel.getBlockState(new BlockPos(c.getX() + u, y + 3, c.getZ() + v))
+                            .is(com.tercerimpacto.social.Accesos.CAMARA.get())) camaras++;
+                }
+            }
+            LOG.info("CHEQUEO segunda camaras={} contratos={}", camaras, com.tercerimpacto.social.Contratos.cuantos());
             StringBuilder salas = new StringBuilder();
             for (String sala : new String[] {"registro", "farmacia", "laboratorio", "misato", "pilotos", "comunicaciones", "puente"}) {
                 salas.append(sala).append('=').append(com.tercerimpacto.mundo.Zonas.cubierta(sala)).append(' ');

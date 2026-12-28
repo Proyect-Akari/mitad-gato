@@ -73,6 +73,31 @@ public final class Sigilo {
         j.displayClientMessage(Component.literal("§7Le vaciás el arma sin que lo note."), true);
     }
 
+    /** A un técnico u operadora se le puede sacar la tarjeta: cinco minutos de acceso total. */
+    public static void robar(PlayerInteractEvent.EntityInteract ev) {
+        if (ev.getHand() != InteractionHand.MAIN_HAND || !(ev.getEntity() instanceof ServerPlayer j) || !j.isShiftKeyDown()
+                || !j.getMainHandItem().isEmpty() || !(ev.getTarget() instanceof Habitante h)
+                || h.oficio() != Oficio.TECNICO && h.oficio() != Oficio.OPERADORA || !porLaEspalda(j, h)) return;
+        ev.setCanceled(true);
+        ev.setCancellationResult(InteractionResult.SUCCESS);
+        if (!com.tercerimpacto.dialogo.Esperas.usar(j, "robo_tarjeta", 12000)) {
+            j.displayClientMessage(Component.literal("§7Ya están avisados. Esperá un rato."), true);
+            return;
+        }
+        if (j.getRandom().nextInt(10) < 3) {
+            com.tercerimpacto.social.Honor.sumar(j, -5, "te pescaron con la mano en una tarjeta ajena");
+            j.displayClientMessage(Component.literal("§c«¡Eh! ¿Qué hacés?»"), false);
+            return;
+        }
+        for (var a : com.tercerimpacto.mundo.Zonas.Area.values()) {
+            String clave = "acc_" + a.name();
+            if (a.responsable != null && com.tercerimpacto.progreso.Progreso.ver(j, clave) >= 0) {
+                com.tercerimpacto.progreso.Progreso.poner(j, clave, com.tercerimpacto.progreso.Progreso.segundos(j) + 300);
+            }
+        }
+        j.displayClientMessage(Component.literal("§aTarjeta prestada sin preguntar: cinco minutos de acceso total."), false);
+    }
+
     /** Si el mundo se cerró con alguien noqueado, al volver se despierta. */
     public static void volver(EntityJoinLevelEvent ev) {
         if (ev.getEntity() instanceof Mob m && m.getPersistentData().getBooleanOr(MARCA, false)) despertar(m);

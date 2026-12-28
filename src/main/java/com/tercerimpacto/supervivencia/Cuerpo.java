@@ -83,7 +83,8 @@ public final class Cuerpo {
         if (suave(j)) return;
 
         long hora = nivel.getDayTime() % 24000;
-        if (afuera && hora > 13000 && hora < 23000 && j.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !Rolplay.hayFuego(j)) {
+        if (afuera && hora > 13000 && hora < 23000 && j.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !Rolplay.hayFuego(j)
+                && Progreso.ver(j, "abrigada_hasta") <= Progreso.segundos(j)) {
             int s = FRIO.merge(j, 1, Integer::sum);
             if (s == 30) j.displayClientMessage(Component.literal("§bEl frío te entumece. Abrigate o buscá un fuego."), false);
             if (s >= 30) j.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0, true, false, true));

@@ -240,5 +240,6 @@
  "block.tercerimpacto.foco": "Foco de perímetro",
  "block.tercerimpacto.grupo_electrogeno": "Grupo electrógeno",
  "block.tercerimpacto.rejilla": "Rejilla de ventilación",
- "item.tercerimpacto.tarjeta_de_acceso": "Tarjeta de acceso"
+ "item.tercerimpacto.tarjeta_de_acceso": "Tarjeta de acceso",
+ "block.tercerimpacto.camara_de_seguridad": "Cámara de seguridad"
 }

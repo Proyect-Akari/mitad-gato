@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "lit=true": {
+   "model": "tercerimpacto:block/camara_on"
+  },
+  "lit=false": {
+   "model": "tercerimpacto:block/camara_off"
+  }
+ }
+}

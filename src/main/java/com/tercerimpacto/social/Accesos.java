@@ -45,7 +45,11 @@ public final class Accesos {
     public static final DeferredBlock<RejillaBlock> REJILLA = Contenido.BLOQUES.registerBlock("rejilla", RejillaBlock::new,
             () -> BlockBehaviour.Properties.of().strength(3.0F).noOcclusion());
 
+    public static final DeferredBlock<com.tercerimpacto.sigilo.CamaraBlock> CAMARA = Contenido.BLOQUES.registerBlock(
+            "camara_de_seguridad", com.tercerimpacto.sigilo.CamaraBlock::new, () -> BlockBehaviour.Properties.of().strength(3.0F));
+
     static {
+        Contenido.ITEMS.registerSimpleBlockItem(CAMARA);
         Contenido.ITEMS.registerSimpleBlockItem(REJILLA);
     }
 
@@ -147,6 +151,7 @@ public final class Accesos {
             if (a != Area.PROPIA) {
                 rejilla(nivel, p.immutable());
                 techo(nivel, p.immutable());
+                camara(nivel, p.immutable(), a);
             }
             if (estado.getValue(DoorBlock.OPEN) && !permitido(j, a) && Zonas.en(nivel, j.blockPosition()) != a
                     && FORZADAS.getOrDefault(GlobalPos.of(nivel.dimension(), p.immutable()), 0L) < ahora) {
@@ -193,18 +198,18 @@ public final class Accesos {
         for (int d : new int[] {-4, 5, -5, 6, -6, 4, -3, 7, -7}) {
             BlockPos base = puerta.offset(d, 0, 0);
             if (!libre(nivel, base)) continue;
-            for (int z = -3; z <= 3; z++) {
+            for (int z = -2; z <= 2; z++) {
                 nivel.setBlockAndUpdate(base.offset(0, 3, z), casco);
                 nivel.setBlockAndUpdate(base.offset(0, 4, z), z == 0 ? REJILLA.get().defaultBlockState()
                         : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                nivel.setBlockAndUpdate(base.offset(0, 5, z), casco);
+                if (nivel.getBlockState(base.offset(0, 5, z)).isAir()) nivel.setBlockAndUpdate(base.offset(0, 5, z), casco);
                 for (int x : new int[] {-1, 1}) {
                     if (nivel.getBlockState(base.offset(x, 4, z)).isAir()) nivel.setBlockAndUpdate(base.offset(x, 4, z), casco);
                 }
             }
-            for (int z : new int[] {-4, 4}) {
+            for (int z : new int[] {-3, 3}) {
                 for (int y = 0; y <= 4; y++) nivel.setBlockAndUpdate(base.offset(0, y, z), Contenido.CONDUCTO.get().defaultBlockState());
-                nivel.setBlockAndUpdate(base.offset(0, 5, z), casco);
+                if (nivel.getBlockState(base.offset(0, 5, z)).isAir()) nivel.setBlockAndUpdate(base.offset(0, 5, z), casco);
             }
             return;
         }
@@ -216,13 +221,44 @@ public final class Accesos {
             BlockPos p = base.above(y);
             if (!nivel.getBlockState(p).isCollisionShapeFullBlock(nivel, p) || nivel.getBlockEntity(p) != null) return false;
         }
-        for (int z = -4; z <= 4; z++) {
+        for (int z = -3; z <= 3; z++) {
             if (z == 0) continue;
-            for (int y = Math.abs(z) == 4 ? 0 : 3; y <= 5; y++) {
+            for (int y = Math.abs(z) == 3 ? 0 : 3; y <= 4; y++) {
                 if (!nivel.getBlockState(base.offset(0, y, z)).isAir()) return false;
             }
         }
         return true;
+    }
+
+    /** Una cámara del lado de adentro, sobre la compuerta. */
+    private static void camara(ServerLevel nivel, BlockPos puerta, Area a) {
+        BlockPos adentro = Zonas.en(nivel, puerta.south()) == a ? puerta.south() : puerta.north();
+        for (int x = -3; x <= 4; x++) {
+            if (nivel.getBlockState(adentro.offset(x, 3, 0)).is(CAMARA.get())) return;
+        }
+        for (int x : new int[] {-1, 2, -2, 3}) {
+            BlockPos p = adentro.offset(x, 3, 0);
+            if (nivel.getBlockState(p).isAir()) {
+                nivel.setBlockAndUpdate(p, CAMARA.get().defaultBlockState());
+                return;
+            }
+        }
+    }
+
+    private static boolean enCamara(ServerPlayer j, ServerLevel nivel) {
+        for (BlockPos p : BlockPos.betweenClosed(j.blockPosition().offset(-5, 0, -5), j.blockPosition().offset(5, 4, 5))) {
+            BlockState e = nivel.getBlockState(p);
+            if (e.is(CAMARA.get()) && e.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Gorra con bufanda (tapa las orejas) y suéter civil: de lejos pasa por tripulante. */
+    public static boolean disfrazada(ServerPlayer j) {
+        return j.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(com.tercerimpacto.Ropa.GORRA.get())
+                && j.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(com.tercerimpacto.Ropa.SUETER.get());
     }
 
     private static void vigilancia(ServerPlayer j, ServerLevel nivel) {
@@ -234,7 +270,8 @@ public final class Accesos {
         boolean visto = !j.isInvisible() && !nivel.getEntitiesOfClass(Mob.class, j.getBoundingBox().inflate(12, 4, 12),
                 m -> (m instanceof Habitante h && h.oficio() == Oficio.SOLDADO || m instanceof Personaje p && p.rol() == Rol.GUARDIA)
                         && !m.isNoAi() && !m.isSleeping() && m.hasLineOfSight(j)
-                        && m.distanceTo(j) < (j.isShiftKeyDown() ? 6 : 12)).isEmpty();
+                        && m.distanceTo(j) < (disfrazada(j) ? 4 : j.isShiftKeyDown() ? 6 : 12)).isEmpty()
+                || !j.isInvisible() && !disfrazada(j) && !j.isShiftKeyDown() && enCamara(j, nivel);
         if (!visto) {
             SOSPECHA.computeIfPresent(j, (k, v) -> v > 1 ? v - 1 : null);
             medidor(j, SOSPECHA.getOrDefault(j, 0), false);
@@ -250,6 +287,8 @@ public final class Accesos {
             if (Progreso.ver(j, "acc_" + x.name()) > 0) Progreso.poner(j, "acc_" + x.name(), 0);
         }
         Progreso.sumar(j, "brechas", 1);
+        nivel.playSound(null, j.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 0.6F);
+        com.tercerimpacto.equipo.Ruido.emitir(nivel, j, 24);
         Honor.sumar(j, -5, "te atraparon en una zona restringida");
         if (j.getY() >= Nave.ALTURA - 2) j.teleportTo(c.getX() - 14.5, Nave.ALTURA + 1, c.getZ() + 0.5);
         else j.teleportTo(c.getX() + 0.5, c.getY(), c.getZ() + 3.5);

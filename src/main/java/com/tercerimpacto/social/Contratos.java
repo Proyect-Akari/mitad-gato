@@ -28,7 +28,9 @@ public final class Contratos {
         SIEMBRA("Ampliar los cultivos", "plantar", "Hace falta sembrar más."),
         LAVADO("Lotes para el hospital", "lavar", "El hospital pide verdura limpia."),
         SENAL("Señal codificada", "", "Capté una señal. Seguí el humo y aguantá lo que aparezca."),
-        BOVEDA("Asegurar la bóveda", "", "Encontramos una bóveda botánica. Llegá y defendela un minuto.");
+        BOVEDA("Asegurar la bóveda", "", "Encontramos una bóveda botánica. Llegá y defendela un minuto."),
+        ESCOLTA("Escolta a un civil", "", "Hay alguien varado. Andá al humo y traelo a la aldea."),
+        RESCATE("Rescatar al técnico", "", "Un técnico quedó atrapado. Llegá y sacale los bichos de encima.");
 
         final String titulo;
         final String evento;
@@ -78,6 +80,8 @@ public final class Contratos {
             case LAVADO -> 1 + n / 2;
             case SENAL -> 2 + n / 2;
             case BOVEDA -> 60;
+            case ESCOLTA -> 1;
+            case RESCATE -> 3 + n / 2;
         };
     }
 
@@ -102,7 +106,7 @@ public final class Contratos {
         Progreso.poner(j, "con_tipo", cual + 1);
         Progreso.poner(j, "con_hecho", 0);
         Progreso.poner(j, "con_fase", 0);
-        if (t == Tipo.SENAL || t == Tipo.BOVEDA) {
+        if (conLugar(t)) {
             double angulo = j.getRandom().nextDouble() * Math.PI * 2;
             int lejos = 70 + nivel(j) * 20 + j.getRandom().nextInt(60);
             Progreso.poner(j, "con_x", j.getBlockX() + (int) (Math.cos(angulo) * lejos));
@@ -122,7 +126,7 @@ public final class Contratos {
             }
             return;
         }
-        if (t != Tipo.SENAL && t != Tipo.BOVEDA) return;
+        if (!conLugar(t)) return;
         ServerLevel nivel = (ServerLevel) j.level();
         int x = Progreso.ver(j, "con_x"), z = Progreso.ver(j, "con_z");
         int fase = Progreso.ver(j, "con_fase");
@@ -131,9 +135,23 @@ public final class Contratos {
             nivel.sendParticles(j, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, x + 0.5, j.getY() + 8, z + 0.5, 6, 0.3, 4, 0.3, 0.01);
             if (lejos < 8) {
                 Progreso.poner(j, "con_fase", 1);
+                if (t == Tipo.ESCOLTA) {
+                    civil(j, nivel);
+                    return;
+                }
+                if (t == Tipo.RESCATE) civil(j, nivel);
                 j.displayClientMessage(Component.literal("§cAlgo se mueve entre la sal. Preparate."), false);
-                invocar(j, nivel, meta(j, Tipo.SENAL));
+                invocar(j, nivel, meta(j, t));
             }
+        } else if (t == Tipo.ESCOLTA) {
+            var h = CIVILES.get(j);
+            if (h == null || !h.isAlive()) {
+                civil(j, nivel);
+                return;
+            }
+            if (h.distanceTo(j) > 3) h.getNavigation().moveTo(j, 0.9);
+            var centro = com.tercerimpacto.mundo.Sitio.centro(nivel);
+            if (centro.isPresent() && h.blockPosition().distSqr(centro.get().atY(h.getBlockY())) < 30 * 30) cumplir(j);
         } else if (t == Tipo.BOVEDA && lejos < 16) {
             Progreso.sumar(j, "con_hecho", 1);
             int s = Progreso.ver(j, "con_hecho");
@@ -141,6 +159,23 @@ public final class Contratos {
             if (s % 20 == 0 && s < 60) invocar(j, nivel, 1 + nivel(j) / 3);
             if (s >= 60) cumplir(j);
         }
+    }
+
+    private static final Map<ServerPlayer, com.tercerimpacto.npc.Habitante> CIVILES = new WeakHashMap<>();
+
+    private static boolean conLugar(Tipo t) {
+        return t == Tipo.SENAL || t == Tipo.BOVEDA || t == Tipo.ESCOLTA || t == Tipo.RESCATE;
+    }
+
+    private static void civil(ServerPlayer j, ServerLevel nivel) {
+        var h = com.tercerimpacto.Contenido.HABITANTE.get().create(nivel, EntitySpawnReason.EVENT);
+        if (h == null) return;
+        BlockPos p = j.blockPosition().offset(2, 0, 0);
+        h.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0, 0);
+        h.asignar(com.tercerimpacto.npc.Oficio.TECNICO, p, -1);
+        nivel.addFreshEntity(h);
+        CIVILES.put(j, h);
+        j.displayClientMessage(Component.literal("§7«Menos mal que viniste.»"), false);
     }
 
     private static void invocar(ServerPlayer j, ServerLevel nivel, int n) {
@@ -156,7 +191,7 @@ public final class Contratos {
     public static void evento(ServerPlayer j, String que, int n) {
         Tipo t = actual(j);
         if (t == null) return;
-        boolean senal = t == Tipo.SENAL && que.equals("baja") && Progreso.ver(j, "con_fase") == 1;
+        boolean senal = (t == Tipo.SENAL || t == Tipo.RESCATE) && que.equals("baja") && Progreso.ver(j, "con_fase") == 1;
         if (!senal && !t.evento.equals(que)) return;
         Progreso.sumar(j, "con_hecho", n);
         if (Progreso.ver(j, "con_hecho") >= meta(j, t)) cumplir(j);
@@ -203,7 +238,7 @@ public final class Contratos {
         Tipo t = actual(j);
         if (t == null) return List.of();
         String avance;
-        if ((t == Tipo.SENAL || t == Tipo.BOVEDA) && Progreso.ver(j, "con_fase") == 0) {
+        if (conLugar(t) && Progreso.ver(j, "con_fase") == 0) {
             double dx = Progreso.ver(j, "con_x") - j.getX(), dz = Progreso.ver(j, "con_z") - j.getZ();
             String rumbo = (Math.abs(dz) > Math.abs(dx) / 2 ? dz < 0 ? "N" : "S" : "")
                     + (Math.abs(dx) > Math.abs(dz) / 2 ? dx < 0 ? "O" : "E" : "");

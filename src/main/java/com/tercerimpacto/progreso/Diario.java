@@ -124,6 +124,8 @@ public final class Diario {
         com.tercerimpacto.social.Accesos.tick(j);
         com.tercerimpacto.social.Secreto.tick(j);
         com.tercerimpacto.social.Reacciones.tick(j);
+        com.tercerimpacto.social.Rutinas.tick(j);
+        com.tercerimpacto.social.Historia.tick(j);
         com.tercerimpacto.social.Archivo.tick(j);
         com.tercerimpacto.supervivencia.Cuerpo.tick(j);
         com.tercerimpacto.supervivencia.Clima.tick(j);
@@ -146,6 +148,7 @@ public final class Diario {
         lineas.addAll(com.tercerimpacto.social.Alertas.lineas(j));
         lineas.addAll(com.tercerimpacto.social.Contratos.lineas(j));
         lineas.addAll(com.tercerimpacto.social.Secreto.lineas(j));
+        lineas.addAll(com.tercerimpacto.social.Historia.lineas(j));
         lineas.addAll(com.tercerimpacto.supervivencia.Cuerpo.lineas(j));
         agregar(j, lineas, elegir(j, PRINCIPALES, 1), "dp", "P");
         agregar(j, lineas, elegir(j, SECUNDARIAS, 2), "ds", "S");

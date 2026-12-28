@@ -13,6 +13,7 @@ public class GuiaScreen extends Screen {
             {"Expediente", "Agachada y quieta 5 s en la sala indicada.", "/expediente muestra lo encontrado.", "El ojo lleno: te atrapan."},
             {"Aldea y trabajo", "/aldea y /aldea entregar.", "Mensaje «contrato», o /contrato.", "«registros», /album, /expedientes.", "Radio: agachada, mano vacía."},
             {"Electricidad", "Grupo electrógeno + cable + foco.", "Cargalo con carbón.", "El relé corta la línea."},
+            {"Nuevo", "Cámaras: agachada + cortador las apaga.", "Gorra+bufanda y suéter civil: disfraz.", "Sacá la tarjeta a técnicos por la espalda.", "El caldo abriga. Dormí limpia."},
             {"Para probar", "/ark chapter 2   /ark weather 1", "/ark set_trust misato 60", "/ark set_honor 90   /ark contract 4", "/ark debug_ai"}};
     private int pagina;
 

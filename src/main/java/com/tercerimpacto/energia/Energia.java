@@ -33,6 +33,18 @@ public final class Energia {
     public static void tick(ServerPlayer j) {
         if (j.isSpectator() || j.tickCount % 40 != 0) return;
         ServerLevel nivel = (ServerLevel) j.level();
+        // Un Ángel cerca hace saltar los relés.
+        boolean angel = !nivel.getEntitiesOfClass(Angel.class, j.getBoundingBox().inflate(32)).isEmpty();
+        if (angel) {
+            for (BlockPos p : BlockPos.betweenClosed(j.blockPosition().offset(-10, -4, -10), j.blockPosition().offset(10, 6, 10))) {
+                var r = nivel.getBlockState(p);
+                if (r.is(RELE.get()) && !r.getValue(BlockStateProperties.OPEN)) {
+                    nivel.setBlockAndUpdate(p, r.setValue(BlockStateProperties.OPEN, true));
+                    Red.repartir(nivel, p.immutable(), false);
+                    j.displayClientMessage(net.minecraft.network.chat.Component.literal("§cUn relé salta: se corta la línea."), false);
+                }
+            }
+        }
         for (BlockPos p : BlockPos.betweenClosed(j.blockPosition().offset(-8, -4, -8), j.blockPosition().offset(8, 6, 8))) {
             var e = nivel.getBlockState(p);
             if (!e.is(FOCO.get()) || !e.getValue(BlockStateProperties.LIT)) continue;

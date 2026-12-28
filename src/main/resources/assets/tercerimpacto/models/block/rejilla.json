@@ -1,7 +1,7 @@
 {
  "parent": "minecraft:block/cube_all",
- "render_type": "minecraft:cutout",
  "textures": {
-  "all": "minecraft:block/iron_trapdoor"
- }
+  "all": "tercerimpacto:block/rejilla_propia"
+ },
+ "render_type": "minecraft:cutout"
 }
