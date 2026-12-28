@@ -50,7 +50,20 @@ public class GeneradorBlock extends Block {
     protected void tick(BlockState estado, ServerLevel nivel, BlockPos pos, RandomSource azar) {
         int carga = Math.max(0, estado.getValue(CARGA) - 1);
         nivel.setBlockAndUpdate(pos, estado.setValue(CARGA, carga));
-        Red.repartir(nivel, pos, carga > 0);
-        if (carga > 0) nivel.scheduleTick(pos, this, PASO);
+        var baterias = new java.util.ArrayList<BlockPos>();
+        Red.repartir(nivel, pos, true, baterias);
+        boolean reserva = false;
+        for (BlockPos b : baterias) {
+            BlockState e = nivel.getBlockState(b);
+            int guardada = e.getValue(BateriaBlock.CARGA);
+            if (carga > 0 && guardada < 30) {
+                nivel.setBlockAndUpdate(b, e.setValue(BateriaBlock.CARGA, guardada + 1));
+            } else if (carga == 0 && guardada > 0 && !reserva) {
+                nivel.setBlockAndUpdate(b, e.setValue(BateriaBlock.CARGA, guardada - 1));
+                reserva = true;
+            }
+        }
+        if (carga == 0 && !reserva) Red.repartir(nivel, pos, false);
+        else nivel.scheduleTick(pos, this, PASO);
     }
 }

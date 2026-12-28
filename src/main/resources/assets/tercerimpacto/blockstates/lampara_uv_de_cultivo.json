@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "lit=false": {
+   "model": "tercerimpacto:block/uv_off"
+  },
+  "lit=true": {
+   "model": "tercerimpacto:block/uv_on"
+  }
+ }
+}

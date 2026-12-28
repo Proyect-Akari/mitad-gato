@@ -56,6 +56,7 @@ public final class Secreto {
             return;
         }
         int s = BUSCANDO.merge(j, 1, Integer::sum);
+        j.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         nivel.sendParticles(ParticleTypes.ENCHANT, j.getX(), j.getY() + 1, j.getZ(), 20, 1.5, 0.5, 1.5, 0.2);
         if (s < 5) {
             j.displayClientMessage(Component.literal("§7Revisás cajones y archivos… " + s + "/5"), true);

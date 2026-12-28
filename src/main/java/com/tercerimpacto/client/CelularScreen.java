@@ -52,7 +52,7 @@ public class CelularScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
         int x = izq(), y = arriba();
         g.fill(x - 4, y - 4, x + ANCHO + 4, y + ALTO + 4, 0xFF1B1D22);
-        g.fill(x, y, x + ANCHO, y + ALTO, 0xF0101418);
+        g.fill(x, y, x + ANCHO, y + ALTO, Paleta.ACERO_OSCURO);
         g.fill(x, y, x + ANCHO, y + 18, 0xFF5E1C1A);
         g.drawString(font, "WILLE · línea segura", x + 8, y + 5, 0xFFF2E6D8);
         for (int i = 0; i < Rol.values().length && i < datos.estados().size(); i++) {

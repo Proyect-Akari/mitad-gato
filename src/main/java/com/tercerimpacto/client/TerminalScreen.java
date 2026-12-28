@@ -66,7 +66,7 @@ public class TerminalScreen extends Screen {
         g.fill(x - 3, y - 3, x + ANCHO + 3, y + h + 3, 0xFFB5521B);
         g.fill(x, y, x + ANCHO, y + h, 0xF40C0E12);
         g.fill(x, y, x + ANCHO, y + 16, 0xFF5E1C1A);
-        g.drawString(font, datos.titulo(), x + 8, y + 4, 0xFFFFB454);
+        g.drawString(font, datos.titulo(), x + 8, y + 4, Paleta.AMBAR);
         for (int i = 0; i < datos.lineas().size(); i++) {
             g.drawString(font, traducir(datos.lineas().get(i)), x + 8, y + 22 + i * LINEA, 0xFFE6E2D8);
         }

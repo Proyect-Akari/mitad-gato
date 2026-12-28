@@ -38,6 +38,7 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sigilo.Sigilo::robar);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.social.Rutinas::comio);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.social.Rutinas::desperto);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.mundo.Pesca::pescar);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sigilo.Sigilo::volver);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sigilo.Sigilo::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.social.Radio::usar);

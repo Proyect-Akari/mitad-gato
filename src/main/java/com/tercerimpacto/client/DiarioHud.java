@@ -43,7 +43,7 @@ public final class DiarioHud {
             }
         }
         String correo = partes.stream().filter(p -> p[0].equals("M") && !p[1].equals("0")).map(p -> "  §b✉ " + p[1]).findFirst().orElse("");
-        g.drawString(mc.font, (abierta ? "▼ " : "▶ ") + "Hoy " + hechas + "/" + total + "  [J]" + correo, x + 6, y + 3, 0xFFFFB454);
+        g.drawString(mc.font, (abierta ? "▼ " : "▶ ") + "Hoy " + hechas + "/" + total + "  [J]" + correo, x + 6, y + 3, Paleta.AMBAR);
         if (abierta) {
             int fila = y + 27;
             String tipo = "";

@@ -126,6 +126,7 @@ public final class Diario {
         com.tercerimpacto.social.Reacciones.tick(j);
         com.tercerimpacto.social.Rutinas.tick(j);
         com.tercerimpacto.social.Historia.tick(j);
+        com.tercerimpacto.mundo.Unidades.tick(j);
         com.tercerimpacto.social.Archivo.tick(j);
         com.tercerimpacto.supervivencia.Cuerpo.tick(j);
         com.tercerimpacto.supervivencia.Clima.tick(j);

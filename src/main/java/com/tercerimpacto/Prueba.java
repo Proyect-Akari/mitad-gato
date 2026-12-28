@@ -285,6 +285,22 @@ final class Prueba {
             LOG.info("CHEQUEO secreto paso={} {}", com.tercerimpacto.progreso.Progreso.ver(j, "secreto"), salas);
             com.tercerimpacto.progreso.Progreso.poner(j, "secreto", 0);
         }
+        if (ticks == 1482) {
+            BlockPos g = j.blockPosition().offset(0, 10, 0);
+            var energia = com.tercerimpacto.energia.Energia.class;
+            nivel.setBlockAndUpdate(g, com.tercerimpacto.energia.Energia.GENERADOR.get().defaultBlockState()
+                    .setValue(com.tercerimpacto.energia.GeneradorBlock.CARGA, 2));
+            nivel.setBlockAndUpdate(g.east(), com.tercerimpacto.energia.Energia.BATERIA.get().defaultBlockState());
+            nivel.setBlockAndUpdate(g.east(2), com.tercerimpacto.energia.Energia.UV.get().defaultBlockState());
+            nivel.getBlockState(g).tick(nivel, g, nivel.getRandom());
+            int guardada = nivel.getBlockState(g.east()).getValue(com.tercerimpacto.energia.BateriaBlock.CARGA);
+            nivel.getBlockState(g).tick(nivel, g, nivel.getRandom());
+            boolean luz = nivel.getBlockState(g.east(2)).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT);
+            for (BlockPos p : new BlockPos[] {g, g.east(), g.east(2)}) nivel.removeBlock(p, false);
+            com.tercerimpacto.mundo.Unidades.dano(j, 40);
+            com.tercerimpacto.mundo.Unidades.ver(j);
+            LOG.info("CHEQUEO maquinas bateria={} luzConReserva={}", guardada, luz);
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 

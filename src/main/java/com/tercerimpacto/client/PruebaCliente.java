@@ -35,6 +35,13 @@ final class PruebaCliente {
             mc.setScreen(null);
             social = 0;
         }
+        if (ticks == 700) {
+            mc.setScreen(new MenuScreen());
+        }
+        if (mc.screen instanceof MenuScreen && ticks == 730) {
+            marca("CHEQUEO menu dibujado=true");
+            mc.setScreen(null);
+        }
         if (mc.screen instanceof CelularScreen && ++celular > 400) mc.setScreen(null);
         if (mc.screen instanceof TerminalScreen && ++terminal > 420) mc.setScreen(null);
         if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.BookViewScreen) {

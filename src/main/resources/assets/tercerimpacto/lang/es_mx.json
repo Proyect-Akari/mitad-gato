@@ -241,5 +241,8 @@
  "block.tercerimpacto.grupo_electrogeno": "Grupo electrógeno",
  "block.tercerimpacto.rejilla": "Rejilla de ventilación",
  "item.tercerimpacto.tarjeta_de_acceso": "Tarjeta de acceso",
- "block.tercerimpacto.camara_de_seguridad": "Cámara de seguridad"
+ "block.tercerimpacto.camara_de_seguridad": "Cámara de seguridad",
+ "block.tercerimpacto.bateria_de_litio": "Batería de litio-azufre",
+ "block.tercerimpacto.lampara_uv_de_cultivo": "Lámpara UV de cultivo",
+ "block.tercerimpacto.extractor_de_humo": "Extractor de humo"
 }

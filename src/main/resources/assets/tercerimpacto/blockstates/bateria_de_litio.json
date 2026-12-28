@@ -1,0 +1,97 @@
+{
+ "variants": {
+  "carga=0": {
+   "model": "tercerimpacto:block/bateria_0"
+  },
+  "carga=1": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=2": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=3": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=4": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=5": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=6": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=7": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=8": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=9": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=10": {
+   "model": "tercerimpacto:block/bateria_1"
+  },
+  "carga=11": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=12": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=13": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=14": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=15": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=16": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=17": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=18": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=19": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=20": {
+   "model": "tercerimpacto:block/bateria_2"
+  },
+  "carga=21": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=22": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=23": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=24": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=25": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=26": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=27": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=28": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=29": {
+   "model": "tercerimpacto:block/bateria_3"
+  },
+  "carga=30": {
+   "model": "tercerimpacto:block/bateria_3"
+  }
+ }
+}

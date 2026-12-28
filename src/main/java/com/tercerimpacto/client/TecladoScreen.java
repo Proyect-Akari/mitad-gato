@@ -40,7 +40,7 @@ public class TecladoScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
         int x = width / 2, y = height / 2 - 70;
         g.fill(x - 62, y - 8, x + 62, y + 126, 0xF40C0E12);
-        g.drawCenteredString(font, "CLAVE DE 6 DÍGITOS", x, y, 0xFFFFB454);
+        g.drawCenteredString(font, "CLAVE DE 6 DÍGITOS", x, y, Paleta.AMBAR);
         g.drawCenteredString(font, "*".repeat(marcado.length()) + "-".repeat(6 - marcado.length()), x, y + 14, 0xFF7FF0FF);
         super.render(g, mouseX, mouseY, parcial);
     }

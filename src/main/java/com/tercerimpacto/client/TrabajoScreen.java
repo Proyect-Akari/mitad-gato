@@ -136,7 +136,7 @@ public class TrabajoScreen extends Screen {
             case "clasificar" -> "BODEGA: guardar cada cosa en su sitio " + Math.min(10, ronda + 1) + "/10";
             default -> "LAVADERO: pesar el carbón activado justo";
         };
-        g.drawString(font, titulo, x + 8, y + 8, 0xFFFFB454);
+        g.drawString(font, titulo, x + 8, y + 8, Paleta.AMBAR);
         if (!fin) {
             if (juego.equals("empalme")) {
                 for (int i = 0; i < 5; i++) {

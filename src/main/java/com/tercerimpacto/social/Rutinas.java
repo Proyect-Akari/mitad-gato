@@ -32,6 +32,7 @@ public final class Rutinas {
         var b = cerca.get(1);
         a.getLookControl().setLookAt(b);
         b.getLookControl().setLookAt(a);
+        a.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         int turno = (int) ((j.level().getDayTime() % 24000) / 6000);
         String[] c = CHARLAS[turno][j.getRandom().nextInt(CHARLAS[turno].length)];
         j.displayClientMessage(Component.literal("§8" + a.nombreVisible() + ": §7" + c[0]), false);

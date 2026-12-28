@@ -14,6 +14,7 @@ public class GuiaScreen extends Screen {
             {"Aldea y trabajo", "/aldea y /aldea entregar.", "Mensaje «contrato», o /contrato.", "«registros», /album, /expedientes.", "Radio: agachada, mano vacía."},
             {"Electricidad", "Grupo electrógeno + cable + foco.", "Cargalo con carbón.", "El relé corta la línea."},
             {"Nuevo", "Cámaras: agachada + cortador las apaga.", "Gorra+bufanda y suéter civil: disfraz.", "Sacá la tarjeta a técnicos por la espalda.", "El caldo abriga. Dormí limpia."},
+            {"Máquinas", "Batería, lámpara UV y extractor van al cable.", "Un pilar cableado se apaga sin corriente.", "/unidades y /unidades reparar.", "Pescá en agua purificada."},
             {"Para probar", "/ark chapter 2   /ark weather 1", "/ark set_trust misato 60", "/ark set_honor 90   /ark contract 4", "/ark debug_ai"}};
     private int pagina;
 
@@ -31,9 +32,9 @@ public class GuiaScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
-        g.fill(width / 2 - 140, height / 2 - 75, width / 2 + 140, height / 2 + 75, 0xF0101418);
+        g.fill(width / 2 - 140, height / 2 - 75, width / 2 + 140, height / 2 + 75, Paleta.ACERO_OSCURO);
         String[] p = PAGINAS[pagina];
-        g.drawCenteredString(font, "Guía · " + p[0] + " (" + (pagina + 1) + "/" + PAGINAS.length + ")", width / 2, height / 2 - 64, 0xFFFFB454);
+        g.drawCenteredString(font, "Guía · " + p[0] + " (" + (pagina + 1) + "/" + PAGINAS.length + ")", width / 2, height / 2 - 64, Paleta.AMBAR);
         for (int i = 1; i < p.length; i++) g.drawString(font, p[i], width / 2 - 128, height / 2 - 48 + i * 14, 0xFFE0E0E0);
         super.render(g, mouseX, mouseY, parcial);
     }

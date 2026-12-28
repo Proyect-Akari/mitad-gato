@@ -41,6 +41,7 @@ public final class Reacciones {
             m.getNavigation().moveTo(lejos.x, lejos.y, lejos.z, 1.0);
         }
         if (!cambio && !Esperas.usar(j, "reaccion", nivel == 2 ? 900 : 300)) return;
+        if (nivel >= 2) m.swing(net.minecraft.world.InteractionHand.OFF_HAND, true);
         String nombre = ((Trabajador) m).nombreVisible();
         String frase = FRASES[nivel][j.getRandom().nextInt(FRASES[nivel].length)];
         j.displayClientMessage(Component.literal((nivel <= 1 ? "§c" : nivel >= 3 ? "§a" : "§7") + nombre + ": §f" + frase), false);

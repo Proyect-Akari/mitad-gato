@@ -30,8 +30,8 @@ public class EntrevistaScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
-        g.fill(width / 2 - 160, height / 2 - 60, width / 2 + 160, height / 2 + 70, 0xF0101418);
-        g.drawCenteredString(font, datos.titulo(), width / 2, height / 2 - 40, 0xFFFFB454);
+        g.fill(width / 2 - 160, height / 2 - 60, width / 2 + 160, height / 2 + 70, Paleta.ACERO_OSCURO);
+        g.drawCenteredString(font, datos.titulo(), width / 2, height / 2 - 40, Paleta.AMBAR);
         super.render(g, mouseX, mouseY, parcial);
     }
 

@@ -70,7 +70,7 @@ public class SincroScreen extends Screen {
         int x = izq(), y = arriba();
         g.fill(x - 3, y - 3, x + ANCHO + 3, y + ALTO + 3, 0xFFB5521B);
         g.fill(x, y, x + ANCHO, y + ALTO, 0xF40C0E12);
-        g.drawString(font, "PRUEBA DE SINCRONIZACIÓN " + Math.min(RONDAS, ronda + 1) + "/" + RONDAS, x + 8, y + 6, 0xFFFFB454);
+        g.drawString(font, "PRUEBA DE SINCRONIZACIÓN " + Math.min(RONDAS, ronda + 1) + "/" + RONDAS, x + 8, y + 6, Paleta.AMBAR);
         int medio = x + ANCHO / 2;
         g.fill(x + 10, y + 36, x + ANCHO - 10, y + 56, 0xFF1A2028);
         g.fill(medio - 33, y + 36, medio + 33, y + 56, 0xFF6A3A10);

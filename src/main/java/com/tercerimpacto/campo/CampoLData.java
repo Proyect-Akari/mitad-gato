@@ -63,8 +63,17 @@ public class CampoLData extends SavedData {
         if (pilares.removeIf(p -> p.pos().equals(pos))) setDirty();
     }
 
+    /** Pilares cableados sin corriente; no se guarda, al reabrir el mundo arrancan encendidos. */
+    private final java.util.Set<BlockPos> apagados = new java.util.HashSet<>();
+
+    public void apagar(BlockPos pos, boolean si) {
+        if (si) apagados.add(pos.immutable());
+        else apagados.remove(pos);
+    }
+
     public boolean purificado(BlockPos pos, long ahora) {
         for (Pilar p : pilares) {
+            if (apagados.contains(p.pos())) continue;
             double dx = p.pos().getX() - pos.getX();
             double dz = p.pos().getZ() - pos.getZ();
             double radio = p.radio(ahora);

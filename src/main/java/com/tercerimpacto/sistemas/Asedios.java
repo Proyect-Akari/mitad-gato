@@ -113,6 +113,7 @@ public final class Asedios {
             } else {
                 Progreso.sumar(j, "asedios", 1);
                 Progreso.premiar(j, 150, 120);
+                com.tercerimpacto.mundo.Unidades.dano(j, 30);
                 terminar(j, a, "§aPerímetro asegurado.");
             }
         }

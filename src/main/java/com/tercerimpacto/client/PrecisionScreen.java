@@ -61,8 +61,8 @@ public class PrecisionScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float parcial) {
         int x = width / 2 - ANCHO / 2, y = height / 2 - 20;
-        g.fill(x - 10, y - 26, x + ANCHO + 10, y + 62, 0xF0101418);
-        g.drawCenteredString(font, "Desarmado de precisión · " + aciertos + "/3", width / 2, y - 18, 0xFFFFB454);
+        g.fill(x - 10, y - 26, x + ANCHO + 10, y + 62, Paleta.ACERO_OSCURO);
+        g.drawCenteredString(font, "Desarmado de precisión · " + aciertos + "/3", width / 2, y - 18, Paleta.AMBAR);
         g.fill(x, y, x + ANCHO, y + 14, 0xFF303038);
         g.fill(x + zona, y, x + zona + 36 - aciertos * 6, y + 14, 0xFF3C9A50);
         g.fill(x + aguja(), y - 3, x + aguja() + 2, y + 17, 0xFFFFFFFF);

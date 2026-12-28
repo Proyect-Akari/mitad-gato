@@ -55,6 +55,7 @@ public class TercerImpactoClient {
         modBus.addListener(Sentidos::registrarHud);
         modBus.addListener(DiarioHud::registrar);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(TercerImpactoClient::menu);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(TercerImpactoClient::abrirMenu);
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.social.MensajesPayload.TYPE,
                 (paquete, contexto) -> MensajesScreen.recibir(paquete)));
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(com.tercerimpacto.npc.TruequePayload.TYPE,
@@ -149,6 +150,14 @@ public class TercerImpactoClient {
                 });
     }
 
+    /** El menú propio reemplaza al de siempre (la prueba automática necesita el original). */
+    private static void abrirMenu(net.neoforged.neoforge.client.event.ScreenEvent.Opening e) {
+        if (!MenuScreen.clasico && System.getenv("TI_PRUEBA") == null
+                && e.getNewScreen() instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            e.setNewScreen(new MenuScreen());
+        }
+    }
+
     /** Sello del mod sobre el menú principal. */
     private static void menu(net.neoforged.neoforge.client.event.ScreenEvent.Render.Post e) {
         if (!(e.getScreen() instanceof net.minecraft.client.gui.screens.TitleScreen)) return;
@@ -156,6 +165,6 @@ public class TercerImpactoClient {
         var letra = net.minecraft.client.Minecraft.getInstance().font;
         g.fill(0, 0, e.getScreen().width, 3, 0xFF8A1020);
         g.drawString(letra, "TERCER IMPACTO", 6, 8, 0xFFFF4040);
-        g.drawString(letra, "14 años después", 6, 19, 0xFFFFB454);
+        g.drawString(letra, "14 años después", 6, 19, Paleta.AMBAR);
     }
 }
