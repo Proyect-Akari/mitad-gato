@@ -187,6 +187,17 @@ public final class Contenido {
                     com.tercerimpacto.vehiculo.Vtol::new, MobCategory.MISC).sized(3.0F, 1.8F).clientTrackingRange(12)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("vtol"))));
 
+    public static final Supplier<EntityType<com.tercerimpacto.vehiculo.Unidad>> EGIDA = ENTIDADES.register(
+            "egida", () -> EntityType.Builder.<com.tercerimpacto.vehiculo.Unidad>of(
+                    com.tercerimpacto.vehiculo.Unidad::new, MobCategory.MISC).sized(0.6F, 1.9F).clientTrackingRange(16)
+                    .passengerAttachments(1.25F)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("egida"))));
+    public static final Supplier<EntityType<com.tercerimpacto.vehiculo.Unidad>> CENTINELA = ENTIDADES.register(
+            "centinela", () -> EntityType.Builder.<com.tercerimpacto.vehiculo.Unidad>of(
+                    com.tercerimpacto.vehiculo.Unidad::new, MobCategory.MISC).sized(0.6F, 1.9F).clientTrackingRange(16)
+                    .passengerAttachments(1.25F)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("centinela"))));
+
     public static final Supplier<EntityType<com.tercerimpacto.npc.Habitante>> HABITANTE = ENTIDADES.register(
             "habitante", () -> EntityType.Builder.<com.tercerimpacto.npc.Habitante>of(
                     com.tercerimpacto.npc.Habitante::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(10)

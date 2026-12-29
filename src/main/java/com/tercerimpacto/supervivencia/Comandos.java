@@ -98,6 +98,10 @@ public final class Comandos {
                     com.tercerimpacto.mundo.Unidades.ver(j);
                     return "unidades";
                 }, 0))
+                .then(Commands.literal("pedir").executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.mundo.Unidades.pedir(j);
+                    return "permiso";
+                }, 0)))
                 .then(Commands.literal("reparar").executes(c -> correr(c, (j, n) -> {
                     com.tercerimpacto.mundo.Unidades.reparar(j);
                     return "mantenimiento";

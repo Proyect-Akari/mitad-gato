@@ -1,30 +1,51 @@
 package com.tercerimpacto.mundo;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.network.PacketDistributor;
 
+import com.tercerimpacto.Contenido;
+import com.tercerimpacto.npc.Rol;
 import com.tercerimpacto.progreso.Progreso;
+import com.tercerimpacto.progreso.TerminalPayload;
+import com.tercerimpacto.social.Honor;
+import com.tercerimpacto.social.Mensajes;
+import com.tercerimpacto.vehiculo.Unidad;
 
-/** Las Unidades 02 y 08 se gastan con los días y los asedios, y se reparan en la aldea. */
+/** Los puestos de la Égida y el Centinela: desgaste, permiso, arranque y reparación. */
 public final class Unidades {
-    private static final String[] NOMBRES = {"Unidad 02", "Unidad 08"};
-    private static final Block[] COLOR = {Blocks.RED_CONCRETE, Blocks.PINK_CONCRETE};
+    private static final String[] NOMBRES = {"Égida", "Centinela"};
+    private static final Map<ServerPlayer, Unidad> ARRANCANDO = new WeakHashMap<>();
 
     private static int desgaste(ServerPlayer j, int cual) {
         return Progreso.ver(j, "desgaste_" + cual);
     }
 
+    public static void anotar(ServerPlayer j, int cual, int valor) {
+        Progreso.poner(j, "desgaste_" + cual, Math.clamp(valor, 0, 100));
+    }
+
+    private static void decir(ServerPlayer j, String texto) {
+        j.displayClientMessage(Component.literal(texto), false);
+    }
+
     public static void dano(ServerPlayer j, int n) {
-        for (int i = 0; i < 2; i++) Progreso.poner(j, "desgaste_" + i, Math.min(100, desgaste(j, i) + n));
-        j.displayClientMessage(Component.literal("§cLas unidades volvieron golpeadas. Mirá /unidades."), false);
+        for (int i = 0; i < 2; i++) anotar(j, i, desgaste(j, i) + n);
+        decir(j, "§cLas unidades volvieron golpeadas. Mirá /unidades.");
     }
 
     public static void tick(ServerPlayer j) {
@@ -33,95 +54,176 @@ public final class Unidades {
         int dia = (int) (nivel.getDayTime() / 24000);
         if (Progreso.ver(j, "unidades_dia") < dia) {
             Progreso.poner(j, "unidades_dia", dia);
-            for (int i = 0; i < 2; i++) Progreso.poner(j, "desgaste_" + i, Math.min(100, desgaste(j, i) + 8));
+            for (int i = 0; i < 2; i++) anotar(j, i, desgaste(j, i) + 8);
         }
-        dibujar(j, nivel);
+        preparar(j, nivel);
     }
 
-    private static BlockPos base(ServerLevel nivel, int cual) {
+    private static BlockPos base(ServerPlayer j, ServerLevel nivel, int cual) {
         var centro = Sitio.centro(nivel);
         if (centro.isEmpty()) return null;
         BlockPos p = centro.get().offset(cual == 0 ? -18 : 18, 0, 72);
-        return nivel.isLoaded(p) ? Sitio.suelo(nivel, p.getX(), p.getZ(), centro.get().getY() + 24) : null;
+        if (!nivel.isLoaded(p)) return null;
+        int y = Progreso.ver(j, "unidad_y_" + cual);
+        if (y == 0) Progreso.poner(j, "unidad_y_" + cual,
+                y = Sitio.suelo(nivel, p.getX(), p.getZ(), centro.get().getY() + 24).getY());
+        return p.atY(y);
     }
 
-    /** Armazón con paneles; cuanto más gasto, más paneles rotos. La altura se fija la primera vez. */
-    public static void dibujar(ServerPlayer j, ServerLevel nivel) {
+    private static EntityType<Unidad> tipo(int cual) {
+        return cual == 0 ? Contenido.EGIDA.get() : Contenido.CENTINELA.get();
+    }
+
+    /** Levanta el andamio una vez y repone la unidad si no está en su puesto. */
+    private static void preparar(ServerPlayer j, ServerLevel nivel) {
         for (int i = 0; i < 2; i++) {
-            BlockPos b = base(nivel, i);
+            BlockPos b = base(j, nivel, i);
             if (b == null) continue;
-            int y = Progreso.ver(j, "unidad_y_" + i);
-            if (y == 0) Progreso.poner(j, "unidad_y_" + i, y = b.getY());
-            b = b.atY(y);
-            int roto = desgaste(j, i);
-            for (int x = -3; x <= 3; x++) {
-                nivel.setBlockAndUpdate(b.offset(x, -1, 0), Blocks.SMOOTH_STONE.defaultBlockState());
-                nivel.setBlockAndUpdate(b.offset(x, 8, 0), Blocks.IRON_BARS.defaultBlockState());
+            if (Progreso.ver(j, "hangar_" + i) == 0) {
+                Progreso.poner(j, "hangar_" + i, 1);
+                andamio(nivel, b);
             }
-            for (int h = 0; h < 8; h++) {
-                nivel.setBlockAndUpdate(b.offset(-3, h, 0), Blocks.IRON_BLOCK.defaultBlockState());
-                nivel.setBlockAndUpdate(b.offset(3, h, 0), Blocks.IRON_BLOCK.defaultBlockState());
-                for (int x = -1; x <= 1; x++) {
-                    int orden = Math.floorMod((h * 37 + x * 53 + i * 11) * 29, 100);
-                    Block panel = h % 3 == 2 ? Blocks.GRAY_CONCRETE : COLOR[i];
-                    nivel.setBlockAndUpdate(b.offset(x, h, 0), (orden < roto
-                            ? orden < roto / 2 ? Blocks.CRACKED_STONE_BRICKS : Blocks.BLACK_CONCRETE : panel).defaultBlockState());
-                }
+            EntityType<Unidad> t = tipo(i);
+            boolean piloteando = j.getVehicle() instanceof Unidad u && u.cual() == i;
+            if (!piloteando && nivel.getEntitiesOfClass(Unidad.class, new AABB(b).inflate(6), u -> u.getType() == t).isEmpty()) {
+                Unidad u = tipo(i).create(nivel, EntitySpawnReason.EVENT);
+                if (u == null) continue;
+                u.puesto(b);
+                u.snapTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 180, 0);
+                u.yBodyRot = u.yHeadRot = 180;
+                nivel.addFreshEntity(u);
             }
         }
     }
 
-    /** Construye los puestos aunque estén lejos y dice dónde quedaron. */
-    private static void ubicar(ServerPlayer j) {
-        ServerLevel nivel = (ServerLevel) j.level();
-        var centro = Sitio.centro(nivel);
-        if (centro.isEmpty()) return;
-        if (Obras.nivel(j) < 1) {
-            j.displayClientMessage(Component.literal("§7Todavía no hay puestos: entregá una obra con /aldea entregar."), false);
-            return;
+    private static void andamio(ServerLevel nivel, BlockPos b) {
+        for (BlockPos p : BlockPos.betweenClosed(b.offset(-6, 0, -5), b.offset(6, 22, 5))) {
+            nivel.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
         }
-        for (int i = 0; i < 2; i++) nivel.getChunkAt(centro.get().offset(i == 0 ? -18 : 18, 0, 72));
-        dibujar(j, nivel);
-        for (int i = 0; i < 2; i++) {
-            BlockPos b = base(nivel, i);
-            if (b != null) j.displayClientMessage(Component.literal("§7Puesto de la " + NOMBRES[i] + ": X " + b.getX()
-                    + ", Y " + Progreso.ver(j, "unidad_y_" + i) + ", Z " + b.getZ()), false);
+        for (BlockPos p : BlockPos.betweenClosed(b.offset(-6, -1, -5), b.offset(6, -1, 5))) {
+            nivel.setBlockAndUpdate(p, Blocks.SMOOTH_STONE.defaultBlockState());
+        }
+        for (int h = 0; h <= 21; h++) {
+            nivel.setBlockAndUpdate(b.offset(-6, h, 4), Blocks.IRON_BLOCK.defaultBlockState());
+            nivel.setBlockAndUpdate(b.offset(6, h, 4), Blocks.IRON_BLOCK.defaultBlockState());
+            if (h % 7 == 0 && h > 0) {
+                for (int x = -5; x <= 5; x++) nivel.setBlockAndUpdate(b.offset(x, h, 5), Blocks.IRON_BARS.defaultBlockState());
+                nivel.setBlockAndUpdate(b.offset(-6, h, 3), Blocks.SEA_LANTERN.defaultBlockState());
+                nivel.setBlockAndUpdate(b.offset(6, h, 3), Blocks.SEA_LANTERN.defaultBlockState());
+            }
         }
     }
 
     public static void ver(ServerPlayer j) {
-        ubicar(j);
-        for (int i = 0; i < 2; i++) {
-            j.displayClientMessage(Component.literal("§6" + NOMBRES[i] + ": §f" + (100 - desgaste(j, i)) + "% operativa"), false);
+        ServerLevel nivel = (ServerLevel) j.level();
+        var centro = Sitio.centro(nivel);
+        if (Obras.nivel(j) < 1) {
+            decir(j, "§7Todavía no hay puestos: entregá una obra con /aldea entregar.");
+            return;
         }
-        j.displayClientMessage(Component.literal("§7/unidades reparar: 8 hierro y 4 redstone, en la aldea (+25% a la más dañada)."), false);
+        if (centro.isPresent()) {
+            for (int i = 0; i < 2; i++) nivel.getChunkAt(centro.get().offset(i == 0 ? -18 : 18, 0, 72));
+            preparar(j, nivel);
+        }
+        for (int i = 0; i < 2; i++) {
+            BlockPos b = base(j, nivel, i);
+            decir(j, "§6" + NOMBRES[i] + ": §f" + (100 - desgaste(j, i)) + "% operativa"
+                    + (b == null ? "" : " §7(X " + b.getX() + ", Y " + b.getY() + ", Z " + b.getZ() + ")"));
+        }
+        decir(j, "§7/unidades pedir · clic derecho en la unidad para arrancar · /unidades reparar");
+    }
+
+    private static int hoy(ServerPlayer j) {
+        return (int) (((ServerLevel) j.level()).getDayTime() / 24000) + 1;
+    }
+
+    /** Misato decide. Con más honor es más fácil, pero nunca seguro. */
+    public static boolean pedir(ServerPlayer j) {
+        if (j.isCreative() || Progreso.ver(j, "piloto_dia") == hoy(j)) {
+            Progreso.poner(j, "piloto_dia", hoy(j));
+            Mensajes.recibir(j, Rol.MISATO, "Autorizada. Andá a tu puesto.");
+            return true;
+        }
+        int falta = Progreso.ver(j, "piloto_hasta") - Progreso.segundos(j);
+        if (falta > 0) {
+            Mensajes.recibir(j, Rol.MISATO, "Ya te contesté. Volvé a pedirlo en " + (falta / 60 + 1) + " minutos.");
+            return false;
+        }
+        if (j.getRandom().nextInt(100) < Math.clamp(20 + 18 * Honor.nivel(j), 10, 92)) {
+            Progreso.poner(j, "piloto_dia", hoy(j));
+            Mensajes.recibir(j, Rol.MISATO, "Tenés permiso por hoy. Traela entera.");
+            return true;
+        }
+        Progreso.poner(j, "piloto_hasta", Progreso.segundos(j) + 180);
+        Mensajes.recibir(j, Rol.MISATO, "No. Hoy no te veo para eso. Mostrame que puedo confiar.");
+        return false;
+    }
+
+    /** Clic en la unidad: permiso, blindaje, carga y después los tres pasos de arranque. */
+    public static void abordar(ServerPlayer j, Unidad u) {
+        if (Progreso.ver(j, "piloto_dia") != hoy(j) && !j.isCreative()) {
+            pedir(j);
+            return;
+        }
+        if (desgaste(j, u.cual()) > 70) {
+            decir(j, "§cNo arranca: está por debajo del 30%. Usá /unidades reparar.");
+            return;
+        }
+        if (!j.isCreative() && j.getInventory().countItem(Items.REDSTONE) < 4) {
+            decir(j, "§eFalta carga para el cable: llevá 4 de redstone.");
+            return;
+        }
+        ARRANCANDO.put(j, u);
+        PacketDistributor.sendToPlayer(j, new TerminalPayload("juego_arranque", NOMBRES[u.cual()],
+                java.util.List.of(), java.util.List.of(), java.util.List.of()));
+    }
+
+    /** Resultado de los tres pasos: la sincronía, o 0 si falló. */
+    public static void arranco(ServerPlayer j, int sincro) {
+        Unidad u = ARRANCANDO.remove(j);
+        if (u == null || !u.isAlive() || u.isVehicle() || u.distanceTo(j) > 48) return;
+        if (sincro < 40) {
+            decir(j, "§cArranque abortado. Respirá y probá de nuevo.");
+            return;
+        }
+        if (!j.isCreative()) gastar(j, Items.REDSTONE, 4);
+        u.activar(Math.min(100, sincro), 100 - desgaste(j, u.cual()));
+        j.stopRiding();
+        j.startRiding(u, true, true);
+        ((ServerLevel) j.level()).playSound(null, u.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 3.0F, 0.6F);
+        Mensajes.recibir(j, Rol.MISATO, "Sincronía " + Math.min(100, sincro) + "%. Es tuya.");
+    }
+
+    public static void orden(ServerPlayer j, String accion) {
+        if (!(j.getVehicle() instanceof Unidad u)) return;
+        if (accion.equals("atacar")) u.atacar(j);
+        else if (accion.equals("barrera")) u.barrera(j);
     }
 
     public static void reparar(ServerPlayer j) {
         ServerLevel nivel = (ServerLevel) j.level();
         int cual = desgaste(j, 0) >= desgaste(j, 1) ? 0 : 1;
         if (desgaste(j, cual) == 0) {
-            j.displayClientMessage(Component.literal("§7Las dos están al cien."), false);
+            decir(j, "§7Las dos están al cien.");
             return;
         }
         if (!j.isCreative()) {
             if (!Sitio.dentro(nivel, j.blockPosition()) || j.getInventory().countItem(Items.IRON_INGOT) < 8
                     || j.getInventory().countItem(Items.REDSTONE) < 4) {
-                ver(j);
+                decir(j, "§7Para reparar: 8 hierro y 4 redstone, en la aldea (+25%).");
                 return;
             }
             gastar(j, Items.IRON_INGOT, 8);
             gastar(j, Items.REDSTONE, 4);
         }
-        Progreso.poner(j, "desgaste_" + cual, Math.max(0, desgaste(j, cual) - 25));
+        anotar(j, cual, desgaste(j, cual) - 25);
         j.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         nivel.playSound(null, j.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.7F, 1.0F);
         j.giveExperiencePoints(25);
-        dibujar(j, nivel);
-        ver(j);
+        decir(j, "§a" + NOMBRES[cual] + " reparada: " + (100 - desgaste(j, cual)) + "%.");
     }
 
-    private static void gastar(ServerPlayer j, net.minecraft.world.item.Item que, int n) {
+    private static void gastar(ServerPlayer j, Item que, int n) {
         for (int s = 0; s < j.getInventory().getContainerSize() && n > 0; s++) {
             ItemStack p = j.getInventory().getItem(s);
             if (!p.is(que)) continue;

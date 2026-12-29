@@ -78,6 +78,11 @@ public class TercerImpacto {
             e.put(Contenido.TODOTERRENO.get(), com.tercerimpacto.vehiculo.Todoterreno.atributos().build());
             e.put(Contenido.VTOL.get(), com.tercerimpacto.vehiculo.Vtol.atributos().build());
         });
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(Contenido.EGIDA.get(), com.tercerimpacto.vehiculo.Unidad.atributos().build());
+            e.put(Contenido.CENTINELA.get(), com.tercerimpacto.vehiculo.Unidad.atributos().build());
+        });
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.vehiculo.Unidad::proteger);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.npc.Registro::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.npc.Poblacion::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.npc.Poblacion::sinMonstruos);

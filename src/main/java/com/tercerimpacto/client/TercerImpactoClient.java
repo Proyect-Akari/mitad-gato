@@ -47,7 +47,14 @@ public class TercerImpactoClient {
     private static final KeyMapping PATAS = new KeyMapping(
             "key.tercerimpacto.cuatro_patas", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORIA);
 
+    static final KeyMapping ARMA = new KeyMapping(
+            "key.tercerimpacto.unidad_arma", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORIA);
+    static final KeyMapping ESCUDO = new KeyMapping(
+            "key.tercerimpacto.unidad_escudo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORIA);
+
     public TercerImpactoClient(IEventBus modBus) {
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) ->
+                e.registerAboveAll(TercerImpacto.id("cabina"), CabinaHud::dibujar));
         modBus.addListener(TercerImpactoClient::teclas);
         modBus.addListener(TercerImpactoClient::capas);
         modBus.addListener(TercerImpactoClient::estados);
@@ -68,6 +75,8 @@ public class TercerImpactoClient {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             e.registerLayerDefinition(VehiculoRenderer.COCHE, VehiculoRenderer::coche);
             e.registerLayerDefinition(VehiculoRenderer.AVION, VehiculoRenderer::avion);
+            e.registerLayerDefinition(UnidadRenderer.EGIDA, UnidadRenderer::egida);
+            e.registerLayerDefinition(UnidadRenderer.CENTINELA, UnidadRenderer::centinela);
             for (String n : ENEMIGOS) e.registerLayerDefinition(EnemigoRenderer.capa(n), () -> EnemigoRenderer.modelo(n));
         });
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(AbrirDialogoPayload.TYPE,
@@ -87,6 +96,8 @@ public class TercerImpactoClient {
         evento.register(TRANSFORMAR);
         evento.register(PATAS);
         evento.register(DIARIO);
+        evento.register(ARMA);
+        evento.register(ESCUDO);
     }
 
     private static void tick(ClientTickEvent.Post evento) {
@@ -94,6 +105,13 @@ public class TercerImpactoClient {
         if (enJuego && System.getenv("TI_PRUEBA") != null) PruebaCliente.tick();
         while (TRANSFORMAR.consumeClick()) {
             if (enJuego) ClientPacketDistributor.sendToServer(new AccionPayload(AccionPayload.TRANSFORMAR));
+        }
+        CabinaHud.camara();
+        while (ARMA.consumeClick()) {
+            if (enJuego) ClientPacketDistributor.sendToServer(new com.tercerimpacto.progreso.OrdenTerminalPayload("unidad", "atacar", 0));
+        }
+        while (ESCUDO.consumeClick()) {
+            if (enJuego) ClientPacketDistributor.sendToServer(new com.tercerimpacto.progreso.OrdenTerminalPayload("unidad", "barrera", 0));
         }
         while (DIARIO.consumeClick()) DiarioHud.abierta = !DiarioHud.abierta;
         while (PATAS.consumeClick()) {
@@ -112,6 +130,9 @@ public class TercerImpactoClient {
             evento.registerEntityRenderer(tipo, c -> new EnemigoRenderer<>(c, n));
         }
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
+        evento.registerEntityRenderer(Contenido.EGIDA.get(), c -> new UnidadRenderer(c, UnidadRenderer.EGIDA, "egida"));
+        evento.registerEntityRenderer(Contenido.CENTINELA.get(),
+                c -> new UnidadRenderer(c, UnidadRenderer.CENTINELA, "centinela"));
         evento.registerEntityRenderer(com.tercerimpacto.mueble.Muebles.ASIENTO.get(),
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
         evento.registerEntityRenderer(Contenido.HABITANTE.get(), HabitanteRenderer::new);

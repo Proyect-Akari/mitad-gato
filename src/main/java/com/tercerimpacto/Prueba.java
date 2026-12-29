@@ -305,14 +305,16 @@ final class Prueba {
             int antes = com.tercerimpacto.progreso.Progreso.ver(j, "obras");
             com.tercerimpacto.progreso.Progreso.poner(j, "obras", Math.max(1, antes));
             com.tercerimpacto.mundo.Unidades.ver(j);
-            var centro = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
-            int y = com.tercerimpacto.progreso.Progreso.ver(j, "unidad_y_0");
-            BlockPos b = new BlockPos(centro.getX() - 18, y, centro.getZ() + 72);
-            int rojos = 0;
-            for (BlockPos p : BlockPos.betweenClosed(b.offset(-1, 0, 0), b.offset(1, 7, 0))) {
-                if (nivel.getBlockState(p).is(net.minecraft.world.level.block.Blocks.RED_CONCRETE)) rojos++;
-            }
-            LOG.info("CHEQUEO unidades paneles={} en {}", rojos, b.toShortString());
+            var u = com.tercerimpacto.Contenido.EGIDA.get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            u.snapTo(j.getX(), j.getY(), j.getZ(), 0, 0);
+            nivel.addFreshEntity(u);
+            u.activar(90, 100);
+            boolean sube = j.startRiding(u, true, true);
+            com.tercerimpacto.mundo.Unidades.orden(j, "atacar");
+            com.tercerimpacto.mundo.Unidades.orden(j, "barrera");
+            LOG.info("CHEQUEO unidades sube={} arma={} barrera={} energia={}", sube, u.esperaArma(), u.esperaEscudo(), u.energia());
+            j.stopRiding();
+            u.discard();
             com.tercerimpacto.progreso.Progreso.poner(j, "obras", antes);
         }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
@@ -369,7 +371,9 @@ final class Prueba {
     /** Visita cada bioma nuevo y marca cuándo sacar la captura. */
     private static void recorrido(ServerPlayer j, int t) {
         int parada = Math.min(t / ESPERA, PARADAS.length - 1);
-        if (t >= (PARADAS.length + 2) * ESPERA) return;
+        int fin = (PARADAS.length + 2) * ESPERA;
+        if (t == fin + 20 || t == fin + 320) modelos(j, t == fin + 320);
+        if (t >= fin) return;
         ServerLevel nivel = (ServerLevel) j.level();
         // La última parada dura el triple, para que cargue la nave entera.
         int fase = t - parada * ESPERA;
@@ -426,6 +430,26 @@ final class Prueba {
             if (asuka != null) asuka.ordenar(j, com.tercerimpacto.npc.Registro.Modo.SEGUIR);
         }
         if (fase == (parada == PARADAS.length - 1 ? 3 * ESPERA - 60 : ESPERA - 60)) LOG.info("ESCENA {}", parada + 5);
+    }
+
+    /** Las dos unidades en el aire, de frente, para fotografiarlas. */
+    private static void modelos(ServerPlayer j, boolean foto) {
+        if (foto) {
+            LOG.info("MODELOS LISTOS");
+            return;
+        }
+        ServerLevel nivel = (ServerLevel) j.level();
+        nivel.setDayTime(6000);
+        j.setGameMode(GameType.SPECTATOR);
+        j.teleportTo(nivel, j.getX(), 260, j.getZ(), java.util.Set.of(), 0, 0, true);
+        var tipos = java.util.List.of(com.tercerimpacto.Contenido.EGIDA.get(), com.tercerimpacto.Contenido.CENTINELA.get());
+        for (int i = 0; i < 2; i++) {
+            var u = tipos.get(i).create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            u.setNoGravity(true);
+            u.snapTo(j.getX() + (i == 0 ? 8 : -8), 250, j.getZ() + 26, 180, 0);
+            u.yBodyRot = u.yHeadRot = 180;
+            nivel.addFreshEntity(u);
+        }
     }
 
     private static void desfileEnemigos(ServerPlayer j, ServerLevel nivel) {

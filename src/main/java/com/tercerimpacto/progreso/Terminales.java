@@ -64,6 +64,14 @@ public final class Terminales {
             com.tercerimpacto.social.Entrevista.responder(j, p.valor());
             return;
         }
+        if (p.terminal().equals("arranque")) {
+            com.tercerimpacto.mundo.Unidades.arranco(j, p.valor());
+            return;
+        }
+        if (p.terminal().equals("unidad")) {
+            com.tercerimpacto.mundo.Unidades.orden(j, p.accion());
+            return;
+        }
         if (p.terminal().equals("precision")) {
             com.tercerimpacto.supervivencia.Reciclaje.resolver(j, p.valor() == 1);
             return;

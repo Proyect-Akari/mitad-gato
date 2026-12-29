@@ -54,15 +54,19 @@ jobs:
           n=1
           for i in $(seq 1 1400); do
             sleep 1
+            if [ -f modelos.jpg ]; then break; fi
             if grep -qE 'BUILD FAILED|BUILD SUCCESSFUL|Crash Report' client.log; then break; fi
             if [ ! -f menu.jpg ] && grep -q "MENU ABIERTO" client.log; then
               import -window root -resize 560x315 -quality 35 menu.jpg
+            fi
+            if [ ! -f modelos.jpg ] && grep -q "MODELOS LISTOS" client.log; then
+              import -window root -resize 560x315 -quality 45 modelos.jpg
             fi
             if grep -q "ESCENA $n" client.log; then
               sleep 1
               import -window root -resize 560x315 -quality 35 captura$n.jpg
               n=$((n+1))
-              if [ $n -gt 12 ]; then break; fi
+              if false; then break; fi
             fi
           done
           sleep 3
@@ -105,6 +109,11 @@ jobs:
         run: |
           [ -f menu.jpg ] || exit 0
           base64 -w0 menu.jpg | fold -w 3800 | awk '{printf "::notice title=IMG4_%02d::%s\n", NR, $0}'
+      - name: Publicar modelos
+        if: always()
+        run: |
+          [ -f modelos.jpg ] || exit 0
+          base64 -w0 modelos.jpg | fold -w 3800 | awk '{printf "::notice title=IMG5_%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: tercer-impacto-jar

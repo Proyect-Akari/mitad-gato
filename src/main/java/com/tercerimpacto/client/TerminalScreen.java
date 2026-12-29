@@ -30,7 +30,8 @@ public class TerminalScreen extends Screen {
     }
 
     public static void recibir(TerminalPayload datos) {
-        Minecraft.getInstance().setScreen(datos.terminal().equals("juego_misato") ? new EntrevistaScreen(datos)
+        Minecraft.getInstance().setScreen(datos.terminal().equals("juego_arranque") ? new ArranqueScreen(datos.titulo())
+                : datos.terminal().equals("juego_misato") ? new EntrevistaScreen(datos)
                 : datos.terminal().equals("juego_guia") ? new GuiaScreen()
                 : datos.terminal().equals("juego_precision") ? new PrecisionScreen()
                 : datos.terminal().equals("juego_sincro") ? new SincroScreen()
