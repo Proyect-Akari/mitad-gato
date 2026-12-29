@@ -107,8 +107,33 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
             placa(q, 0, -1.8F, 17.5F, -3.2F, 3.6F, 1.5F, 5);     // pie
         }
         placa(torso, 4, -3.6F, 10.6F, -2.1F, 7.2F, 0.9F, 4.2F);          // cinturón de advertencia
-        placa(torso, 5, -3.9F, 0.2F, -4.2F, 7, 6, 1);            // número de unidad
+        for (PartDefinition b : new PartDefinition[] {brazoD, brazoI}) {
+            placa(b, 5, b == brazoD ? -2.3F : 1.3F, 4.3F, -2, 1, 3, 4);  // número, al costado del brazo
+        }
         for (PartDefinition q : new PartDefinition[] {piernaD, piernaI}) placa(q, 4, -2, 13.5F, -1.9F, 4, 0.8F, 4);
+        // Relieve: capas de blindaje en ángulo.
+        for (int lado : new int[] {-1, 1}) {
+            filo(torso, 0, lado * 3.9F, 3.5F, 0, 1.4F, 4, 4.4F, 0, 0, lado * 0.25F);      // costillar
+            filo(torso, 2, lado * 2, -0.2F, -2, 3.2F, 0.8F, 2, 0.25F, 0, lado * 0.3F);    // cuello de la coraza
+            filo(torso, 0, lado * 1.8F, 1.5F, 2.8F, 3, 5, 1, 0, lado * 0.3F, 0);          // omóplatos
+            filo(torso, 0, lado * 1.7F, 12.8F, -2.3F, 2.6F, 4, 0.8F, -0.15F, 0, -lado * 0.25F);
+        }
+        filo(torso, 2, 0, 5.8F, -2.2F, 2.2F, 2.2F, 0.6F, 0, 0, 0.785F);
+        for (PartDefinition b : new PartDefinition[] {brazoD, brazoI}) {
+            float s = b == brazoD ? -1 : 1;
+            filo(b, 0, s * 1.6F, -2, 0, 3.6F, 1.2F, 3.6F, 0, 0, s * 0.55F);               // segunda capa del hombro
+            filo(b, 2, 0, 13, -1.9F, 1.2F, 5, 0.8F, -0.12F, 0, 0);
+            filo(b, 0, s * 1.3F, 9.6F, 0.8F, 0.8F, 3, 1.6F, 0.6F, 0, s * 0.3F);
+        }
+        for (PartDefinition q : new PartDefinition[] {piernaD, piernaI}) {
+            float s = q == piernaD ? -1 : 1;
+            filo(q, 0, s * 1.9F, 3, 0, 1, 6, 2.6F, 0, 0, -s * 0.12F);                     // placa del muslo
+            filo(q, 2, 0, 4, -2, 1, 4, 0.6F, 0, 0, 0);
+            filo(q, 0, 0, 11.5F, 2, 2, 5, 1.4F, 0.25F, 0, 0);                             // gemelo
+            filo(q, 0, s * 1.9F, 14.5F, 0.3F, 0.8F, 4.5F, 2.5F, 0, 0, s * 0.2F);
+            filo(q, 1, 0, 17.6F, 2.2F, 1.4F, 2.6F, 1.4F, -0.5F, 0, 0);                    // talón
+            filo(q, 2, 0, 18, -3.3F, 2.6F, 1, 1.6F, 0.35F, 0, 0);
+        }
         return new PartDefinition[] {cabeza, torso, brazoD, brazoI, piernaD, piernaI};
     }
 

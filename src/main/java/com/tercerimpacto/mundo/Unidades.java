@@ -62,7 +62,7 @@ public final class Unidades {
     private static BlockPos base(ServerPlayer j, ServerLevel nivel, int cual) {
         var centro = Sitio.centro(nivel);
         if (centro.isEmpty()) return null;
-        BlockPos p = centro.get().offset(cual == 0 ? -18 : 18, 0, 72);
+        BlockPos p = centro.get().offset(cual == 0 ? -22 : 22, 0, 72);
         if (!nivel.isLoaded(p)) return null;
         int y = Progreso.ver(j, "unidad_y_" + cual);
         if (y == 0) Progreso.poner(j, "unidad_y_" + cual,
@@ -79,8 +79,8 @@ public final class Unidades {
         for (int i = 0; i < 2; i++) {
             BlockPos b = base(j, nivel, i);
             if (b == null) continue;
-            if (Progreso.ver(j, "hangar2_" + i) == 0) {
-                Progreso.poner(j, "hangar2_" + i, 1);
+            if (Progreso.ver(j, "hangar3_" + i) == 0) {
+                Progreso.poner(j, "hangar3_" + i, 1);
                 andamio(nivel, b);
             }
             EntityType<Unidad> t = tipo(i);
@@ -97,19 +97,19 @@ public final class Unidades {
     }
 
     private static void andamio(ServerLevel nivel, BlockPos b) {
-        for (BlockPos p : BlockPos.betweenClosed(b.offset(-6, 0, -5), b.offset(6, 26, 5))) {
+        for (BlockPos p : BlockPos.betweenClosed(b.offset(-8, 0, -6), b.offset(8, 36, 6))) {
             nivel.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
         }
-        for (BlockPos p : BlockPos.betweenClosed(b.offset(-6, -1, -5), b.offset(6, -1, 5))) {
+        for (BlockPos p : BlockPos.betweenClosed(b.offset(-8, -1, -6), b.offset(8, -1, 6))) {
             nivel.setBlockAndUpdate(p, Blocks.SMOOTH_STONE.defaultBlockState());
         }
-        for (int h = 0; h <= 25; h++) {
-            nivel.setBlockAndUpdate(b.offset(-6, h, 4), Blocks.IRON_BLOCK.defaultBlockState());
-            nivel.setBlockAndUpdate(b.offset(6, h, 4), Blocks.IRON_BLOCK.defaultBlockState());
+        for (int h = 0; h <= 35; h++) {
+            nivel.setBlockAndUpdate(b.offset(-8, h, 5), Blocks.IRON_BLOCK.defaultBlockState());
+            nivel.setBlockAndUpdate(b.offset(8, h, 5), Blocks.IRON_BLOCK.defaultBlockState());
             if (h % 7 == 0 && h > 0) {
-                for (int x = -5; x <= 5; x++) nivel.setBlockAndUpdate(b.offset(x, h, 5), Blocks.IRON_BARS.defaultBlockState());
-                nivel.setBlockAndUpdate(b.offset(-6, h, 3), Blocks.SEA_LANTERN.defaultBlockState());
-                nivel.setBlockAndUpdate(b.offset(6, h, 3), Blocks.SEA_LANTERN.defaultBlockState());
+                for (int x = -7; x <= 7; x++) nivel.setBlockAndUpdate(b.offset(x, h, 6), Blocks.IRON_BARS.defaultBlockState());
+                nivel.setBlockAndUpdate(b.offset(-8, h, 4), Blocks.SEA_LANTERN.defaultBlockState());
+                nivel.setBlockAndUpdate(b.offset(8, h, 4), Blocks.SEA_LANTERN.defaultBlockState());
             }
         }
     }
@@ -122,7 +122,7 @@ public final class Unidades {
             return;
         }
         if (centro.isPresent()) {
-            for (int i = 0; i < 2; i++) nivel.getChunkAt(centro.get().offset(i == 0 ? -18 : 18, 0, 72));
+            for (int i = 0; i < 2; i++) nivel.getChunkAt(centro.get().offset(i == 0 ? -22 : 22, 0, 72));
             preparar(j, nivel);
         }
         for (int i = 0; i < 2; i++) {

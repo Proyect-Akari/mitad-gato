@@ -51,7 +51,7 @@ public class Unidad extends PathfinderMob {
     public static AttributeSupplier.Builder atributos() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 400.0)
-                .add(Attributes.SCALE, 10.0)
+                .add(Attributes.SCALE, 14.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.45)
                 .add(Attributes.STEP_HEIGHT, 3.0)
                 .add(Attributes.SAFE_FALL_DISTANCE, 64.0)
@@ -168,13 +168,13 @@ public class Unidad extends PathfinderMob {
         if (cual() == 0) {
             entityData.set(ARMA, 25);
             Vec3 frente = Vec3.directionFromRotation(0, j.getYRot());
-            for (Entity e : nivel.getEntities(this, getBoundingBox().inflate(10, 4, 10), this::blanco)) {
+            for (Entity e : nivel.getEntities(this, getBoundingBox().inflate(14, 4, 14), this::blanco)) {
                 if (e.position().subtract(position()).multiply(1, 0, 1).normalize().dot(frente) > 0.2) {
                     e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(30));
                 }
             }
             nivel.playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.5F, 0.6F);
-            Vec3 golpe = position().add(frente.scale(8));
+            Vec3 golpe = position().add(frente.scale(11));
             nivel.sendParticles(ParticleTypes.EXPLOSION, golpe.x, golpe.y + 4, golpe.z, 8, 3, 2, 3, 0);
         } else {
             entityData.set(ARMA, 70);
