@@ -13,10 +13,13 @@ import com.tercerimpacto.vehiculo.Unidad;
 
 /** El rayo de positrones: núcleo blanco, dos envolturas, anillos que viajan y la esfera de la boca. */
 final class Positron {
+    private static boolean avisado;
+
     static void dibujar(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
         var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
         float t = e.paso, edad = e.ageInTicks;
-        if (System.getenv("TI_PRUEBA") != null && (int) t % 12 == 0) {
+        if (System.getenv("TI_PRUEBA") != null && e.fin != null && !avisado) {
+            avisado = true;
             com.mojang.logging.LogUtils.getLogger().info("CHEQUEO rayo paso={} boca={} fin={}", t, e.boca, e.fin);
         }
         if (e.fin == null) {

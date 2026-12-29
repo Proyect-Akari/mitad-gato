@@ -272,7 +272,9 @@ public class Unidad extends PathfinderMob {
             }
         } else {
             fin = CARGA + FUEGO + 20;
-            if (!(getFirstPassenger() instanceof ServerPlayer j)) {
+            // Sin piloto se cancela la carga; el rayo ya disparado sigue su curso.
+            ServerPlayer j = getFirstPassenger() instanceof ServerPlayer p ? p : null;
+            if (j == null && t <= CARGA) {
                 entityData.set(ACCION, NADA);
                 return;
             }

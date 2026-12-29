@@ -65,6 +65,9 @@ jobs:
             if [ ! -f cabina.jpg ] && grep -q "CABINA LISTA" client.log; then
               import -window root -resize 560x315 -quality 45 cabina.jpg
             fi
+            if [ ! -f disparo.jpg ] && grep -q "DISPARO LISTO" client.log; then
+              import -window root -resize 560x315 -quality 45 disparo.jpg
+            fi
             if [ ! -f modelos.jpg ] && grep -q "MODELOS LISTOS" client.log; then
               import -window root -resize 560x315 -quality 45 modelos.jpg
             fi
@@ -124,7 +127,7 @@ jobs:
         if: always()
         run: |
           [ -f cabina.jpg ] || exit 0
-          [ -f cabina0.jpg ] && montage cabina0.jpg cabina.jpg -tile 1x -geometry 560x315+0+3 -quality 45 cabina.jpg
+          [ -f cabina0.jpg ] && montage cabina0.jpg cabina.jpg disparo.jpg -tile 1x -geometry 560x315+0+3 -quality 45 cabina.jpg
           base64 -w0 cabina.jpg | fold -w 3800 | awk '{printf "::notice title=IMG6_%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
