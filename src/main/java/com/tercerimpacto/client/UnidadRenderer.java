@@ -46,7 +46,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
 
     private static int n;
 
-    /** Caja suelta, con giro opcional. Color: 0 blindaje, 1 estructura, 2 detalle, 3 luz. */
+    /** Caja suelta, con giro opcional. Color: 0 blindaje, 1 estructura, 2 detalle, 3 luz, 4 advertencia, 5 número. */
     private static void placa(PartDefinition p, int color, float x, float y, float z, float dx, float dy, float dz) {
         p.addOrReplaceChild("p" + n++, CubeListBuilder.create().texOffs(0, color * 32).addBox(x, y, z, dx, dy, dz), PartPose.ZERO);
     }
@@ -106,6 +106,9 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
             placa(q, 1, -1, 17, -1, 2, 1, 2);
             placa(q, 0, -1.8F, 17.5F, -3.2F, 3.6F, 1.5F, 5);     // pie
         }
+        placa(torso, 4, -3.6F, 10.6F, -2.1F, 7.2F, 0.9F, 4.2F);          // cinturón de advertencia
+        placa(torso, 5, -3.9F, 0.2F, -4.2F, 7, 6, 1);            // número de unidad
+        for (PartDefinition q : new PartDefinition[] {piernaD, piernaI}) placa(q, 4, -2, 13.5F, -1.9F, 4, 0.8F, 4);
         return new PartDefinition[] {cabeza, torso, brazoD, brazoI, piernaD, piernaI};
     }
 
@@ -126,7 +129,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         filo(brazoI, 2, 2.4F, 7, 0, 0.8F, 4.2F, 4.2F, 0.785F, 0, 0);
         filo(brazoI, 2, 2.4F, 16, 0, 0.8F, 4.2F, 4.2F, 0.785F, 0, 0);
         placa(brazoI, 3, 2.9F, 10, -1, 0.3F, 3, 2);
-        return LayerDefinition.create(malla, 128, 128);
+        return LayerDefinition.create(malla, 128, 192);
     }
 
     public static LayerDefinition centinela() {
@@ -146,6 +149,6 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         placa(brazoD, 1, -2.6F, 16, -1.2F, 1.2F, 11, 1.2F);
         placa(brazoD, 2, -3.2F, 10, -1.5F, 0.6F, 5, 2);
         placa(brazoD, 3, -2.8F, 26.5F, -1.4F, 1.6F, 0.8F, 1.6F);
-        return LayerDefinition.create(malla, 128, 128);
+        return LayerDefinition.create(malla, 128, 192);
     }
 }
