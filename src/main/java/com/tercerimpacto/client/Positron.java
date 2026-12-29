@@ -16,6 +16,9 @@ final class Positron {
     static void dibujar(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
         var tipo = RenderTypes.eyes(TercerImpacto.id("textures/entity/positron.png"));
         float t = e.paso, edad = e.ageInTicks;
+        if (System.getenv("TI_PRUEBA") != null && (int) t % 12 == 0) {
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO rayo paso={} boca={} fin={}", t, e.boca, e.fin);
+        }
         if (e.fin == null) {
             // Carga: una esfera que crece y aros que se cierran sobre la boca.
             float k = Math.min(1, t / Unidad.CARGA);

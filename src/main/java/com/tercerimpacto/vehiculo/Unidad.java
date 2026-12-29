@@ -51,6 +51,7 @@ public class Unidad extends PathfinderMob {
     private static final EntityDataAccessor<Float> FIN_Y = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> FIN_Z = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
     private int surcado;
+    private static int rotos;
     private final java.util.Set<Entity> fundidos = new java.util.HashSet<>();
     private long puesto;
     /** Solo en el cliente: cuánto lleva despierta (0 encorvada, 40 erguida). */
@@ -300,6 +301,9 @@ public class Unidad extends PathfinderMob {
                 if (t <= CARGA + 16) perforar(nivel, desde, position().add(finRayo()), (t - CARGA) * 10);
             }
         }
+        if (cual == POSITRON && t == CARGA + 17 && System.getenv("TI_PRUEBA") != null) {
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO surco bloques={} fin={}", rotos, finRayo());
+        }
         if (t >= fin) entityData.set(ACCION, NADA);
     }
 
@@ -346,6 +350,7 @@ public class Unidad extends PathfinderMob {
         if (e.isAir() || e.hasBlockEntity() || e.getDestroySpeed(nivel, p) < 0
                 || com.tercerimpacto.mundo.Sitio.dentro(nivel, p)) return;
         nivel.setBlock(p, por.defaultBlockState(), 2);
+        rotos++;
     }
 
     private static <T extends net.minecraft.core.particles.ParticleOptions> void chispa(ServerLevel nivel, T tipo, Vec3 p,
