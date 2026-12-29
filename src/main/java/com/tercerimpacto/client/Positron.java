@@ -1,0 +1,101 @@
+package com.tercerimpacto.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.phys.Vec3;
+
+import com.tercerimpacto.TercerImpacto;
+import com.tercerimpacto.vehiculo.Unidad;
+
+/** El rayo de positrones: núcleo blanco, dos envolturas, anillos que viajan y la esfera de la boca. */
+final class Positron {
+    static void dibujar(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
+        var tipo = RenderTypes.eyes(TercerImpacto.id("textures/entity/positron.png"));
+        float t = e.paso, edad = e.ageInTicks;
+        if (e.fin == null) {
+            // Carga: una esfera que crece y aros que se cierran sobre la boca.
+            float k = Math.min(1, t / Unidad.CARGA);
+            Vec3 d = e.boca.normalize();
+            colector.submitCustomGeometry(pose, tipo, (p, v) -> {
+                tubo(p, v, e.boca.subtract(d.scale(k * 1.6)), e.boca.add(d.scale(k * 1.6)), k * 1.6F, edad, 255, 255, 255);
+                tubo(p, v, e.boca.subtract(d.scale(k * 2.4)), e.boca.add(d.scale(k * 2.4)), k * 2.6F, -edad, 110, 60, 200);
+                for (int i = 0; i < 3; i++) {
+                    float a = (edad * 0.08F + i / 3.0F) % 1;
+                    aro(p, v, e.boca.add(d.scale(-a * 6)), d, 1 + a * 7, 0.35F, 255, 170, 60);
+                }
+            });
+            return;
+        }
+        float desde = t - Unidad.CARGA;
+        // Sale de golpe y se va afinando al final.
+        float grosor = Math.min(1, desde / 3) * Math.min(1, Math.max(0, Unidad.FUEGO - desde) / 12);
+        if (grosor <= 0) return;
+        Vec3 todo = e.fin.subtract(e.boca);
+        Vec3 d = todo.normalize();
+        Vec3 punta = e.boca.add(d.scale(Math.min(todo.length(), desde * 10)));
+        float late = 1 + (float) Math.sin(edad * 2.5F) * 0.08F;
+        float g = grosor * late;
+        colector.submitCustomGeometry(pose, tipo, (p, v) -> {
+            tubo(p, v, e.boca, punta, 1.3F * g, edad * 3, 255, 255, 255);
+            tubo(p, v, e.boca, punta, 2.4F * g, -edad * 2, 255, 190, 90);
+            tubo(p, v, e.boca, punta, 3.6F * g, edad, 110, 50, 190);
+            double largo = punta.subtract(e.boca).length();
+            for (double s = (edad * 6) % 14; s < largo; s += 14) aro(p, v, e.boca.add(d.scale(s)), d, 5.5F * g, 0.6F, 200, 120, 255);
+            tubo(p, v, e.boca.subtract(d.scale(3 * g)), e.boca.add(d.scale(3 * g)), 5 * g, edad * 4, 255, 220, 160);
+        });
+    }
+
+    private static Vec3[] base(Vec3 d) {
+        Vec3 a = d.cross(Math.abs(d.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
+        return new Vec3[] {a, d.cross(a).normalize()};
+    }
+
+    private static void tubo(PoseStack.Pose p, VertexConsumer v, Vec3 de, Vec3 a, float radio, float corre, int r, int g, int b) {
+        Vec3 d = a.subtract(de);
+        double largo = d.length();
+        if (largo < 0.01 || radio <= 0) return;
+        Vec3[] eje = base(d.normalize());
+        float v0 = -corre * 0.05F, v1 = v0 + (float) largo / 16;
+        for (int i = 0; i < 10; i++) {
+            Vec3 x = punto(eje, i, radio), y = punto(eje, i + 1, radio);
+            cara(p, v, de.add(x), de.add(y), a.add(y), a.add(x), i / 5.0F, (i + 1) / 5.0F, v0, v1, r, g, b);
+        }
+    }
+
+    private static Vec3 punto(Vec3[] eje, int i, double radio) {
+        double ang = i * Math.PI / 5;
+        return eje[0].scale(Math.cos(ang) * radio).add(eje[1].scale(Math.sin(ang) * radio));
+    }
+
+    private static void aro(PoseStack.Pose p, VertexConsumer v, Vec3 c, Vec3 d, float radio, float ancho, int r, int g, int b) {
+        Vec3[] eje = base(d);
+        for (int i = 0; i < 10; i++) {
+            cara(p, v, c.add(punto(eje, i, radio)), c.add(punto(eje, i + 1, radio)), c.add(punto(eje, i + 1, radio + ancho)),
+                    c.add(punto(eje, i, radio + ancho)), 0, 0.25F, 0, 0.25F, r, g, b);
+        }
+    }
+
+    /** Se dibuja por las dos caras. */
+    private static void cara(PoseStack.Pose p, VertexConsumer v, Vec3 a, Vec3 b, Vec3 c, Vec3 d, float u0, float u1, float v0,
+            float v1, int r, int g, int bl) {
+        vertice(p, v, a, u0, v0, r, g, bl);
+        vertice(p, v, b, u1, v0, r, g, bl);
+        vertice(p, v, c, u1, v1, r, g, bl);
+        vertice(p, v, d, u0, v1, r, g, bl);
+        vertice(p, v, d, u0, v1, r, g, bl);
+        vertice(p, v, c, u1, v1, r, g, bl);
+        vertice(p, v, b, u1, v0, r, g, bl);
+        vertice(p, v, a, u0, v0, r, g, bl);
+    }
+
+    private static void vertice(PoseStack.Pose p, VertexConsumer v, Vec3 q, float u, float w, int r, int g, int b) {
+        v.addVertex(p, (float) q.x, (float) q.y, (float) q.z).setColor(r, g, b, 255).setUv(u, w)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(p, 0, 1, 0);
+    }
+
+    private Positron() { }
+}

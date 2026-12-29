@@ -387,7 +387,8 @@ final class Prueba {
     private static void recorrido(ServerPlayer j, int t) {
         int parada = Math.min(t / ESPERA, PARADAS.length - 1);
         int fin = (PARADAS.length + 2) * ESPERA;
-        if (t == fin + 20 || t == fin + 320) modelos(j, t == fin + 320);
+        if (t == fin + 290) LOG.info("CABINA LISTA");
+        if (t == fin + 20 || t == fin + 230 || t == fin + 320 || t == fin + 420) modelos(j, t - fin);
         if (t >= fin) return;
         ServerLevel nivel = (ServerLevel) j.level();
         // La última parada dura el triple, para que cargue la nave entera.
@@ -447,27 +448,31 @@ final class Prueba {
         if (fase == (parada == PARADAS.length - 1 ? 3 * ESPERA - 60 : ESPERA - 60)) LOG.info("ESCENA {}", parada + 5);
     }
 
-    /** Las dos unidades en el aire, de frente, para fotografiarlas. */
-    private static void modelos(ServerPlayer j, boolean foto) {
-        if (foto) {
-            LOG.info("MODELOS LISTOS");
-            return;
-        }
+    /** Sube al Centinela, dispara y después lo mira desde afuera. */
+    private static void modelos(ServerPlayer j, int t) {
         ServerLevel nivel = (ServerLevel) j.level();
-        nivel.setDayTime(6000);
-        j.setGameMode(GameType.SPECTATOR);
-        j.teleportTo(nivel, j.getX(), 260, j.getZ(), java.util.Set.of(), 0, 0, true);
-        // Los jefes quietos, lado a lado.
-        var tipos = java.util.List.of(com.tercerimpacto.enemigo.Enemigos.BEHEMOT.get(),
-                com.tercerimpacto.enemigo.Enemigos.NEFILIM.get(), com.tercerimpacto.enemigo.Enemigos.OFANIM.get());
-        for (int i = 0; i < 3; i++) {
-            var m = tipos.get(i).create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
-            m.setNoAi(true);
-            float giro = i == 0 ? 140 : i == 1 ? 180 : 190;
-            m.snapTo(j.getX() - (i - 1) * 34, i == 2 ? 250 : 238, j.getZ() + (i == 1 ? 80 : 68), giro, 0);
-            m.yRotO = m.yBodyRotO = m.yHeadRotO = m.yBodyRot = m.yHeadRot = giro;
-            nivel.addFreshEntity(m);
+        if (t == 20) {
+            nivel.setDayTime(6000);
+            var centro = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
+            BlockPos b = com.tercerimpacto.mundo.Sitio.suelo(nivel, centro.getX() + 130, centro.getZ(), centro.getY() + 30);
+            j.setGameMode(GameType.CREATIVE);
+            j.teleportTo(nivel, b.getX(), b.getY() + 1, b.getZ(), java.util.Set.of(), -90, 16, true);
+            var u = com.tercerimpacto.Contenido.CENTINELA.get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            u.snapTo(j.getX(), j.getY(), j.getZ(), -90, 0);
+            nivel.addFreshEntity(u);
+            u.activar(95, 100);
+            j.startRiding(u, true, true);
+        } else if (t == 230) {
+            com.tercerimpacto.mundo.Unidades.orden(j, "atacar");
+        } else if (t == 320) {
+            var u = j.getVehicle();
+            j.stopRiding();
+            j.setGameMode(GameType.SPECTATOR);
+            if (u != null) j.teleportTo(nivel, u.getX() + 20, u.getY() + 45, u.getZ() + 70, java.util.Set.of(), 160, 22, true);
+        } else {
+            LOG.info("MODELOS LISTOS");
         }
+        if (t == 230) LOG.info("CHEQUEO rifle accion={}", j.getVehicle() instanceof com.tercerimpacto.vehiculo.Unidad u ? u.accion() : -1);
     }
 
     private static void desfileEnemigos(ServerPlayer j, ServerLevel nivel) {

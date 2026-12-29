@@ -20,6 +20,7 @@ public final class DiarioHud {
 
     private static void dibujar(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
+        if (net.minecraft.client.Minecraft.getInstance().player != null && net.minecraft.client.Minecraft.getInstance().player.getVehicle() instanceof com.tercerimpacto.vehiculo.Unidad) return;
         if (mc.player == null || mc.options.hideGui || mc.screen != null || lineas.isEmpty()
                 || mc.getDebugOverlay().showDebugScreen()) return;
         List<String[]> partes = lineas.stream().map(l -> l.split("\\|", 3)).toList();

@@ -21,24 +21,131 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
     public static final ModelLayerLocation CENTINELA = new ModelLayerLocation(TercerImpacto.id("centinela"), "main");
 
     public static class Estado extends HumanoidRenderState {
-        int arma;
-        float retroceso;
+        int arma, accion, barrera;
+        float paso, fase, marcha, despierta, mirada;
+        boolean cabina;
+        net.minecraft.world.phys.Vec3 boca, fin;
     }
 
-    /** Sostiene el arma al frente, muestra la que corresponde y marca el retroceso. */
+    /** Peso y articulaciones: zancada lenta, rebote, golpes con impulso y rodilla en tierra para disparar. */
     static class Modelo extends HumanoidModel<Estado> {
         Modelo(net.minecraft.client.model.geom.ModelPart raiz) {
             super(raiz);
         }
 
+        /** 0 antes de a, 1 después de b, suave en el medio. */
+        private static float tramo(float t, float a, float b) {
+            float k = Math.clamp((t - a) / (b - a), 0, 1);
+            return k * k * (3 - 2 * k);
+        }
+
+        private static float mezcla(float a, float b, float k) {
+            return a + (b - a) * k;
+        }
+
         @Override
-        public void setupAnim(Estado estado) {
-            super.setupAnim(estado);
-            if (rightArm.hasChild("hoja")) {
-                rightArm.getChild("hoja").visible = estado.arma == 0;
-                rightArm.getChild("lanza").visible = estado.arma == 1;
+        public void setupAnim(Estado e) {
+            super.setupAnim(e);
+            var codoD = rightArm.getChild("bajo");
+            var codoI = leftArm.getChild("bajo");
+            var rodD = rightLeg.getChild("bajo");
+            var rodI = leftLeg.getChild("bajo");
+            float f = e.fase, m = e.marcha, s = (float) Math.sin(f), c = (float) Math.cos(f);
+            float respira = (float) Math.sin(e.ageInTicks * 0.05F);
+
+            // Zancada: la rodilla se dobla cuando la pierna avanza; el torso gira y el cuerpo rebota.
+            rightLeg.xRot = c * 0.55F * m;
+            leftLeg.xRot = -c * 0.55F * m;
+            rightLeg.yRot = leftLeg.yRot = 0;
+            rightLeg.zRot = 0.02F;
+            leftLeg.zRot = -0.02F;
+            rodD.xRot = Math.max(0, s) * 0.95F * m + 0.03F;
+            rodI.xRot = Math.max(0, -s) * 0.95F * m + 0.03F;
+            root().y += (float) Math.abs(s) * 1.4F * m - 0.5F * m;
+            body.xRot = 0.07F * m;
+            body.yRot = c * 0.12F * m;
+            body.zRot = s * 0.035F * m;
+            rightArm.xRot = -c * 0.4F * m + respira * 0.02F;
+            leftArm.xRot = c * 0.4F * m + respira * 0.02F;
+            rightArm.yRot = leftArm.yRot = 0;
+            rightArm.zRot = 0.09F + respira * 0.015F;
+            leftArm.zRot = -0.09F - respira * 0.015F;
+            codoD.xRot = -0.35F - 0.2F * m;
+            codoI.xRot = -0.2F - 0.25F * m * Math.max(0, -c);
+            head.xRot = e.mirada * 0.6F;
+            head.yRot = 0;
+
+            // Arma al frente en guardia; "libre" deja que siga al brazo durante un golpe.
+            float libre = 0, apunta = 0, t = e.paso;
+            if (e.accion == Unidad.TAJO) {
+                float alza = tramo(t, 0, 10), baja = tramo(t, 10, 14), vuelve = tramo(t, 18, 26);
+                float x = mezcla(mezcla(-2.9F * alza, -0.1F, baja), rightArm.xRot, vuelve);
+                rightArm.xRot = x;
+                rightArm.zRot = mezcla(mezcla(0.6F * alza, -0.5F, baja), 0.09F, vuelve);
+                rightArm.yRot = mezcla(mezcla(0.5F * alza, -0.7F, baja), 0, vuelve);
+                codoD.xRot = mezcla(mezcla(-1.2F * alza, -0.1F, baja), -0.35F, vuelve);
+                body.yRot = mezcla(mezcla(0.5F * alza, -0.55F, baja), 0, vuelve);
+                body.xRot = mezcla(mezcla(-0.12F * alza, 0.3F, baja), 0, vuelve);
+                libre = alza * (1 - vuelve) * 0.8F;
+                leftLeg.xRot -= 0.4F * baja * (1 - vuelve);
+                rodI.xRot += 0.4F * baja * (1 - vuelve);
+            } else if (e.accion == Unidad.ESTOCADA) {
+                float atras = tramo(t, 0, 11), lanza = tramo(t, 11, 15), vuelve = tramo(t, 22, 32);
+                float k = 1 - vuelve;
+                rightArm.xRot = mezcla(0.7F * atras, -1.5F, lanza) * k;
+                codoD.xRot = mezcla(mezcla(-1.8F * atras, -0.05F, lanza), -0.35F, vuelve);
+                body.yRot = mezcla(0.6F * atras, -0.45F, lanza) * k;
+                body.xRot = 0.3F * lanza * k;
+                leftArm.xRot = mezcla(-1.1F * atras, 0.5F, lanza) * k;
+                leftLeg.xRot -= 0.7F * lanza * k;
+                rodI.xRot += 0.8F * lanza * k;
+                rightLeg.xRot += 0.5F * lanza * k;
+                root().y += 2.5F * lanza * k;
+            } else if (e.accion == Unidad.POSITRON) {
+                float baja = tramo(t, 0, 18), vuelve = tramo(t, Unidad.CARGA + Unidad.FUEGO, Unidad.CARGA + Unidad.FUEGO + 20);
+                float k = baja * (1 - vuelve);
+                float culatazo = tramo(t, Unidad.CARGA, Unidad.CARGA + 2) * (1 - tramo(t, Unidad.CARGA + 3, Unidad.CARGA + 24));
+                // Rodilla en tierra, las dos manos en el rifle.
+                rightLeg.xRot = mezcla(rightLeg.xRot, 0.15F, k);
+                rodD.xRot = mezcla(rodD.xRot, 1.55F, k);
+                leftLeg.xRot = mezcla(leftLeg.xRot, -1.45F, k);
+                rodI.xRot = mezcla(rodI.xRot, 1.5F, k);
+                root().y += 7.5F * k;
+                root().z += 3 * culatazo;
+                rightArm.xRot = mezcla(rightArm.xRot, -0.9F + e.mirada * 0.5F, k) - culatazo * 0.3F;
+                codoD.xRot = mezcla(codoD.xRot, -0.65F, k);
+                leftArm.xRot = mezcla(leftArm.xRot, -1.35F + e.mirada * 0.5F, k) - culatazo * 0.25F;
+                leftArm.yRot = 0.7F * k;
+                codoI.xRot = mezcla(codoI.xRot, -0.3F, k);
+                body.xRot = 0.12F * k - 0.2F * culatazo;
+                body.yRot = -0.15F * k;
+                head.xRot = mezcla(head.xRot, 0.18F + e.mirada, k);
+                head.zRot = 0.12F * k;
+                apunta = e.mirada * k;
             }
-            rightArm.xRot = rightArm.xRot * 0.3F - 0.25F - estado.retroceso * 0.35F;
+
+            // Sin piloto queda encorvada; al encender se va irguiendo.
+            float dormida = 1 - tramo(e.despierta, 0, 40);
+            if (dormida > 0) {
+                head.xRot = mezcla(head.xRot, 0.75F, dormida);
+                body.xRot = mezcla(body.xRot, 0.14F, dormida);
+                rightArm.xRot = mezcla(rightArm.xRot, 0.12F, dormida);
+                leftArm.xRot = mezcla(leftArm.xRot, 0.12F, dormida);
+                codoD.xRot = mezcla(codoD.xRot, -0.08F, dormida);
+                codoI.xRot = mezcla(codoI.xRot, -0.08F, dormida);
+                libre = Math.max(libre, dormida);
+            }
+
+            for (String nombre : new String[] {"hoja", "lanza", "rifle"}) {
+                if (!codoD.hasChild(nombre)) continue;
+                var arma = codoD.getChild(nombre);
+                arma.xRot = -(rightArm.xRot + codoD.xRot) * (1 - libre) + apunta + libre * 0.25F;
+                arma.yRot = -rightArm.yRot * (1 - libre);
+                if (!nombre.equals("rifle")) arma.visible = nombre.equals("hoja") == (e.arma == 0);
+            }
+            // En primera persona la cabeza y el torso no se dibujan: se ven los brazos, el arma y las piernas.
+            head.visible = !e.cabina;
+            body.visible = !e.cabina;
         }
     }
 
@@ -58,7 +165,32 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
     public void extractRenderState(Unidad u, Estado estado, float parcial) {
         super.extractRenderState(u, estado, parcial);
         estado.arma = u.empunada();
-        estado.retroceso = u.cual() == 1 ? Math.max(0, (u.esperaArma() - 58) / 12.0F) : 0;
+        estado.accion = u.accion();
+        estado.paso = u.paso() + parcial;
+        estado.fase = u.walkAnimation.position(parcial) * 0.2F;
+        estado.marcha = Math.min(1, u.walkAnimation.speed(parcial) * 2.2F);
+        estado.despierta = u.despiertaAntes + (u.despierta - u.despiertaAntes) * parcial;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        estado.cabina = mc.player != null && mc.player.getVehicle() == u && mc.options.getCameraType().isFirstPerson();
+        estado.mirada = u.getFirstPassenger() == null ? 0 : (float) Math.toRadians(u.getFirstPassenger().getViewXRot(parcial));
+        boolean fuego = u.accion() == Unidad.POSITRON && u.paso() > Unidad.CARGA && u.paso() <= Unidad.CARGA + Unidad.FUEGO;
+        boolean carga = u.accion() == Unidad.POSITRON && u.paso() <= Unidad.CARGA;
+        estado.boca = fuego || carga ? Unidad.boca(u.getYRot(parcial)) : null;
+        estado.fin = fuego ? u.finRayo() : null;
+    }
+
+    /** El rayo sale muy lejos de la caja de la unidad: mientras dispara se dibuja siempre. */
+    @Override
+    public boolean shouldRender(Unidad u, net.minecraft.client.renderer.culling.Frustum vista, double x, double y, double z) {
+        return u.accion() == Unidad.POSITRON || super.shouldRender(u, vista, x, y, z);
+    }
+
+    @Override
+    public void submit(Estado estado, com.mojang.blaze3d.vertex.PoseStack pose,
+            net.minecraft.client.renderer.SubmitNodeCollector colector,
+            net.minecraft.client.renderer.state.CameraRenderState camara) {
+        super.submit(estado, pose, colector, camara);
+        if (estado.boca != null) Positron.dibujar(estado, pose, colector);
     }
 
     @Override
@@ -72,15 +204,25 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
     }
 
     private static int n;
+    /** Miembro de arriba → su tramo de abajo (antebrazo o canilla), con la articulación a 9. */
+    private static final java.util.Map<PartDefinition, PartDefinition> ABAJO = new java.util.HashMap<>();
 
     /** Caja suelta, con giro opcional. Color: 0 blindaje, 1 estructura, 2 detalle, 3 luz, 4 advertencia, 5 número. */
     private static void placa(PartDefinition p, int color, float x, float y, float z, float dx, float dy, float dz) {
+        if (ABAJO.containsKey(p) && y + dy / 2 >= 9) {
+            p = ABAJO.get(p);
+            y -= 9;
+        }
         p.addOrReplaceChild("p" + n++, CubeListBuilder.create().texOffs(0, color * 32).addBox(x, y, z, dx, dy, dz), PartPose.ZERO);
     }
 
     /** Placa en ángulo: se centra en (x, y, z) y gira sobre su centro. */
     private static void filo(PartDefinition p, int color, float x, float y, float z, float dx, float dy, float dz,
             float rx, float ry, float rz) {
+        if (ABAJO.containsKey(p) && y >= 9) {
+            p = ABAJO.get(p);
+            y -= 9;
+        }
         p.addOrReplaceChild("f" + n++, CubeListBuilder.create().texOffs(0, color * 32)
                 .addBox(-dx / 2, -dy / 2, -dz / 2, dx, dy, dz), PartPose.offsetAndRotation(x, y, z, rx, ry, rz));
     }
@@ -100,6 +242,8 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         PartDefinition torso = parte(r, "body", 0, -9);
         PartDefinition brazoD = parte(r, "right_arm", -5, -7), brazoI = parte(r, "left_arm", 5, -7);
         PartDefinition piernaD = parte(r, "right_leg", -2.2F, 5), piernaI = parte(r, "left_leg", 2.2F, 5);
+        ABAJO.clear();
+        for (PartDefinition m : new PartDefinition[] {brazoD, brazoI, piernaD, piernaI}) ABAJO.put(m, parte(m, "bajo", 0, 9));
 
         placa(torso, 1, -1, -1, -1, 2, 2, 2);                    // cuello
         placa(torso, 0, -4.5F, 0.5F, -2.5F, 9, 4.5F, 5);         // caja torácica
@@ -183,7 +327,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         placa(brazoI, 3, 2.9F, 10, -1, 0.3F, 3, 2);
         PartDefinition brazoD = e[2];
         // Hoja táctica.
-        PartDefinition hoja = parte(brazoD, "hoja", 0, 18);
+        PartDefinition hoja = parte(ABAJO.get(brazoD), "hoja", 0, 9);
         placa(hoja, 1, -0.6F, -0.7F, -2, 1.2F, 1.4F, 5);          // mango
         placa(hoja, 2, -0.9F, -1, 3, 1.8F, 2, 1.4F);              // pomo
         placa(hoja, 1, -0.8F, -3, -3.4F, 1.6F, 6, 1.4F);          // guarda
@@ -193,7 +337,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         placa(hoja, 2, -0.3F, -1.2F, -21, 0.6F, 2.4F, 3);
         placa(hoja, 2, -0.3F, -0.6F, -23.5F, 0.6F, 1.2F, 2.5F);   // punta
         // Lanza corta.
-        PartDefinition lanza = parte(brazoD, "lanza", 0, 18);
+        PartDefinition lanza = parte(ABAJO.get(brazoD), "lanza", 0, 9);
         placa(lanza, 1, -0.6F, -0.6F, -3, 1.2F, 1.2F, 12);        // asta
         for (int i = 0; i < 4; i++) placa(lanza, 2, -0.75F, -0.75F, 2 + i * 1.6F, 1.5F, 1.5F, 0.5F);
         placa(lanza, 2, -1, -1, 9, 2, 2, 1.6F);                   // contera
@@ -225,7 +369,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         filo(torso, 0, 0, 3, 5.4F, 4, 4, 0.5F, 0, 0, 0.785F);    // disco de sensores
         filo(torso, 2, 0, 14, 3, 5, 9, 0.6F, 0.35F, 0, 0);       // faldón trasero
         // Rifle de precisión largo, apuntando al frente (-z) desde la mano.
-        PartDefinition rifle = parte(brazoD, "rifle", 0, 18);
+        PartDefinition rifle = parte(ABAJO.get(brazoD), "rifle", 0, 9);
         placa(rifle, 1, -0.9F, -1.6F, -8, 1.8F, 2.6F, 11);        // cajón de mecanismos
         placa(rifle, 1, -0.7F, -1.1F, -17, 1.4F, 1.6F, 9);        // guardamanos
         for (int i = 0; i < 5; i++) placa(rifle, 0, -0.85F, -0.7F, -16 + i * 1.6F, 1.7F, 0.6F, 0.8F);  // ranuras

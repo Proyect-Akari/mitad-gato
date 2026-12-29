@@ -5,69 +5,243 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 import com.tercerimpacto.vehiculo.Unidad;
 
-/** La cabina: integridad, sincronía, energía, armas y radar. */
+/** La cabina: consola ámbar y roja con celdas hexagonales, tres sistemas, puntería y alarmas. */
 public final class CabinaHud {
+    private static final int AMBAR = 0xFFFFA820, AMARILLO = 0xFFFFD84A, ROJO = 0xFFE0242C, FONDO = 0xB0140604, TENUE = 0x60FFA820;
     private static CameraType anterior;
+    private static float temblor;
 
-    /** Al subir pasa a tercera persona; al bajar vuelve a la cámara que tenías. */
+    /** Al subir entra en la cabina; F5 sigue sirviendo para mirar desde afuera. */
     static void camara() {
         Minecraft mc = Minecraft.getInstance();
         boolean dentro = mc.player != null && mc.player.getVehicle() instanceof Unidad;
         if (dentro && anterior == null) {
             anterior = mc.options.getCameraType();
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
         } else if (!dentro && anterior != null) {
             mc.options.setCameraType(anterior);
             anterior = null;
         }
+        temblor *= 0.86F;
+        if (dentro && mc.player.getVehicle() instanceof Unidad u) {
+            int t = u.paso();
+            if (u.accion() == Unidad.POSITRON && t > Unidad.CARGA && t < Unidad.CARGA + Unidad.FUEGO) temblor = 2.6F;
+            else if (u.accion() == Unidad.TAJO && t >= 12 && t <= 14) temblor = 1.8F;
+            else if (u.accion() == Unidad.ESTOCADA && t >= 14 && t <= 16) temblor = 2.0F;
+        }
+    }
+
+    /** El peso de la unidad se siente en la cámara: cada pisada la sacude. */
+    static void sacudir(ViewportEvent.ComputeCameraAngles e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !(mc.player.getVehicle() instanceof Unidad u)) return;
+        float parcial = (float) e.getPartialTick();
+        float f = u.walkAnimation.position(parcial) * 0.2F, m = Math.min(1, u.walkAnimation.speed(parcial) * 2.2F);
+        float golpe = temblor * (float) Math.sin((u.tickCount + parcial) * 2.9F);
+        e.setPitch(e.getPitch() + (float) Math.abs(Math.cos(f)) * 0.9F * m + golpe);
+        e.setRoll(e.getRoll() + (float) Math.sin(f) * 1.1F * m + golpe * 0.6F);
+    }
+
+    /** Dentro de la cabina no hacen falta la barra ni los corazones. */
+    static void ocultar(RenderGuiLayerEvent.Pre e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !(mc.player.getVehicle() instanceof Unidad)) return;
+        var n = e.getName();
+        if (n.equals(VanillaGuiLayers.CROSSHAIR) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(VanillaGuiLayers.PLAYER_HEALTH)
+                || n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL)
+                || n.equals(VanillaGuiLayers.VEHICLE_HEALTH) || n.equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
+            e.setCanceled(true);
+        }
+    }
+
+    private static void linea(GuiGraphics g, double x0, double y0, double x1, double y1, int color) {
+        int n = (int) Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        for (int i = 0; i <= n; i++) {
+            int x = (int) Math.round(x0 + (x1 - x0) * i / Math.max(1, n)), y = (int) Math.round(y0 + (y1 - y0) * i / Math.max(1, n));
+            g.fill(x, y, x + 1, y + 1, color);
+        }
+    }
+
+    private static void hexagono(GuiGraphics g, int cx, int cy, int r, int borde, int relleno) {
+        if (relleno != 0) {
+            int alto = (int) (r * 0.87);
+            for (int y = -alto; y <= alto; y++) {
+                int w = r - Math.abs(y) * r / (2 * Math.max(1, alto));
+                g.fill(cx - w, cy + y, cx + w + 1, cy + y + 1, relleno);
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            double a = i * Math.PI / 3, b = a + Math.PI / 3;
+            linea(g, cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(b) * r, cy + Math.sin(b) * r, borde);
+        }
+    }
+
+    private static void franjas(GuiGraphics g, int x, int y, int ancho, int alto, int corre) {
+        g.fill(x, y, x + ancho, y + alto, ROJO);
+        for (int i = -alto; i < ancho; i += 10) {
+            int k = i + corre % 10;
+            for (int l = 0; l < alto; l++) {
+                int a = Math.max(x, x + k + l), b = Math.min(x + ancho, x + k + l + 5);
+                if (b > a) g.fill(a, y + l, b, y + l + 1, 0xFF140604);
+            }
+        }
+    }
+
+    private static void panel(GuiGraphics g, Minecraft mc, int x, int y, int w, int h, String titulo, int color) {
+        g.fill(x, y, x + w, y + h, FONDO);
+        g.fill(x, y, x + w, y + 11, color);
+        g.drawString(mc.font, titulo, x + 4, y + 2, 0xFF140604, false);
+        g.fill(x, y + h - 1, x + w, y + h, color);
+        g.fill(x, y, x + 1, y + h, color);
+        g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
     static void dibujar(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen != null
                 || !(mc.player.getVehicle() instanceof Unidad u)) return;
-        int w = g.guiWidth(), h = g.guiHeight();
-        // Marco de cabina en las esquinas.
-        for (int[] e : new int[][] {{4, 4, 1, 1}, {w - 4, 4, -1, 1}, {4, h - 4, 1, -1}, {w - 4, h - 4, -1, -1}}) {
-            g.fill(Math.min(e[0], e[0] + e[2] * 40), Math.min(e[1], e[1] + e[3] * 2), Math.max(e[0], e[0] + e[2] * 40), Math.max(e[1], e[1] + e[3] * 2), Paleta.AMBAR);
-            g.fill(Math.min(e[0], e[0] + e[2] * 2), Math.min(e[1], e[1] + e[3] * 40), Math.max(e[0], e[0] + e[2] * 2), Math.max(e[1], e[1] + e[3] * 40), Paleta.AMBAR);
+        int w = g.guiWidth(), h = g.guiHeight(), cx = w / 2, cy = h / 2;
+        int t = u.tickCount;
+        boolean critico = u.integridad() < 35 || u.energia() < 20 * 60;
+        boolean parpadeo = t / 6 % 2 == 0;
+
+        // Panal en los bordes.
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 2; j++) {
+                int hx = 14 + j * 17, hy = 34 + i * 20 + j * 10;
+                if (hy > h - 130) continue;
+                hexagono(g, hx, hy, 11, TENUE, (t / 8 + i * 3 + j * 5) % 11 == 0 ? 0x70FFA820 : 0);
+                hexagono(g, w - hx, hy + 90, 11, TENUE, (t / 8 + i * 7 + j) % 13 == 0 ? 0x70E0242C : 0);
+            }
         }
-        int x = w - 140, y = 12;
-        g.fill(x - 6, y - 4, x + 132, y + 82, Paleta.ACERO_OSCURO);
-        g.drawString(mc.font, u.getType().getDescription().getString().toUpperCase(), x, y, Paleta.AMBAR);
-        barra(g, mc, x, y + 14, "Integridad", u.integridad(), 100, u.integridad() < 35 ? Paleta.CARMESI_CLARO : 0xFF60C060);
-        barra(g, mc, x, y + 36, "Sincronía", u.sincro(), 100, Paleta.VIOLETA);
+        franjas(g, 0, 0, w, 5, t);
+        franjas(g, 0, h - 5, w, 5, -t + 1000000);
+        // Esquinas del visor.
+        for (int[] e : new int[][] {{6, 8, 1, 1}, {w - 7, 8, -1, 1}, {6, h - 9, 1, -1}, {w - 7, h - 9, -1, -1}}) {
+            linea(g, e[0], e[1], e[0] + e[2] * 60, e[1], AMBAR);
+            linea(g, e[0], e[1], e[0], e[1] + e[3] * 26, AMBAR);
+            linea(g, e[0] + e[2] * 60, e[1], e[0] + e[2] * 72, e[1] + e[3] * 8, AMBAR);
+        }
+
+        // Tres sistemas que deciden: cada uno se pone rojo si su parte falla.
+        String[] sistemas = {"BLINDAJE", "ENLACE", "REACTOR"};
+        int[] valores = {u.integridad(), u.sincro(), u.energia() * 100 / Unidad.AUTONOMIA};
+        int[][] donde = {{w - 52, 44}, {w - 92, 70}, {w - 52, 96}};
+        for (int i = 0; i < 3; i++) {
+            boolean mal = valores[i] < 35;
+            int x = donde[i][0], y = donde[i][1];
+            linea(g, x, y, w - 72, 70, TENUE);
+            hexagono(g, x, y, 24, mal ? ROJO : AMBAR, mal && parpadeo ? 0xC0801018 : FONDO);
+            g.drawCenteredString(mc.font, sistemas[i], x, y - 10, AMARILLO);
+            g.drawCenteredString(mc.font, valores[i] + "%", x, y + 2, mal ? 0xFFFF5050 : 0xFFFFFFFF);
+        }
+
+        // Estado de la unidad y onda del enlace.
+        panel(g, mc, 40, 16, 132, 62, u.getType().getDescription().getString().toUpperCase() + "  //  ENLACE", AMBAR);
+        double amp = 3 + u.sincro() / 14.0;
+        for (int x = 0; x < 120; x++) {
+            int y1 = 46 + (int) (Math.sin((x + t * 3) * 0.19) * amp * Math.sin(x * 0.026));
+            int y2 = 46 + (int) (Math.sin((x - t * 2) * 0.31) * amp * 0.6);
+            g.fill(46 + x, y2, 47 + x, y2 + 1, 0xA0E0242C);
+            g.fill(46 + x, y1, 47 + x, y1 + 1, AMARILLO);
+        }
+        g.drawString(mc.font, "SINCRONÍA " + u.sincro() + "%", 46, 66, AMARILLO);
+
+        // Cronómetro de energía, grande.
         int s = u.energia() / 20;
-        barra(g, mc, x, y + 58, "Energía " + s / 60 + ":" + String.format("%02d", s % 60), u.energia(), Unidad.AUTONOMIA,
-                s < 60 ? Paleta.CARMESI_CLARO : Paleta.AMBAR);
-        String arma = (u.cual() == 1 ? "Rifle" : u.empunada() == 0 ? "Hoja" : "Lanza") + " [" + tecla(TercerImpactoClient.ARMA) + "] "
-                + (u.esperaArma() == 0 ? "§alisto" : "§7" + (u.esperaArma() / 20 + 1) + "s");
-        String barrera = (u.barreraActiva() > 0 ? "§6" : "") + "Campo A.T. [" + tecla(TercerImpactoClient.ESCUDO) + "] "
-                + (u.esperaEscudo() == 0 ? "§alista" : "§7" + (u.esperaEscudo() / 20 + 1) + "s");
-        if (u.cual() == 0) g.drawString(mc.font, "Cambiar arma [" + tecla(TercerImpactoClient.CAMBIAR) + "]", 12, h - 56, Paleta.HUESO);
-        g.drawString(mc.font, arma, 12, h - 44, Paleta.HUESO);
-        g.drawString(mc.font, barrera, 12, h - 32, Paleta.HUESO);
-        g.drawString(mc.font, "Agacharse: salir", 12, h - 20, Paleta.ACERO);
-        double cerca = 999;
-        for (var e : mc.level.entitiesForRendering()) {
-            if (e instanceof Enemy && e.isAlive()) cerca = Math.min(cerca, e.distanceTo(u));
+        String reloj = String.format("%d:%02d:%02d", s / 60, s % 60, u.energia() % 20 * 5);
+        panel(g, mc, cx - 54, 9, 108, 34, "ENERGÍA INTERNA", s < 60 ? ROJO : AMBAR);
+        g.pose().pushMatrix();
+        g.pose().translate(cx, 23);
+        g.pose().scale(2, 2);
+        g.drawCenteredString(mc.font, reloj, 0, 0, s < 60 && parpadeo ? 0xFFFF5050 : AMARILLO);
+        g.pose().popMatrix();
+
+        // Rumbo y contacto más cercano.
+        Entity cerca = null;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof Enemy && e.isAlive() && (cerca == null || e.distanceToSqr(u) < cerca.distanceToSqr(u))) cerca = e;
         }
-        g.drawCenteredString(mc.font, cerca < 999 ? "§cBlanco a " + (int) cerca + " m" : "§7Sin contactos", w / 2, 10, Paleta.HUESO);
-        if (u.energia() <= 0) g.drawCenteredString(mc.font, "§cSIN ENERGÍA", w / 2, h / 2 - 30, Paleta.HUESO);
+        float rumbo = mc.player.getYRot();
+        for (int a = -60; a <= 60; a += 15) {
+            int x = cx + a - (int) (rumbo % 15);
+            g.fill(x, 46, x + 1, 50, TENUE);
+        }
+        if (cerca != null) {
+            double ang = Math.toDegrees(Math.atan2(-(cerca.getX() - u.getX()), cerca.getZ() - u.getZ()));
+            int x = cx + (int) Math.clamp(net.minecraft.util.Mth.wrapDegrees(ang - rumbo), -60, 60);
+            g.fill(x - 2, 45, x + 3, 52, ROJO);
+            g.drawCenteredString(mc.font, "PATRÓN AZUL · " + (int) cerca.distanceTo(u) + " m", cx, 55, parpadeo ? 0xFFFF5050 : AMARILLO);
+        } else {
+            g.drawCenteredString(mc.font, "SIN CONTACTOS", cx, 55, TENUE | 0xFF000000);
+        }
+
+        // Puntería.
+        boolean rifle = u.cual() == 1, cargando = u.accion() == Unidad.POSITRON && u.paso() <= Unidad.CARGA;
+        float k = cargando ? Math.min(1, u.paso() / (float) Unidad.CARGA) : 0;
+        int color = cargando && k > 0.85F ? ROJO : AMBAR;
+        hexagono(g, cx, cy, 14, color, 0);
+        g.fill(cx - 1, cy - 1, cx + 1, cy + 1, color);
+        linea(g, cx - 30, cy, cx - 18, cy, color);
+        linea(g, cx + 18, cy, cx + 30, cy, color);
+        linea(g, cx, cy + 18, cx, cy + 26, color);
+        if (rifle) {
+            int r = cargando ? (int) (70 - 44 * k) : 40;
+            double giro = cargando ? t * 0.15 : 0;
+            for (int i = 0; i < 4; i++) {
+                double a = giro + i * Math.PI / 2 + Math.PI / 4;
+                int x = cx + (int) (Math.cos(a) * r), y = cy + (int) (Math.sin(a) * r);
+                hexagono(g, x, y, 5, color, cargando ? 0x90E0242C : 0);
+                linea(g, x, y, cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14), color);
+            }
+        }
+        if (cargando) {
+            g.fill(cx - 62, cy + 44, cx + 62, cy + 53, FONDO);
+            for (int i = 0; i < 30; i++) {
+                if (i < k * 30) g.fill(cx - 60 + i * 4, cy + 46, cx - 57 + i * 4, cy + 51, i > 22 ? ROJO : AMARILLO);
+            }
+            g.drawCenteredString(mc.font, "CARGANDO POSITRONES " + (int) (k * 100) + "%", cx, cy + 57, AMARILLO);
+        }
+
+        // Armamento.
+        String nombre = rifle ? "RIFLE DE POSITRONES" : u.empunada() == 0 ? "HOJA TÁCTICA" : "LANZA CORTA";
+        panel(g, mc, 10, h - 80, 168, 70, "ARMAMENTO", AMBAR);
+        g.drawString(mc.font, nombre, 16, h - 64, AMARILLO);
+        g.drawString(mc.font, "[" + tecla(TercerImpactoClient.ARMA) + "] " + (u.esperaArma() == 0 ? "LISTA"
+                : "ENFRIANDO " + (u.esperaArma() / 20 + 1) + "s"), 16, h - 52, u.esperaArma() == 0 ? 0xFF80E060 : 0xFFFF7060);
+        g.drawString(mc.font, "[" + tecla(TercerImpactoClient.ESCUDO) + "] CAMPO A.T. " + (u.barreraActiva() > 0 ? "ACTIVO"
+                : u.esperaEscudo() == 0 ? "LISTO" : (u.esperaEscudo() / 20 + 1) + "s"), 16, h - 40,
+                u.barreraActiva() > 0 ? AMBAR : 0xFFE0D0C0);
+        g.drawString(mc.font, rifle ? "Agacharse: salir" : "[" + tecla(TercerImpactoClient.CAMBIAR) + "] cambiar arma", 16, h - 24,
+                0xFFA08070);
+
+        // Integridad en celdas.
+        panel(g, mc, w - 178, h - 46, 168, 36, "INTEGRIDAD " + u.integridad() + "%", u.integridad() < 35 ? ROJO : AMBAR);
+        for (int i = 0; i < 20; i++) {
+            g.fill(w - 172 + i * 8, h - 29, w - 166 + i * 8, h - 16,
+                    i * 5 < u.integridad() ? (u.integridad() < 35 ? ROJO : AMARILLO) : 0x50FFFFFF);
+        }
+
+        if (critico) {
+            if (parpadeo) {
+                franjas(g, cx - 90, h - 74, 180, 6, t);
+                franjas(g, cx - 90, h - 50, 180, 6, t);
+            }
+            g.drawCenteredString(mc.font, u.energia() <= 0 ? "SIN ENERGÍA" : u.integridad() < 35 ? "ALERTA · BLINDAJE CRÍTICO"
+                    : "ALERTA · ENERGÍA BAJA", cx, h - 63, parpadeo ? 0xFFFF4040 : AMARILLO);
+        }
     }
 
     private static String tecla(KeyMapping k) {
         return k.getTranslatedKeyMessage().getString();
-    }
-
-    private static void barra(GuiGraphics g, Minecraft mc, int x, int y, String nombre, int v, int max, int color) {
-        g.drawString(mc.font, nombre + (max == 100 ? " " + v + "%" : ""), x, y, Paleta.HUESO);
-        g.fill(x, y + 10, x + 124, y + 15, 0xFF303038);
-        g.fill(x, y + 10, x + 124 * v / max, y + 15, color);
     }
 
     private CabinaHud() { }

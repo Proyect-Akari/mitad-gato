@@ -44,7 +44,17 @@ public class Unidad extends PathfinderMob {
     private static final EntityDataAccessor<Integer> BARRERA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> EMPUNADA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
     private static final int DURA = 160;
+    public static final int NADA = 0, TAJO = 1, ESTOCADA = 2, POSITRON = 3, CARGA = 45, FUEGO = 40;
+    private static final EntityDataAccessor<Integer> ACCION = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> PASO = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> FIN_X = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> FIN_Y = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> FIN_Z = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
+    private int surcado;
+    private final java.util.Set<Entity> fundidos = new java.util.HashSet<>();
     private long puesto;
+    /** Solo en el cliente: cuánto lleva despierta (0 encorvada, 40 erguida). */
+    public int despierta, despiertaAntes;
 
     public Unidad(EntityType<? extends PathfinderMob> tipo, Level nivel) {
         super(tipo, nivel);
@@ -66,7 +76,8 @@ public class Unidad extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(SINCRO, 0).define(ENERGIA, AUTONOMIA).define(INTEGRIDAD, 100).define(ARMA, 0).define(ESCUDO, 0)
-                .define(BARRERA, 0).define(EMPUNADA, 0);
+                .define(BARRERA, 0).define(EMPUNADA, 0)
+                .define(ACCION, 0).define(PASO, 0).define(FIN_X, 0F).define(FIN_Y, 0F).define(FIN_Z, 0F);
     }
 
     public int cual() {
@@ -81,9 +92,22 @@ public class Unidad extends PathfinderMob {
     public int barreraActiva() { return entityData.get(BARRERA); }
     /** Égida: 0 hoja, 1 lanza. El Centinela siempre lleva el rifle. */
     public int empunada() { return entityData.get(EMPUNADA); }
+    public int accion() { return entityData.get(ACCION); }
+    public int paso() { return entityData.get(PASO); }
+
+    /** Fin del rayo, relativo a la unidad. */
+    public Vec3 finRayo() {
+        return new Vec3(entityData.get(FIN_X), entityData.get(FIN_Y), entityData.get(FIN_Z));
+    }
+
+    /** Boca del rifle con la unidad rodilla en tierra, relativa a la unidad. */
+    public static Vec3 boca(float giro) {
+        Vec3 f = Vec3.directionFromRotation(0, giro);
+        return f.scale(40).add(-f.z * 4.4, 16, f.x * 4.4);
+    }
 
     public void cambiarArma() {
-        if (cual() != 0 || esperaArma() > 0) return;
+        if (cual() != 0 || accion() != NADA) return;
         entityData.set(EMPUNADA, 1 - empunada());
         level().playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 3.0F, 0.6F);
     }
@@ -111,7 +135,7 @@ public class Unidad extends PathfinderMob {
 
     @Override
     protected Vec3 getRiddenInput(Player piloto, Vec3 entrada) {
-        if (energia() <= 0) return Vec3.ZERO;
+        if (energia() <= 0 || accion() == POSITRON) return Vec3.ZERO;
         float adelante = piloto.zza;
         return new Vec3(piloto.xxa * 0.5F, 0, adelante < 0 ? adelante * 0.4F : adelante);
     }
@@ -148,9 +172,14 @@ public class Unidad extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide()) {
+            despiertaAntes = despierta;
+            despierta = isVehicle() ? Math.min(40, despierta + 1) : Math.max(0, despierta - 2);
+        }
         if (!(level() instanceof ServerLevel nivel)) return;
         if (esperaArma() > 0) entityData.set(ARMA, esperaArma() - 1);
         if (esperaEscudo() > 0) entityData.set(ESCUDO, esperaEscudo() - 1);
+        if (accion() != NADA) actuar(nivel);
         if (barreraActiva() > 0) {
             entityData.set(BARRERA, barreraActiva() - 1);
             dibujarBarrera(nivel, DURA - barreraActiva());
@@ -165,6 +194,7 @@ public class Unidad extends PathfinderMob {
                 nivel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 0.3, getZ(), 8, 2, 0.2, 2, 0.01);
             }
         } else if (puesto != 0 && tickCount % 40 == 0 && casa.distSqr(blockPosition()) > 4) {
+            entityData.set(ACCION, NADA);
             snapTo(casa.getX() + 0.5, casa.getY(), casa.getZ() + 0.5, 180, 0);
             setDeltaMovement(Vec3.ZERO);
         }
@@ -178,60 +208,144 @@ public class Unidad extends PathfinderMob {
         return base * (0.5F + sincro() / 100.0F);
     }
 
-    /** Ataque según el arma: tajo en abanico, estocada larga o disparo. */
+    /** Empieza el movimiento; el daño llega en el momento del impacto. */
     public void atacar(ServerPlayer j) {
-        if (energia() <= 0 || esperaArma() > 0 || !(level() instanceof ServerLevel nivel)) return;
-        swing(InteractionHand.MAIN_HAND, true);
-        Vec3 frente = Vec3.directionFromRotation(0, j.getYRot());
-        Vec3 lado = new Vec3(-frente.z, 0, frente.x);
-        if (cual() == 1) {
-            disparar(nivel, j);
-        } else if (empunada() == 0) {
-            entityData.set(ARMA, 25);
-            for (Entity e : nivel.getEntities(this, getBoundingBox().inflate(14, 4, 14), this::blanco)) {
-                if (e.position().subtract(position()).multiply(1, 0, 1).normalize().dot(frente) > 0.2) {
-                    e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(30));
-                }
-            }
-            for (double a = -1.3; a <= 1.3; a += 0.13) {
-                Vec3 p = position().add(frente.scale(Math.cos(a) * 14)).add(lado.scale(Math.sin(a) * 14));
-                chispa(nivel, ParticleTypes.SWEEP_ATTACK, p.add(0, 12 + a * 3, 0), 1, 0);
-            }
-            nivel.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 3.0F, 0.5F);
+        if (energia() <= 0 || esperaArma() > 0 || accion() != NADA || !(level() instanceof ServerLevel)) return;
+        int cual = cual() == 1 ? POSITRON : empunada() == 0 ? TAJO : ESTOCADA;
+        entityData.set(ACCION, cual);
+        entityData.set(PASO, 0);
+        entityData.set(ARMA, cual == TAJO ? 30 : cual == ESTOCADA ? 40 : 200);
+        if (cual == POSITRON) {
+            fundidos.clear();
+            surcado = 0;
+            sonar(SoundEvents.WARDEN_SONIC_CHARGE, 6.0F, 0.5F);
+            sonar(SoundEvents.BEACON_POWER_SELECT, 6.0F, 0.5F);
         } else {
-            entityData.set(ARMA, 45);
-            var tocados = new java.util.HashSet<Entity>();
-            for (int d = 6; d <= 32; d += 2) {
-                Vec3 p = position().add(frente.scale(d)).add(0, 4, 0);
-                tocados.addAll(nivel.getEntities(this, new net.minecraft.world.phys.AABB(p, p).inflate(3, 6, 3), this::blanco));
-                chispa(nivel, ParticleTypes.CRIT, p.add(0, 8, 0), 6, 0.4);
-            }
-            tocados.forEach(e -> e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(50)));
-            nivel.playSound(null, blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 3.0F, 0.6F);
+            sonar(SoundEvents.PISTON_EXTEND, 3.0F, 0.5F);
         }
     }
 
-    private void disparar(ServerLevel nivel, ServerPlayer j) {
-        entityData.set(ARMA, 70);
-        Vec3 ojo = j.getEyePosition(), mira = j.getLookAngle();
-        chispa(nivel, ParticleTypes.EXPLOSION, ojo.add(mira.scale(12)), 3, 0.6);
-        chispa(nivel, ParticleTypes.LARGE_SMOKE, ojo.add(mira.scale(12)), 30, 1.2);
-        for (double d = 12; d < 128; d += 1) {
-            Vec3 p = ojo.add(mira.scale(d));
-            chispa(nivel, ParticleTypes.END_ROD, p, 1, 0);
-            if ((int) d % 8 == 0) chispa(nivel, ParticleTypes.FIREWORK, p, 6, 0.3);
-            var cerca = nivel.getEntities(this, new net.minecraft.world.phys.AABB(p, p).inflate(2), this::blanco);
-            if (!cerca.isEmpty()) {
-                cerca.getFirst().hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(70));
-                chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, p, 1, 0);
-                break;
+    private void sonar(net.minecraft.sounds.SoundEvent s, float volumen, float tono) {
+        level().playSound(null, blockPosition(), s, SoundSource.PLAYERS, volumen, tono);
+    }
+
+    private void actuar(ServerLevel nivel) {
+        int t = paso() + 1, cual = accion();
+        entityData.set(PASO, t);
+        Vec3 frente = Vec3.directionFromRotation(0, getYRot());
+        Vec3 lado = new Vec3(-frente.z, 0, frente.x);
+        int fin = 30;
+        if (cual == TAJO) {
+            fin = 26;
+            if (t == 11) sonar(SoundEvents.PLAYER_ATTACK_SWEEP, 6.0F, 0.4F);
+            if (t >= 11 && t <= 15) {
+                // La estela baja en diagonal, de arriba a la derecha hacia abajo a la izquierda.
+                double k = (t - 11) / 4.0, a = 1.3 - 2.6 * k;
+                for (double r = 9; r <= 18; r += 1.5) {
+                    Vec3 p = position().add(frente.scale(Math.cos(a) * r)).add(lado.scale(Math.sin(a) * r)).add(0, 30 - k * 24, 0);
+                    chispa(nivel, ParticleTypes.END_ROD, p, 3, 0.3);
+                    if (r > 16) chispa(nivel, ParticleTypes.SWEEP_ATTACK, p, 1, 0);
+                }
             }
-            if (nivel.getBlockState(BlockPos.containing(p)).blocksMotion()) {
-                chispa(nivel, ParticleTypes.EXPLOSION, p, 5, 1);
-                break;
+            if (t == 13) {
+                for (Entity e : nivel.getEntities(this, getBoundingBox().inflate(16, 4, 16), this::blanco)) {
+                    if (e.position().subtract(position()).multiply(1, 0, 1).normalize().dot(frente) > 0.2) {
+                        e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(34));
+                    }
+                }
+                chispa(nivel, ParticleTypes.EXPLOSION, position().add(frente.scale(14)).add(0, 4, 0), 8, 3);
+                sonar(SoundEvents.ANVIL_LAND, 3.0F, 0.5F);
+            }
+        } else if (cual == ESTOCADA) {
+            fin = 32;
+            if (t == 14) {
+                var tocados = new java.util.HashSet<Entity>();
+                for (int d = 6; d <= 40; d += 2) {
+                    Vec3 p = position().add(frente.scale(d)).add(0, 8, 0);
+                    tocados.addAll(nivel.getEntities(this, new net.minecraft.world.phys.AABB(p, p).inflate(3, 10, 3), this::blanco));
+                    chispa(nivel, ParticleTypes.CRIT, p.add(0, 8, 0), 8, 0.5);
+                    if (d % 8 == 0) chispa(nivel, ParticleTypes.EXPLOSION, p.add(0, 8, 0), 1, 0);
+                }
+                tocados.forEach(e -> e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(60)));
+                sonar(SoundEvents.TRIDENT_THROW.value(), 6.0F, 0.5F);
+            }
+        } else {
+            fin = CARGA + FUEGO + 20;
+            if (!(getFirstPassenger() instanceof ServerPlayer j)) {
+                entityData.set(ACCION, NADA);
+                return;
+            }
+            Vec3 desde = position().add(boca(getYRot()));
+            if (t <= CARGA) {
+                // La puntería sigue a la piloto hasta el disparo.
+                Vec3 ojo = j.getEyePosition();
+                Vec3 dir = ojo.add(j.getLookAngle().scale(170)).subtract(desde);
+                Vec3 hasta = desde.add(dir.normalize().scale(160)).subtract(position());
+                entityData.set(FIN_X, (float) hasta.x);
+                entityData.set(FIN_Y, (float) hasta.y);
+                entityData.set(FIN_Z, (float) hasta.z);
+                for (int i = 0; i < 10; i++) {
+                    Vec3 v = new Vec3(random.nextDouble() - 0.5, random.nextDouble() - 0.5, random.nextDouble() - 0.5)
+                            .normalize().scale(10 * (1 - t / (double) CARGA) + 1);
+                    chispa(nivel, ParticleTypes.ELECTRIC_SPARK, desde.add(v), 1, 0);
+                }
+                if (t % 9 == 0) sonar(SoundEvents.AMETHYST_BLOCK_RESONATE, 6.0F, 0.5F + t / 30.0F);
+            } else if (t <= CARGA + FUEGO) {
+                if (t == CARGA + 1) {
+                    sonar(SoundEvents.GENERIC_EXPLODE.value(), 10.0F, 0.4F);
+                    sonar(SoundEvents.WARDEN_SONIC_BOOM, 10.0F, 0.5F);
+                    chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, desde, 3, 3);
+                    chispa(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 1, 0), 120, 8);
+                }
+                if (t <= CARGA + 16) perforar(nivel, desde, position().add(finRayo()), (t - CARGA) * 10);
             }
         }
-        nivel.playSound(null, blockPosition(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 4.0F, 0.5F);
+        if (t >= fin) entityData.set(ACCION, NADA);
+    }
+
+    /** El rayo avanza diez bloques por tick: abre un túnel, quema un surco en el suelo y funde lo que toca. */
+    private void perforar(ServerLevel nivel, Vec3 desde, Vec3 hasta, int alcance) {
+        Vec3 dir = hasta.subtract(desde).normalize();
+        Vec3 lado = new Vec3(-dir.z, 0, dir.x).normalize();
+        var p = new BlockPos.MutableBlockPos();
+        for (; surcado < alcance; surcado++) {
+            Vec3 c = desde.add(dir.scale(surcado));
+            if (!nivel.isLoaded(BlockPos.containing(c))) continue;
+            for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) for (int z = -3; z <= 3; z++) {
+                if (x * x + y * y + z * z <= 9) romper(nivel, p.set(c.x + x, c.y + y, c.z + z), net.minecraft.world.level.block.Blocks.AIR);
+            }
+            // Surco: en el suelo que quede debajo del rayo.
+            int suelo = nivel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    (int) Math.floor(c.x), (int) Math.floor(c.z));
+            if (suelo < c.y && c.y - suelo < 45) {
+                for (int w = -3; w <= 3; w++) {
+                    int hondo = 3 - Math.abs(w) / 2 - (Math.abs(w) == 3 ? 1 : 0);
+                    double x = c.x + lado.x * w, z = c.z + lado.z * w;
+                    for (int y = 0; y < hondo; y++) romper(nivel, p.set(x, suelo - 1 - y, z), net.minecraft.world.level.block.Blocks.AIR);
+                    p.set(x, suelo - 1 - hondo, z);
+                    if (!nivel.getBlockState(p).isAir()) romper(nivel, p, Math.abs(w) < 2 ? net.minecraft.world.level.block.Blocks.MAGMA_BLOCK
+                            : net.minecraft.world.level.block.Blocks.BLACKSTONE);
+                }
+                if (surcado % 5 == 0) chispa(nivel, ParticleTypes.LARGE_SMOKE, new Vec3(c.x, suelo, c.z), 12, 2);
+            }
+            if (surcado % 4 == 0) {
+                for (Entity e : nivel.getEntities(this, new net.minecraft.world.phys.AABB(c, c).inflate(4), this::blanco)) {
+                    if (fundidos.add(e)) {
+                        e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(160));
+                        chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, e.position(), 2, 2);
+                    }
+                }
+                if (surcado % 24 == 0) chispa(nivel, ParticleTypes.EXPLOSION, c, 3, 2);
+            }
+        }
+    }
+
+    /** Respeta la aldea, los cofres y máquinas, y lo irrompible. */
+    private static void romper(ServerLevel nivel, BlockPos p, net.minecraft.world.level.block.Block por) {
+        var e = nivel.getBlockState(p);
+        if (e.isAir() || e.hasBlockEntity() || e.getDestroySpeed(nivel, p) < 0
+                || com.tercerimpacto.mundo.Sitio.dentro(nivel, p)) return;
+        nivel.setBlock(p, por.defaultBlockState(), 2);
     }
 
     private static <T extends net.minecraft.core.particles.ParticleOptions> void chispa(ServerLevel nivel, T tipo, Vec3 p,
