@@ -455,7 +455,7 @@ final class Prueba {
         if (t == 20) {
             nivel.setDayTime(6000);
             var centro = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
-            int bx = centro.getX() + 130, bz = centro.getZ();
+            int bx = centro.getX() + 700, bz = centro.getZ();
             nivel.getChunk(bx >> 4, bz >> 4);
             BlockPos b = new BlockPos(bx, nivel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1, bz);
             j.setGameMode(GameType.CREATIVE);
