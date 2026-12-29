@@ -375,10 +375,6 @@ final class Prueba {
         int parada = Math.min(t / ESPERA, PARADAS.length - 1);
         int fin = (PARADAS.length + 2) * ESPERA;
         if (t == fin + 20 || t == fin + 320) modelos(j, t == fin + 320);
-        if (t == fin + 285) {
-            ((ServerLevel) j.level()).getEntitiesOfClass(com.tercerimpacto.vehiculo.Unidad.class, j.getBoundingBox().inflate(80))
-                    .stream().filter(u -> u.cual() == 0).forEach(com.tercerimpacto.vehiculo.Unidad::desplegar);
-        }
         if (t >= fin) return;
         ServerLevel nivel = (ServerLevel) j.level();
         // La última parada dura el triple, para que cargue la nave entera.
@@ -448,14 +444,18 @@ final class Prueba {
         nivel.setDayTime(6000);
         j.setGameMode(GameType.SPECTATOR);
         j.teleportTo(nivel, j.getX(), 260, j.getZ(), java.util.Set.of(), 0, 0, true);
-        var tipos = java.util.List.of(com.tercerimpacto.Contenido.EGIDA.get(), com.tercerimpacto.Contenido.CENTINELA.get());
-        for (int i = 0; i < 2; i++) {
-            var u = tipos.get(i).create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
-            u.setNoGravity(true);
-            u.snapTo(j.getX() + (i == 0 ? 11 : -11), 245, j.getZ() + 40, 180, 0);
-            u.yRotO = u.yBodyRotO = u.yHeadRotO = u.yBodyRot = u.yHeadRot = i == 0 ? 140 : 235;
-            u.setYRot(u.yHeadRot);
-            nivel.addFreshEntity(u);
+        // Los Ángeles quietos, en dos filas y de cerca.
+        var tipos = com.tercerimpacto.enemigo.Enemigos.TODOS;
+        for (int i = 0; i < tipos.size(); i++) {
+            var e = tipos.get(i).get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            if (!(e instanceof net.minecraft.world.entity.Mob m)) continue;
+            m.setNoAi(true);
+            m.setNoGravity(true);
+            boolean grande = i >= 3 && i <= 6;
+            double x = grande ? (i - 4.5) * 3.8 : (i == 7 ? 4.5 : i - 1) * 2.0;
+            m.snapTo(j.getX() - x, grande ? 261 : 258, j.getZ() + (grande ? 11 : 7), 180, 0);
+            m.yBodyRot = m.yHeadRot = 180;
+            nivel.addFreshEntity(m);
         }
     }
 
