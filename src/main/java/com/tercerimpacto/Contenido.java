@@ -189,13 +189,13 @@ public final class Contenido {
 
     public static final Supplier<EntityType<com.tercerimpacto.vehiculo.Unidad>> EGIDA = ENTIDADES.register(
             "egida", () -> EntityType.Builder.<com.tercerimpacto.vehiculo.Unidad>of(
-                    com.tercerimpacto.vehiculo.Unidad::new, MobCategory.MISC).sized(0.6F, 1.9F).clientTrackingRange(16)
-                    .passengerAttachments(1.25F)
+                    com.tercerimpacto.vehiculo.Unidad::new, MobCategory.MISC).sized(0.6F, 2.35F).clientTrackingRange(16)
+                    .passengerAttachments(1.5F)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("egida"))));
     public static final Supplier<EntityType<com.tercerimpacto.vehiculo.Unidad>> CENTINELA = ENTIDADES.register(
             "centinela", () -> EntityType.Builder.<com.tercerimpacto.vehiculo.Unidad>of(
-                    com.tercerimpacto.vehiculo.Unidad::new, MobCategory.MISC).sized(0.6F, 1.9F).clientTrackingRange(16)
-                    .passengerAttachments(1.25F)
+                    com.tercerimpacto.vehiculo.Unidad::new, MobCategory.MISC).sized(0.6F, 2.35F).clientTrackingRange(16)
+                    .passengerAttachments(1.5F)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id("centinela"))));
 
     public static final Supplier<EntityType<com.tercerimpacto.npc.Habitante>> HABITANTE = ENTIDADES.register(

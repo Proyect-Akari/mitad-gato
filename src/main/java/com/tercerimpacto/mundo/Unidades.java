@@ -79,8 +79,8 @@ public final class Unidades {
         for (int i = 0; i < 2; i++) {
             BlockPos b = base(j, nivel, i);
             if (b == null) continue;
-            if (Progreso.ver(j, "hangar_" + i) == 0) {
-                Progreso.poner(j, "hangar_" + i, 1);
+            if (Progreso.ver(j, "hangar2_" + i) == 0) {
+                Progreso.poner(j, "hangar2_" + i, 1);
                 andamio(nivel, b);
             }
             EntityType<Unidad> t = tipo(i);
@@ -97,13 +97,13 @@ public final class Unidades {
     }
 
     private static void andamio(ServerLevel nivel, BlockPos b) {
-        for (BlockPos p : BlockPos.betweenClosed(b.offset(-6, 0, -5), b.offset(6, 22, 5))) {
+        for (BlockPos p : BlockPos.betweenClosed(b.offset(-6, 0, -5), b.offset(6, 26, 5))) {
             nivel.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
         }
         for (BlockPos p : BlockPos.betweenClosed(b.offset(-6, -1, -5), b.offset(6, -1, 5))) {
             nivel.setBlockAndUpdate(p, Blocks.SMOOTH_STONE.defaultBlockState());
         }
-        for (int h = 0; h <= 21; h++) {
+        for (int h = 0; h <= 25; h++) {
             nivel.setBlockAndUpdate(b.offset(-6, h, 4), Blocks.IRON_BLOCK.defaultBlockState());
             nivel.setBlockAndUpdate(b.offset(6, h, 4), Blocks.IRON_BLOCK.defaultBlockState());
             if (h % 7 == 0 && h > 0) {

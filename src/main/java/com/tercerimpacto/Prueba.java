@@ -447,7 +447,8 @@ final class Prueba {
             var u = tipos.get(i).create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             u.setNoGravity(true);
             u.snapTo(j.getX() + (i == 0 ? 8 : -8), 250, j.getZ() + 26, 180, 0);
-            u.yBodyRot = u.yHeadRot = 180;
+            u.yRotO = u.yBodyRotO = u.yHeadRotO = u.yBodyRot = u.yHeadRot = i == 0 ? 155 : 205;
+            u.setYRot(u.yHeadRot);
             nivel.addFreshEntity(u);
         }
     }
