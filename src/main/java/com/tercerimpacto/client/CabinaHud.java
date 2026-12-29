@@ -110,6 +110,8 @@ public final class CabinaHud {
         Minecraft mc = Minecraft.getInstance();
         if (System.getenv("TI_PRUEBA") != null && mc.player != null && mc.player.getVehicle() instanceof Unidad v && v.tickCount / 40 != visto) {
             visto = v.tickCount / 40;
+            mc.options.hideGui = false; // las capturas anteriores lo dejan oculto
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO cabina accion={} paso={}", v.accion(), v.paso());
             com.mojang.logging.LogUtils.getLogger().info("CHEQUEO cabina vista={} pantalla={} oculto={} y={} ojo={}", mc.options.getCameraType(),
                     mc.screen == null ? "nada" : mc.screen.getClass().getSimpleName(), mc.options.hideGui, (int) v.getY(),
                     (int) mc.player.getEyeY());

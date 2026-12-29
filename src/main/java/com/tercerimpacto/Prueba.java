@@ -388,7 +388,7 @@ final class Prueba {
         int parada = Math.min(t / ESPERA, PARADAS.length - 1);
         int fin = (PARADAS.length + 2) * ESPERA;
         if (t == fin + 200) LOG.info("CABINA QUIETA");
-        if (t == fin + 290) LOG.info("CABINA LISTA");
+        if (t == fin + 274) LOG.info("CABINA LISTA");
         if (t == fin + 20 || t == fin + 230 || t == fin + 320 || t == fin + 420) modelos(j, t - fin);
         if (t >= fin) return;
         ServerLevel nivel = (ServerLevel) j.level();
