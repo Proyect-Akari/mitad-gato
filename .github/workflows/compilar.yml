@@ -65,7 +65,7 @@ jobs:
             if [ ! -f cabina.jpg ] && grep -q "CABINA LISTA" client.log; then
               import -window root -resize 560x315 -quality 45 cabina.jpg
             fi
-            if [ ! -f disparo.jpg ] && grep -q "DISPARO LISTO" client.log; then
+            if [ ! -f disparo.jpg ] && grep -q "DISPARO CAMARA" client.log; then
               import -window root -resize 560x315 -quality 45 disparo.jpg
             fi
             if [ ! -f modelos.jpg ] && grep -q "MODELOS LISTOS" client.log; then

@@ -389,8 +389,7 @@ final class Prueba {
         int fin = (PARADAS.length + 2) * ESPERA;
         if (t == fin + 200) LOG.info("CABINA QUIETA");
         if (t == fin + 268) LOG.info("CABINA LISTA");
-        if (t == fin + 288) LOG.info("DISPARO LISTO");
-        if (t == fin + 20 || t == fin + 230 || t == fin + 280 || t == fin + 340 || t == fin + 420) modelos(j, t - fin);
+        if (t == fin + 20 || t == fin + 230 || t == fin + 340 || t == fin + 420) modelos(j, t - fin);
         if (t >= fin) return;
         ServerLevel nivel = (ServerLevel) j.level();
         // La última parada dura el triple, para que cargue la nave entera.
@@ -468,13 +467,11 @@ final class Prueba {
             j.startRiding(u, true, true);
         } else if (t == 230) {
             com.tercerimpacto.mundo.Unidades.orden(j, "atacar");
-        } else if (t == 280) {
+        } else if (t == 340) {
             var u = j.getVehicle();
             j.stopRiding();
             j.setGameMode(GameType.SPECTATOR);
-            if (u != null) j.teleportTo(nivel, u.getX() + 55, u.getY() + 38, u.getZ() + 85, java.util.Set.of(), 180, 14, true);
-        } else if (t == 340) {
-            j.teleportTo(nivel, j.getX() + 45, j.getY() + 62, j.getZ() - 15, java.util.Set.of(), 180, 55, true);
+            if (u != null) j.teleportTo(nivel, u.getX() + 100, u.getY() + 90, u.getZ() + 60, java.util.Set.of(), 180, 55, true);
         } else {
             LOG.info("MODELOS LISTOS");
         }

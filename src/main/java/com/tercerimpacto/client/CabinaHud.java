@@ -31,11 +31,31 @@ public final class CabinaHud {
             anterior = null;
         }
         temblor *= 0.86F;
+        if (System.getenv("TI_PRUEBA") != null) fotoExterna(mc);
         if (dentro && mc.player.getVehicle() instanceof Unidad u) {
             int t = u.paso();
             if (u.accion() == Unidad.POSITRON && t > Unidad.CARGA && t < Unidad.CARGA + Unidad.FUEGO) temblor = 2.6F;
             else if (u.accion() == Unidad.TAJO && t >= 12 && t <= 14) temblor = 1.8F;
             else if (u.accion() == Unidad.ESTOCADA && t >= 14 && t <= 16) temblor = 2.0F;
+        }
+    }
+
+    /** Solo para las pruebas: durante el disparo mira la unidad desde un costado. */
+    private static void fotoExterna(Minecraft mc) {
+        if (mc.player == null) return;
+        if (mc.player.getVehicle() instanceof Unidad u && u.accion() == Unidad.POSITRON && u.paso() > Unidad.CARGA + 4
+                && u.paso() < Unidad.CARGA + Unidad.FUEGO) {
+            if (mc.getCameraEntity() == mc.player) {
+                var ojo = new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityType.MARKER, mc.level);
+                double dx = -20, dy = -18, dz = -95;
+                ojo.snapTo(u.getX() + 60, u.getY() + 40, u.getZ() + 95, (float) Math.toDegrees(Math.atan2(-dx, dz)),
+                        (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
+                mc.setCameraEntity(ojo);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                com.mojang.logging.LogUtils.getLogger().info("DISPARO CAMARA paso={}", u.paso());
+            }
+        } else if (mc.getCameraEntity() != mc.player) {
+            mc.setCameraEntity(mc.player);
         }
     }
 
