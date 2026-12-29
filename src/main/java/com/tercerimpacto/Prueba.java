@@ -319,6 +319,19 @@ final class Prueba {
             u.discard();
             com.tercerimpacto.progreso.Progreso.poner(j, "obras", antes);
         }
+        if (ticks == 1480) {
+            for (var tipo : java.util.List.of(com.tercerimpacto.enemigo.Enemigos.BEHEMOT.get(),
+                    com.tercerimpacto.enemigo.Enemigos.NEFILIM.get(), com.tercerimpacto.enemigo.Enemigos.OFANIM.get())) {
+                var m = tipo.create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                m.snapTo(j.getX(), j.getY() + 80, j.getZ() + 60, 0, 0);
+                nivel.addFreshEntity(m);
+                var blanco = com.tercerimpacto.enemigo.Enemigos.DRON.get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                blanco.snapTo(j.getX(), j.getY() + 80, j.getZ() + 90, 0, 0);
+                m.probar(nivel, blanco);
+                LOG.info("CHEQUEO jefe {} alto={} campo={}", m.getName().getString(), (int) m.getBbHeight(), (int) m.campo());
+                m.discard();
+            }
+        }
         if (ticks >= 1500) recorrido(j, ticks - 1500);
     }
 
@@ -444,17 +457,15 @@ final class Prueba {
         nivel.setDayTime(6000);
         j.setGameMode(GameType.SPECTATOR);
         j.teleportTo(nivel, j.getX(), 260, j.getZ(), java.util.Set.of(), 0, 0, true);
-        // Los Ángeles quietos, en dos filas y de cerca.
-        var tipos = com.tercerimpacto.enemigo.Enemigos.TODOS;
-        for (int i = 0; i < tipos.size(); i++) {
-            var e = tipos.get(i).get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
-            if (!(e instanceof net.minecraft.world.entity.Mob m)) continue;
+        // Los jefes quietos, lado a lado.
+        var tipos = java.util.List.of(com.tercerimpacto.enemigo.Enemigos.BEHEMOT.get(),
+                com.tercerimpacto.enemigo.Enemigos.NEFILIM.get(), com.tercerimpacto.enemigo.Enemigos.OFANIM.get());
+        for (int i = 0; i < 3; i++) {
+            var m = tipos.get(i).create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             m.setNoAi(true);
-            m.setNoGravity(true);
-            boolean grande = i >= 3 && i <= 6;
-            double x = grande ? (i - 4.5) * 3.8 : (i == 7 ? 4.5 : i - 1) * 2.0;
-            m.snapTo(j.getX() - x, grande ? 261 : 258, j.getZ() + (grande ? 11 : 7), 180, 0);
-            m.yBodyRot = m.yHeadRot = 180;
+            float giro = i == 0 ? 140 : i == 1 ? 180 : 190;
+            m.snapTo(j.getX() - (i - 1) * 48, i == 2 ? 246 : 232, j.getZ() + 90, giro, 0);
+            m.yRotO = m.yBodyRotO = m.yHeadRotO = m.yBodyRot = m.yHeadRot = giro;
             nivel.addFreshEntity(m);
         }
     }

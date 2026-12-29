@@ -15,6 +15,7 @@ public class GuiaScreen extends Screen {
             {"Electricidad", "Grupo electrógeno + cable + foco.", "Cargalo con carbón.", "El relé corta la línea."},
             {"Nuevo", "Cámaras: agachada + cortador las apaga.", "Gorra+bufanda y suéter civil: disfraz.", "Sacá la tarjeta a técnicos por la espalda.", "El caldo abriga. Dormí limpia."},
             {"Máquinas", "Batería, lámpara UV y extractor van al cable.", "Un pilar cableado se apaga sin corriente.", "Égida y Centinela: /unidades y clic derecho. B ataca, N campo A.T., V arma.", "Pescá en agua purificada."},
+            {"Jefes", "Se llaman con sus sellos (8 fragmentos y un bloque).", "Hueso: Nefilim. Hierro: Behemot. Oro: Ofanim.", "Rojo es rayo o pisotón, ámbar es lluvia.", "Saltá la onda del pisotón."},
             {"Para probar", "/ark chapter 2   /ark weather 1", "/ark set_trust misato 60", "/ark set_honor 90   /ark contract 4", "/ark debug_ai"}};
     private int pagina;
 

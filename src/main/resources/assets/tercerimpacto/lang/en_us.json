@@ -251,5 +251,11 @@
  "entity.tercerimpacto.centinela": "Centinela",
  "key.tercerimpacto.unidad_arma": "Unit: attack",
  "key.tercerimpacto.unidad_escudo": "Unit: A.T. field",
- "key.tercerimpacto.unidad_cambiar": "Unit: switch weapon"
+ "key.tercerimpacto.unidad_cambiar": "Unit: switch weapon",
+ "entity.tercerimpacto.nefilim": "Nefilim",
+ "item.tercerimpacto.invocar_nefilim": "Seal of Nefilim",
+ "entity.tercerimpacto.behemot": "Behemot",
+ "item.tercerimpacto.invocar_behemot": "Seal of Behemot",
+ "entity.tercerimpacto.ofanim": "Ofanim",
+ "item.tercerimpacto.invocar_ofanim": "Seal of Ofanim"
 }

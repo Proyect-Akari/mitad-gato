@@ -165,19 +165,19 @@ public class EnemigoRenderer<T extends Enemigo> extends MobRenderer<T, EnemigoRe
 
     private static int n;
 
-    private static CubeListBuilder cubos() {
+    static CubeListBuilder cubos() {
         return CubeListBuilder.create();
     }
 
-    private static CubeListBuilder c(CubeListBuilder b, int m, float x, float y, float z, float dx, float dy, float dz) {
+    static CubeListBuilder c(CubeListBuilder b, int m, float x, float y, float z, float dx, float dy, float dz) {
         return b.texOffs(m % 2 * 64, m / 2 * 64).addBox(x, y, z, dx, dy, dz);
     }
 
-    private static PartDefinition pieza(PartDefinition r, String nombre, CubeListBuilder b, float x, float y, float z) {
+    static PartDefinition pieza(PartDefinition r, String nombre, CubeListBuilder b, float x, float y, float z) {
         return r.addOrReplaceChild(nombre, b, PartPose.offset(x, y, z));
     }
 
-    private static void suelta(PartDefinition r, int m, float x, float y, float z, float dx, float dy, float dz,
+    static void suelta(PartDefinition r, int m, float x, float y, float z, float dx, float dy, float dz,
             float rx, float ry, float rz) {
         r.addOrReplaceChild("c" + n++, c(cubos(), m, -dx / 2, -dy / 2, -dz / 2, dx, dy, dz),
                 PartPose.offsetAndRotation(x, y, z, rx, ry, rz));
@@ -293,12 +293,12 @@ public class EnemigoRenderer<T extends Enemigo> extends MobRenderer<T, EnemigoRe
         return LayerDefinition.create(malla, 128, 128);
     }
 
-    private static PartDefinition grupo(PartDefinition r, String nombre, float x, float y, float z) {
+    static PartDefinition grupo(PartDefinition r, String nombre, float x, float y, float z) {
         return pieza(r, nombre, cubos(), x, y, z);
     }
 
     /** Aro de fragmentos, con huecos para que se vea roto. */
-    private static void aro(PartDefinition p, int m, float radio, int piezas, float largo, boolean roto) {
+    static void aro(PartDefinition p, int m, float radio, int piezas, float largo, boolean roto) {
         for (int i = 0; i < piezas; i++) {
             if (roto && i % 5 == 3) continue;
             float g = (float) (i * Math.PI * 2 / piezas);
@@ -307,7 +307,7 @@ public class EnemigoRenderer<T extends Enemigo> extends MobRenderer<T, EnemigoRe
     }
 
     /** Cadena de segmentos que ondula. */
-    private static void cola(PartDefinition r, float y, float z, int tramos, int grueso, float largo) {
+    static void cola(PartDefinition r, float y, float z, int tramos, int grueso, float largo) {
         PartDefinition p = r;
         for (int i = 0; i < tramos; i++) {
             float g = Math.max(1, grueso - i * 0.8F);

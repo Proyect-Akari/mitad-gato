@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "FFF",
+  "FNF",
+  "FFF"
+ ],
+ "key": {
+  "F": "tercerimpacto:fragmento_de_nucleo",
+  "N": "minecraft:iron_block"
+ },
+ "result": {
+  "id": "tercerimpacto:invocar_behemot",
+  "count": 1
+ }
+}

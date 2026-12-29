@@ -80,6 +80,7 @@ public class TercerImpactoClient {
             e.registerLayerDefinition(VehiculoRenderer.AVION, VehiculoRenderer::avion);
             e.registerLayerDefinition(UnidadRenderer.EGIDA, UnidadRenderer::egida);
             e.registerLayerDefinition(UnidadRenderer.CENTINELA, UnidadRenderer::centinela);
+            for (String n : JEFES) e.registerLayerDefinition(EnemigoRenderer.capa(n), () -> JefeRenderer.modelo(n));
             for (String n : ENEMIGOS) e.registerLayerDefinition(EnemigoRenderer.capa(n), () -> EnemigoRenderer.modelo(n));
         });
         modBus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(AbrirDialogoPayload.TYPE,
@@ -126,6 +127,8 @@ public class TercerImpactoClient {
         }
     }
 
+    private static final String[] JEFES = {"nefilim", "behemot", "ofanim"};
+
     private static final String[] ENEMIGOS = {"errante", "rastrero", "serafin", "octaedro", "orbe", "zancudo", "latigo", "dron"};
 
     @SuppressWarnings("unchecked")
@@ -136,6 +139,9 @@ public class TercerImpactoClient {
                     com.tercerimpacto.enemigo.Enemigos.TODOS.get(i).get();
             evento.registerEntityRenderer(tipo, c -> new EnemigoRenderer<>(c, n));
         }
+        evento.registerEntityRenderer(com.tercerimpacto.enemigo.Enemigos.NEFILIM.get(), c -> new JefeRenderer(c, "nefilim"));
+        evento.registerEntityRenderer(com.tercerimpacto.enemigo.Enemigos.BEHEMOT.get(), c -> new JefeRenderer(c, "behemot"));
+        evento.registerEntityRenderer(com.tercerimpacto.enemigo.Enemigos.OFANIM.get(), c -> new JefeRenderer(c, "ofanim"));
         evento.registerEntityRenderer(Contenido.FIGURA.get(), FiguraRenderer::new);
         evento.registerEntityRenderer(Contenido.EGIDA.get(), c -> new UnidadRenderer(c, UnidadRenderer.EGIDA, "egida"));
         evento.registerEntityRenderer(Contenido.CENTINELA.get(),

@@ -28,6 +28,9 @@ public final class Enemigos {
     public static final Supplier<EntityType<Zancudo>> ZANCUDO = tipo("zancudo", Zancudo::new, 1.4F, 3.8F);
     public static final Supplier<EntityType<Latigo>> LATIGO = tipo("latigo", Latigo::new, 1.2F, 2.4F);
     public static final Supplier<EntityType<Dron>> DRON = tipo("dron", Dron::new, 0.8F, 0.5F);
+    public static final Supplier<EntityType<Jefe>> NEFILIM = jefe("nefilim", 1.1F, 4.9F);
+    public static final Supplier<EntityType<Jefe>> BEHEMOT = jefe("behemot", 2.6F, 2.8F);
+    public static final Supplier<EntityType<Jefe>> OFANIM = jefe("ofanim", 2.6F, 2.6F);
 
     public static final DeferredItem<Item> FRAGMENTO = Contenido.ITEMS.registerSimpleItem("fragmento_de_nucleo");
     public static final DeferredItem<Item> NUCLEO = Contenido.ITEMS.registerSimpleItem("nucleo_de_angel");
@@ -46,6 +49,15 @@ public final class Enemigos {
         return t;
     }
 
+    /** Los jefes van aparte de TODOS: tienen su propio dibujo y su sello se gasta. */
+    private static Supplier<EntityType<Jefe>> jefe(String id, float ancho, float alto) {
+        Supplier<EntityType<Jefe>> t = Contenido.ENTIDADES.register(id, () -> EntityType.Builder.of(Jefe::new, MobCategory.MONSTER)
+                .sized(ancho, alto).clientTrackingRange(20)
+                .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id(id))));
+        Contenido.ITEMS.registerItem("invocar_" + id, p -> new SelloItem(p, t));
+        return t;
+    }
+
     public static void atributos(EntityAttributeCreationEvent e) {
         e.put(ERRANTE.get(), Enemigo.base(18, 0.25, 4).build());
         e.put(RASTRERO.get(), Enemigo.base(12, 0.32, 3).build());
@@ -54,6 +66,9 @@ public final class Enemigos {
         e.put(ORBE.get(), Enemigo.base(80, 0.2, 6).build());
         e.put(ZANCUDO.get(), Zancudo.atributos().build());
         e.put(LATIGO.get(), Enemigo.base(70, 0.3, 9).build());
+        e.put(NEFILIM.get(), Jefe.atributos(900, 11).build());
+        e.put(BEHEMOT.get(), Jefe.atributos(1000, 12).build());
+        e.put(OFANIM.get(), Jefe.atributos(700, 11).build());
         e.put(DRON.get(), Enemigo.base(8, 0.3, 1).build());
     }
 

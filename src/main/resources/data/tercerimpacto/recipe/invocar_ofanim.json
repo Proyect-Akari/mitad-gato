@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "FFF",
+  "FNF",
+  "FFF"
+ ],
+ "key": {
+  "F": "tercerimpacto:fragmento_de_nucleo",
+  "N": "minecraft:gold_block"
+ },
+ "result": {
+  "id": "tercerimpacto:invocar_ofanim",
+  "count": 1
+ }
+}

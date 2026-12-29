@@ -1,0 +1,279 @@
+package com.tercerimpacto.enemigo;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import com.tercerimpacto.mundo.Sitio;
+import com.tercerimpacto.progreso.Progreso;
+import com.tercerimpacto.vehiculo.Unidad;
+
+/**
+ * Jefes gigantes: caminan sobre el terreno sin romperlo, avisan cada ataque (pisotón, rayo o lluvia) y se
+ * vuelven más rápidos al perder vida.
+ */
+public class Jefe extends Enemigo {
+    public static final int PISOTON = 1, RAYO = 2, LLUVIA = 3, AVISO = 50;
+    private final ServerBossEvent barra;
+    private final List<Vec3> marcas = new ArrayList<>();
+    private Vec3 apunta = Vec3.ZERO;
+    private int ataque, reloj, espera = 80, fase = 1;
+
+    public Jefe(EntityType<? extends Monster> tipo, Level nivel) {
+        super(tipo, nivel);
+        noPhysics = true;
+        setNoGravity(true);
+        setPersistenceRequired();
+        xpReward = 500;
+        barra = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_20);
+    }
+
+    public static AttributeSupplier.Builder atributos(double vida, double escala) {
+        return base(vida, 0.2, 20).add(Attributes.SCALE, escala).add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+                .add(Attributes.FOLLOW_RANGE, 160);
+    }
+
+    private boolean flota() {
+        return getType() == Enemigos.OFANIM.get();
+    }
+
+    @Override
+    protected float campoMaximo() {
+        return getType() == Enemigos.OFANIM.get() ? 400 : getType() == Enemigos.BEHEMOT.get() ? 350 : 300;
+    }
+
+    @Override
+    protected void registerGoals() { }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distancia) {
+        return false;
+    }
+
+    private Entity presa(ServerLevel nivel) {
+        ServerPlayer cerca = null;
+        double mejor = 160 * 160;
+        for (ServerPlayer p : nivel.players()) {
+            double d = distanceToSqr(p.getX(), getY(), p.getZ());
+            if (!p.isSpectator() && p.isAlive() && d < mejor) {
+                cerca = p;
+                mejor = d;
+            }
+        }
+        return cerca == null ? null : cerca.getVehicle() instanceof Unidad u ? u : cerca;
+    }
+
+    private void mirar(Vec3 p) {
+        float giro = (float) Math.toDegrees(Math.atan2(-(p.x - getX()), p.z - getZ()));
+        float nuevo = net.minecraft.util.Mth.approachDegrees(getYRot(), giro, 3);
+        setYRot(nuevo);
+        yBodyRot = yHeadRot = nuevo;
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel nivel) {
+        barra.setProgress(getHealth() / getMaxHealth());
+        barra.setName(Component.empty().append(getDisplayName()).append(campo() > 0 ? " · Campo A.T. " + (int) campo() : " · núcleo expuesto"));
+        int ahora = getHealth() > getMaxHealth() / 2 ? 1 : getHealth() > getMaxHealth() / 4 ? 2 : 3;
+        if (ahora > fase) {
+            fase = ahora;
+            sonar(SoundEvents.WARDEN_ROAR, 8.0F, 0.5F);
+            nube(nivel, ParticleTypes.EXPLOSION_EMITTER, position().add(0, getBbHeight() / 2, 0), 8, 6);
+        }
+        Entity presa = presa(nivel);
+        int suelo = Sitio.suelo(nivel, getBlockX(), getBlockZ(), getBlockY() + 12).getY();
+        double altura = suelo + (flota() ? 6 + Math.sin(tickCount * 0.03) * 3 : 0);
+        Vec3 paso = Vec3.ZERO;
+        if (presa != null) {
+            mirar(presa.position());
+            Vec3 hacia = presa.position().subtract(position()).multiply(1, 0, 1);
+            if (ataque == 0 && hacia.length() > getBbWidth() / 2 + 10) paso = hacia.normalize().scale(0.1 + fase * 0.03);
+        }
+        setDeltaMovement(paso.x, Math.clamp((altura - getY()) * 0.15, -0.6, 0.6), paso.z);
+        if (!flota() && paso.lengthSqr() > 0 && tickCount % 16 == 0) {
+            sonar(SoundEvents.WARDEN_STEP, 8.0F, 0.5F);
+            nube(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 0.5, 0), 20, getBbWidth() / 2);
+        }
+        if (ataque == 0) {
+            if (presa != null && --espera <= 0) empezar(1 + random.nextInt(3), presa);
+        } else {
+            avanzar(nivel, presa);
+        }
+    }
+
+    private void empezar(int cual, Entity presa) {
+        ataque = cual;
+        reloj = 0;
+        apunta = presa.position();
+        marcas.clear();
+        sonar(SoundEvents.RAVAGER_ROAR, 8.0F, 0.5F);
+        if (cual == LLUVIA) {
+            for (int i = 0; i < 3 + fase * 2; i++) {
+                marcas.add(apunta.add(i == 0 ? 0 : random.nextInt(31) - 15, 0, i == 0 ? 0 : random.nextInt(31) - 15));
+            }
+        }
+    }
+
+    private Vec3 ojo() {
+        Vec3 f = Vec3.directionFromRotation(0, yBodyRot);
+        return position().add(f.scale(getBbWidth() / 2)).add(0, getBbHeight() * (flota() ? 0.5 : 0.8), 0);
+    }
+
+    private void avanzar(ServerLevel nivel, Entity presa) {
+        int duracion = AVISO + 30;
+        reloj++;
+        carga(ataque * 100 + Math.min(99, reloj));
+        if (ataque == RAYO) {
+            // Apunta mientras carga y se fija un momento antes de disparar.
+            if (reloj < AVISO - 12 && presa != null) apunta = presa.position().add(0, presa.getBbHeight() / 2, 0);
+            Vec3 desde = ojo(), hasta = apunta;
+            if (reloj < AVISO && reloj % 3 == 0) {
+                linea(nivel, ROJO, desde, hasta, 1.5);
+                nube(nivel, ParticleTypes.END_ROD, desde, 8, 2);
+            }
+            if (reloj >= AVISO && reloj < AVISO + 14 && reloj % 2 == 0) {
+                linea(nivel, ParticleTypes.END_ROD, desde, hasta, 0.8);
+                linea(nivel, ParticleTypes.FLAME, desde, hasta, 1.6);
+            }
+            if (reloj == AVISO) {
+                sonar(SoundEvents.WARDEN_SONIC_BOOM, 8.0F, 0.7F);
+                nube(nivel, ParticleTypes.EXPLOSION_EMITTER, hasta, 4, 3);
+                herir(nivel, hasta, 7, 24);
+            }
+        } else if (ataque == PISOTON) {
+            duracion = AVISO + 40;
+            double alcance = getBbWidth() / 2 + 30;
+            if (reloj < AVISO && reloj % 5 == 0) anillo(nivel, ROJO, position(), alcance);
+            if (reloj == AVISO) sonar(SoundEvents.GENERIC_EXPLODE.value(), 8.0F, 0.4F);
+            if (reloj >= AVISO) {
+                double radio = alcance * (reloj - AVISO) / 30.0;
+                if (radio <= alcance) {
+                    anillo(nivel, ParticleTypes.EXPLOSION, position(), radio);
+                    for (LivingEntity v : nivel.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(alcance, 4, alcance))) {
+                        double d = Math.sqrt(v.distanceToSqr(getX(), v.getY(), getZ()));
+                        if (v != this && !(v instanceof Enemigo) && Math.abs(d - radio) < 2 && v.onGround()) {
+                            v.hurtServer(nivel, nivel.damageSources().mobAttack(this), 16);
+                        }
+                    }
+                }
+            }
+        } else {
+            if (reloj < AVISO && reloj % 5 == 0) marcas.forEach(m -> anillo(nivel, AMBAR, m, 4));
+            if (reloj > AVISO - 16 && reloj < AVISO) marcas.forEach(m -> linea(nivel, ParticleTypes.FLAME,
+                    m.add(0, (AVISO - reloj) * 2.5, 0), m.add(0, (AVISO - reloj) * 2.5 + 3, 0), 0.5));
+            if (reloj == AVISO) {
+                sonar(SoundEvents.GENERIC_EXPLODE.value(), 8.0F, 0.8F);
+                marcas.forEach(m -> {
+                    nube(nivel, ParticleTypes.EXPLOSION_EMITTER, m, 1, 0);
+                    herir(nivel, m, 4.5, 18);
+                });
+            }
+        }
+        if (reloj >= duracion) {
+            ataque = 0;
+            carga(0);
+            espera = 100 - fase * 20;
+        }
+    }
+
+    private void herir(ServerLevel nivel, Vec3 donde, double radio, float dano) {
+        for (LivingEntity v : nivel.getEntitiesOfClass(LivingEntity.class, new AABB(donde, donde).inflate(radio))) {
+            if (v != this && !(v instanceof Enemigo)) v.hurtServer(nivel, nivel.damageSources().mobAttack(this), dano);
+        }
+    }
+
+    private static <T extends ParticleOptions> void nube(ServerLevel nivel, T tipo, Vec3 p, int n, double abre) {
+        nivel.sendParticles(tipo, true, true, p.x, p.y, p.z, n, abre, abre / 3, abre, 0.0);
+    }
+
+    private static void linea(ServerLevel nivel, ParticleOptions tipo, Vec3 a, Vec3 b, double cada) {
+        Vec3 d = b.subtract(a);
+        int n = (int) (d.length() / cada);
+        for (int i = 0; i <= n; i++) nube(nivel, tipo, a.add(d.scale((double) i / Math.max(1, n))), 1, 0);
+    }
+
+    private static void anillo(ServerLevel nivel, ParticleOptions tipo, Vec3 c, double radio) {
+        int n = (int) Math.clamp(radio * 3, 12, 90);
+        for (int i = 0; i < n; i++) {
+            double a = i * Math.PI * 2 / n;
+            nube(nivel, tipo, c.add(Math.cos(a) * radio, 0.3, Math.sin(a) * radio), 1, 0);
+        }
+    }
+
+    /** Para la prueba automática: recorre los tres ataques de golpe. */
+    public void probar(ServerLevel nivel, Entity blanco) {
+        for (int a = PISOTON; a <= LLUVIA; a++) {
+            empezar(a, blanco);
+            while (ataque != 0) avanzar(nivel, blanco);
+        }
+    }
+
+    @Override
+    protected void tickDeath() {
+        deathTime++;
+        if (!(level() instanceof ServerLevel nivel)) return;
+        if (deathTime % 6 == 0) {
+            nube(nivel, ParticleTypes.EXPLOSION_EMITTER, position().add(0, random.nextDouble() * getBbHeight(), 0), 2, getBbWidth() / 2);
+            sonar(SoundEvents.GENERIC_EXPLODE.value(), 6.0F, 0.6F);
+        }
+        setPos(getX(), getY() - 0.15, getZ());
+        if (deathTime >= 100) {
+            // La cruz de luz.
+            Vec3 c = position().add(0, 20, 0);
+            linea(nivel, ParticleTypes.END_ROD, c.add(0, -15, 0), c.add(0, 40, 0), 0.7);
+            linea(nivel, ParticleTypes.END_ROD, c.add(-20, 20, 0), c.add(20, 20, 0), 0.7);
+            sonar(SoundEvents.BEACON_DEACTIVATE, 8.0F, 0.5F);
+            remove(Entity.RemovalReason.KILLED);
+        }
+    }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource fuente) {
+        super.die(fuente);
+        if (level() instanceof ServerLevel nivel) {
+            for (ServerPlayer p : nivel.players()) {
+                if (p.distanceToSqr(this) < 200 * 200) Progreso.premiar(p, 500, 300);
+            }
+        }
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer j) {
+        super.startSeenByPlayer(j);
+        barra.addPlayer(j);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer j) {
+        super.stopSeenByPlayer(j);
+        barra.removePlayer(j);
+    }
+
+    @Override
+    protected ItemStack botin() {
+        return new ItemStack(Enemigos.NUCLEO.get(), 3);
+    }
+}

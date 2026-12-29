@@ -100,6 +100,10 @@ public abstract class Enemigo extends Monster {
                     && com.tercerimpacto.progreso.Progreso.ver(p, "disruptor") > com.tercerimpacto.progreso.Progreso.segundos(p)) {
                 alCampo *= 3;
             }
+            if (fuente.getEntity() instanceof com.tercerimpacto.vehiculo.Unidad) {
+                alCampo = cantidad * 3;
+                alCuerpo = cantidad * 0.4F;
+            }
             campo = Math.max(0, campo - alCampo);
             destellar();
             if (campo <= 0) {

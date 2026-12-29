@@ -249,5 +249,11 @@
  "entity.tercerimpacto.centinela": "Centinela",
  "key.tercerimpacto.unidad_arma": "Unidad: atacar",
  "key.tercerimpacto.unidad_escudo": "Unidad: campo A.T.",
- "key.tercerimpacto.unidad_cambiar": "Unidad: cambiar arma"
+ "key.tercerimpacto.unidad_cambiar": "Unidad: cambiar arma",
+ "entity.tercerimpacto.nefilim": "Nefilim",
+ "item.tercerimpacto.invocar_nefilim": "Sello de Nefilim",
+ "entity.tercerimpacto.behemot": "Behemot",
+ "item.tercerimpacto.invocar_behemot": "Sello de Behemot",
+ "entity.tercerimpacto.ofanim": "Ofanim",
+ "item.tercerimpacto.invocar_ofanim": "Sello de Ofanim"
 }
