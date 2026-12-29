@@ -464,7 +464,7 @@ final class Prueba {
             var m = tipos.get(i).create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             m.setNoAi(true);
             float giro = i == 0 ? 140 : i == 1 ? 180 : 190;
-            m.snapTo(j.getX() - (i - 1) * 48, i == 2 ? 246 : 232, j.getZ() + 90, giro, 0);
+            m.snapTo(j.getX() - (i - 1) * 34, i == 2 ? 250 : 238, j.getZ() + (i == 1 ? 80 : 68), giro, 0);
             m.yRotO = m.yBodyRotO = m.yHeadRotO = m.yBodyRot = m.yHeadRot = giro;
             nivel.addFreshEntity(m);
         }
