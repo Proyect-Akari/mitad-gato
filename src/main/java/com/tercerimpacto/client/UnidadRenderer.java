@@ -20,18 +20,45 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
     public static final ModelLayerLocation EGIDA = new ModelLayerLocation(TercerImpacto.id("egida"), "main");
     public static final ModelLayerLocation CENTINELA = new ModelLayerLocation(TercerImpacto.id("centinela"), "main");
 
-    public static class Estado extends HumanoidRenderState { }
+    public static class Estado extends HumanoidRenderState {
+        int arma;
+        float retroceso;
+    }
+
+    /** Sostiene el arma al frente, muestra la que corresponde y marca el retroceso. */
+    static class Modelo extends HumanoidModel<Estado> {
+        Modelo(net.minecraft.client.model.geom.ModelPart raiz) {
+            super(raiz);
+        }
+
+        @Override
+        public void setupAnim(Estado estado) {
+            super.setupAnim(estado);
+            if (rightArm.hasChild("hoja")) {
+                rightArm.getChild("hoja").visible = estado.arma == 0;
+                rightArm.getChild("lanza").visible = estado.arma == 1;
+            }
+            rightArm.xRot = rightArm.xRot * 0.3F - 0.25F - estado.retroceso * 0.35F;
+        }
+    }
 
     private final Identifier textura;
 
     public UnidadRenderer(EntityRendererProvider.Context contexto, ModelLayerLocation capa, String nombre) {
-        super(contexto, new HumanoidModel<>(contexto.bakeLayer(capa)), 0.5F);
+        super(contexto, new Modelo(contexto.bakeLayer(capa)), 0.5F);
         textura = TercerImpacto.id("textures/entity/unidad_" + nombre + ".png");
     }
 
     @Override
     public Estado createRenderState() {
         return new Estado();
+    }
+
+    @Override
+    public void extractRenderState(Unidad u, Estado estado, float parcial) {
+        super.extractRenderState(u, estado, parcial);
+        estado.arma = u.empunada();
+        estado.retroceso = u.cual() == 1 ? Math.max(0, (u.esperaArma() - 58) / 12.0F) : 0;
     }
 
     @Override
@@ -154,6 +181,33 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         filo(brazoI, 2, 2.4F, 7, 0, 0.8F, 4.2F, 4.2F, 0.785F, 0, 0);
         filo(brazoI, 2, 2.4F, 16, 0, 0.8F, 4.2F, 4.2F, 0.785F, 0, 0);
         placa(brazoI, 3, 2.9F, 10, -1, 0.3F, 3, 2);
+        PartDefinition brazoD = e[2];
+        // Hoja táctica.
+        PartDefinition hoja = parte(brazoD, "hoja", 0, 18);
+        placa(hoja, 1, -0.6F, -0.7F, -2, 1.2F, 1.4F, 5);          // mango
+        placa(hoja, 2, -0.9F, -1, 3, 1.8F, 2, 1.4F);              // pomo
+        placa(hoja, 1, -0.8F, -3, -3.4F, 1.6F, 6, 1.4F);          // guarda
+        placa(hoja, 2, -1, -1.4F, -4, 2, 2.8F, 1);
+        placa(hoja, 2, -0.3F, -1.7F, -18, 0.6F, 3.4F, 14);        // filo
+        placa(hoja, 3, -0.4F, -0.35F, -15, 0.8F, 0.7F, 11);       // canal encendido
+        placa(hoja, 2, -0.3F, -1.2F, -21, 0.6F, 2.4F, 3);
+        placa(hoja, 2, -0.3F, -0.6F, -23.5F, 0.6F, 1.2F, 2.5F);   // punta
+        // Lanza corta.
+        PartDefinition lanza = parte(brazoD, "lanza", 0, 18);
+        placa(lanza, 1, -0.6F, -0.6F, -3, 1.2F, 1.2F, 12);        // asta
+        for (int i = 0; i < 4; i++) placa(lanza, 2, -0.75F, -0.75F, 2 + i * 1.6F, 1.5F, 1.5F, 0.5F);
+        placa(lanza, 2, -1, -1, 9, 2, 2, 1.6F);                   // contera
+        placa(lanza, 1, -1.1F, -1.8F, -9, 2.2F, 3.4F, 6);         // cuerpo
+        placa(lanza, 1, -0.4F, 3.2F, -7, 0.8F, 0.8F, 10);         // guardamano
+        placa(lanza, 1, -0.4F, 1.6F, -7, 0.8F, 1.6F, 0.8F);
+        placa(lanza, 1, -0.4F, 0.6F, 2.5F, 0.8F, 3, 0.8F);
+        placa(lanza, 1, -0.4F, -3.2F, -8, 0.8F, 1.4F, 5);         // asa superior
+        placa(lanza, 3, -1.2F, -0.8F, -7.5F, 0.3F, 1, 2);
+        placa(lanza, 2, -1.3F, -1.3F, -14, 2.6F, 2.6F, 5);        // cono
+        placa(lanza, 2, -0.95F, -0.95F, -18, 1.9F, 1.9F, 4);
+        placa(lanza, 3, -0.8F, -0.8F, -19, 1.6F, 1.6F, 1);
+        placa(lanza, 2, -0.6F, -0.6F, -23, 1.2F, 1.2F, 4);
+        placa(lanza, 2, -0.25F, -0.25F, -27, 0.5F, 0.5F, 4);      // punta
         return LayerDefinition.create(malla, 128, 192);
     }
 
@@ -170,10 +224,25 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         placa(torso, 1, -2.5F, 1, 2.5F, 5, 7, 2.5F);             // mochila
         filo(torso, 0, 0, 3, 5.4F, 4, 4, 0.5F, 0, 0, 0.785F);    // disco de sensores
         filo(torso, 2, 0, 14, 3, 5, 9, 0.6F, 0.35F, 0, 0);       // faldón trasero
-        placa(brazoD, 1, -3, 9, -2, 2, 7, 3);                    // cañón largo
-        placa(brazoD, 1, -2.6F, 16, -1.2F, 1.2F, 11, 1.2F);
-        placa(brazoD, 2, -3.2F, 10, -1.5F, 0.6F, 5, 2);
-        placa(brazoD, 3, -2.8F, 26.5F, -1.4F, 1.6F, 0.8F, 1.6F);
+        // Rifle de precisión largo, apuntando al frente (-z) desde la mano.
+        PartDefinition rifle = parte(brazoD, "rifle", 0, 18);
+        placa(rifle, 1, -0.9F, -1.6F, -8, 1.8F, 2.6F, 11);        // cajón de mecanismos
+        placa(rifle, 1, -0.7F, -1.1F, -17, 1.4F, 1.6F, 9);        // guardamanos
+        for (int i = 0; i < 5; i++) placa(rifle, 0, -0.85F, -0.7F, -16 + i * 1.6F, 1.7F, 0.6F, 0.8F);  // ranuras
+        placa(rifle, 1, -0.35F, -0.7F, -29, 0.7F, 0.7F, 12);      // cañón
+        placa(rifle, 2, -0.7F, -1, -31.5F, 1.4F, 1.3F, 2.6F);     // freno de boca
+        placa(rifle, 1, -0.25F, -2.4F, -6, 0.5F, 0.8F, 0.8F);     // soportes de la mira
+        placa(rifle, 1, -0.25F, -2.4F, -1, 0.5F, 0.8F, 0.8F);
+        placa(rifle, 1, -0.7F, -3.6F, -7, 1.4F, 1.3F, 8);         // mira
+        placa(rifle, 2, -0.9F, -3.8F, -8.6F, 1.8F, 1.7F, 1.8F);
+        placa(rifle, 3, -0.5F, -3.4F, -8.8F, 1, 0.9F, 0.3F);      // lente
+        placa(rifle, 2, -0.4F, -4.3F, -3.5F, 0.8F, 0.8F, 0.8F);   // torreta
+        placa(rifle, 1, -0.6F, 1, -5, 1.2F, 3.4F, 2);             // cargador
+        filo(rifle, 1, 0, 2.2F, 0.5F, 0.9F, 3.4F, 1.3F, 0.3F, 0, 0);     // empuñadura
+        placa(rifle, 1, -0.6F, -1.2F, 3, 1.2F, 1, 7);             // culata calada
+        placa(rifle, 1, -0.6F, 1.6F, 5, 1.2F, 0.8F, 5);
+        placa(rifle, 0, -0.8F, -1.6F, 9.5F, 1.6F, 4.6F, 1.2F);    // cantonera
+        for (int lado : new int[] {-1, 1}) filo(rifle, 2, lado * 1.3F, 3, -15, 0.35F, 6, 0.35F, 0.25F, 0, -lado * 0.3F); // bípode
         return LayerDefinition.create(malla, 128, 192);
     }
 }

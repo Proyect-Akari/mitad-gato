@@ -44,10 +44,11 @@ public final class CabinaHud {
         int s = u.energia() / 20;
         barra(g, mc, x, y + 58, "Energía " + s / 60 + ":" + String.format("%02d", s % 60), u.energia(), Unidad.AUTONOMIA,
                 s < 60 ? Paleta.CARMESI_CLARO : Paleta.AMBAR);
-        String arma = (u.cual() == 0 ? "Golpe" : "Disparo") + " [" + tecla(TercerImpactoClient.ARMA) + "] "
+        String arma = (u.cual() == 1 ? "Rifle" : u.empunada() == 0 ? "Hoja" : "Lanza") + " [" + tecla(TercerImpactoClient.ARMA) + "] "
                 + (u.esperaArma() == 0 ? "§alisto" : "§7" + (u.esperaArma() / 20 + 1) + "s");
-        String barrera = "Barrera [" + tecla(TercerImpactoClient.ESCUDO) + "] "
+        String barrera = (u.barreraActiva() > 0 ? "§6" : "") + "Campo A.T. [" + tecla(TercerImpactoClient.ESCUDO) + "] "
                 + (u.esperaEscudo() == 0 ? "§alista" : "§7" + (u.esperaEscudo() / 20 + 1) + "s");
+        if (u.cual() == 0) g.drawString(mc.font, "Cambiar arma [" + tecla(TercerImpactoClient.CAMBIAR) + "]", 12, h - 56, Paleta.HUESO);
         g.drawString(mc.font, arma, 12, h - 44, Paleta.HUESO);
         g.drawString(mc.font, barrera, 12, h - 32, Paleta.HUESO);
         g.drawString(mc.font, "Agacharse: salir", 12, h - 20, Paleta.ACERO);

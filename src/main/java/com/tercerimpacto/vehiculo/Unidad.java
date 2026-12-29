@@ -41,6 +41,9 @@ public class Unidad extends PathfinderMob {
     private static final EntityDataAccessor<Integer> INTEGRIDAD = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ARMA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ESCUDO = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BARRERA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> EMPUNADA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final int DURA = 160;
     private long puesto;
 
     public Unidad(EntityType<? extends PathfinderMob> tipo, Level nivel) {
@@ -62,7 +65,8 @@ public class Unidad extends PathfinderMob {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
-        b.define(SINCRO, 0).define(ENERGIA, AUTONOMIA).define(INTEGRIDAD, 100).define(ARMA, 0).define(ESCUDO, 0);
+        b.define(SINCRO, 0).define(ENERGIA, AUTONOMIA).define(INTEGRIDAD, 100).define(ARMA, 0).define(ESCUDO, 0)
+                .define(BARRERA, 0).define(EMPUNADA, 0);
     }
 
     public int cual() {
@@ -74,6 +78,15 @@ public class Unidad extends PathfinderMob {
     public int integridad() { return entityData.get(INTEGRIDAD); }
     public int esperaArma() { return entityData.get(ARMA); }
     public int esperaEscudo() { return entityData.get(ESCUDO); }
+    public int barreraActiva() { return entityData.get(BARRERA); }
+    /** Égida: 0 hoja, 1 lanza. El Centinela siempre lleva el rifle. */
+    public int empunada() { return entityData.get(EMPUNADA); }
+
+    public void cambiarArma() {
+        if (cual() != 0 || esperaArma() > 0) return;
+        entityData.set(EMPUNADA, 1 - empunada());
+        level().playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 3.0F, 0.6F);
+    }
 
     public void puesto(BlockPos p) {
         puesto = p.asLong();
@@ -138,6 +151,10 @@ public class Unidad extends PathfinderMob {
         if (!(level() instanceof ServerLevel nivel)) return;
         if (esperaArma() > 0) entityData.set(ARMA, esperaArma() - 1);
         if (esperaEscudo() > 0) entityData.set(ESCUDO, esperaEscudo() - 1);
+        if (barreraActiva() > 0) {
+            entityData.set(BARRERA, barreraActiva() - 1);
+            dibujarBarrera(nivel, DURA - barreraActiva());
+        }
         BlockPos casa = BlockPos.of(puesto);
         if (getFirstPassenger() instanceof ServerPlayer) {
             // Cerca del puesto va enchufada al cable umbilical; lejos tira de la batería interna.
@@ -161,51 +178,142 @@ public class Unidad extends PathfinderMob {
         return base * (0.5F + sincro() / 100.0F);
     }
 
-    /** Ataque: la Égida barre lo que tiene delante; el Centinela dispara a lo lejos. */
+    /** Ataque según el arma: tajo en abanico, estocada larga o disparo. */
     public void atacar(ServerPlayer j) {
         if (energia() <= 0 || esperaArma() > 0 || !(level() instanceof ServerLevel nivel)) return;
         swing(InteractionHand.MAIN_HAND, true);
-        if (cual() == 0) {
+        Vec3 frente = Vec3.directionFromRotation(0, j.getYRot());
+        Vec3 lado = new Vec3(-frente.z, 0, frente.x);
+        if (cual() == 1) {
+            disparar(nivel, j);
+        } else if (empunada() == 0) {
             entityData.set(ARMA, 25);
-            Vec3 frente = Vec3.directionFromRotation(0, j.getYRot());
             for (Entity e : nivel.getEntities(this, getBoundingBox().inflate(14, 4, 14), this::blanco)) {
                 if (e.position().subtract(position()).multiply(1, 0, 1).normalize().dot(frente) > 0.2) {
                     e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(30));
                 }
             }
-            nivel.playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.5F, 0.6F);
-            Vec3 golpe = position().add(frente.scale(11));
-            nivel.sendParticles(ParticleTypes.EXPLOSION, golpe.x, golpe.y + 4, golpe.z, 8, 3, 2, 3, 0);
-        } else {
-            entityData.set(ARMA, 70);
-            Vec3 ojo = j.getEyePosition(), mira = j.getLookAngle();
-            for (int d = 4; d < 96; d += 2) {
-                Vec3 p = ojo.add(mira.scale(d));
-                nivel.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-                var cerca = nivel.getEntities(this, new net.minecraft.world.phys.AABB(p, p).inflate(2), this::blanco);
-                if (!cerca.isEmpty()) {
-                    cerca.getFirst().hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(70));
-                    nivel.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 6, 1, 1, 1, 0);
-                    break;
-                }
-                if (nivel.getBlockState(BlockPos.containing(p)).blocksMotion()) break;
+            for (double a = -1.3; a <= 1.3; a += 0.13) {
+                Vec3 p = position().add(frente.scale(Math.cos(a) * 14)).add(lado.scale(Math.sin(a) * 14));
+                chispa(nivel, ParticleTypes.SWEEP_ATTACK, p.add(0, 12 + a * 3, 0), 1, 0);
             }
-            nivel.playSound(null, blockPosition(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 2.0F, 0.7F);
+            nivel.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 3.0F, 0.5F);
+        } else {
+            entityData.set(ARMA, 45);
+            var tocados = new java.util.HashSet<Entity>();
+            for (int d = 6; d <= 32; d += 2) {
+                Vec3 p = position().add(frente.scale(d)).add(0, 4, 0);
+                tocados.addAll(nivel.getEntities(this, new net.minecraft.world.phys.AABB(p, p).inflate(3, 6, 3), this::blanco));
+                chispa(nivel, ParticleTypes.CRIT, p.add(0, 8, 0), 6, 0.4);
+            }
+            tocados.forEach(e -> e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(50)));
+            nivel.playSound(null, blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 3.0F, 0.6F);
         }
     }
 
-    /** Barrera: unos segundos casi sin daño. */
+    private void disparar(ServerLevel nivel, ServerPlayer j) {
+        entityData.set(ARMA, 70);
+        Vec3 ojo = j.getEyePosition(), mira = j.getLookAngle();
+        chispa(nivel, ParticleTypes.EXPLOSION, ojo.add(mira.scale(12)), 3, 0.6);
+        chispa(nivel, ParticleTypes.LARGE_SMOKE, ojo.add(mira.scale(12)), 30, 1.2);
+        for (double d = 12; d < 128; d += 1) {
+            Vec3 p = ojo.add(mira.scale(d));
+            chispa(nivel, ParticleTypes.END_ROD, p, 1, 0);
+            if ((int) d % 8 == 0) chispa(nivel, ParticleTypes.FIREWORK, p, 6, 0.3);
+            var cerca = nivel.getEntities(this, new net.minecraft.world.phys.AABB(p, p).inflate(2), this::blanco);
+            if (!cerca.isEmpty()) {
+                cerca.getFirst().hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(70));
+                chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, p, 1, 0);
+                break;
+            }
+            if (nivel.getBlockState(BlockPos.containing(p)).blocksMotion()) {
+                chispa(nivel, ParticleTypes.EXPLOSION, p, 5, 1);
+                break;
+            }
+        }
+        nivel.playSound(null, blockPosition(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 4.0F, 0.5F);
+    }
+
+    private static <T extends net.minecraft.core.particles.ParticleOptions> void chispa(ServerLevel nivel, T tipo, Vec3 p,
+            int cuantas, double abre) {
+        nivel.sendParticles(tipo, true, true, p.x, p.y, p.z, cuantas, abre, abre, abre, 0.0);
+    }
+
+    // ===== Campo A.T. =====
+
+    /** Despliega el campo delante de la unidad. */
+    public void desplegar() {
+        entityData.set(BARRERA, DURA);
+        level().playSound(null, blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 4.0F, 1.6F);
+        level().playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 4.0F, 0.5F);
+    }
+
     public void barrera(ServerPlayer j) {
-        if (energia() <= 0 || esperaEscudo() > 0 || !(level() instanceof ServerLevel nivel)) return;
+        if (energia() <= 0 || esperaEscudo() > 0 || !(level() instanceof ServerLevel)) return;
         entityData.set(ESCUDO, 20 * 30);
         entityData.set(ENERGIA, Math.max(0, energia() - 20 * 20));
-        addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 8, 3));
-        nivel.playSound(null, blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 2.0F, 1.4F);
-        nivel.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 10, getZ(), 120, 5, 8, 5, 0.02);
+        desplegar();
+    }
+
+    private Vec3 frenteCuerpo() {
+        return Vec3.directionFromRotation(0, yBodyRot);
+    }
+
+    /** Un punto del plano del campo: x a lo ancho, y a lo alto, hondo hacia adelante. */
+    private Vec3 enCampo(double x, double y, double hondo) {
+        Vec3 f = frenteCuerpo();
+        return position().add(f.scale(13 + hondo)).add(-f.z * x, 18 + y, f.x * x);
+    }
+
+    private void octagono(ServerLevel nivel, double radio, double giro, int color, float grosor, double cx, double cy) {
+        var polvo = new net.minecraft.core.particles.DustParticleOptions(color, grosor);
+        for (int l = 0; l < 8; l++) {
+            double a = giro + l * Math.PI / 4, b = a + Math.PI / 4;
+            int pasos = Math.max(2, (int) (radio * 0.9));
+            for (int i = 0; i < pasos; i++) {
+                double t = (double) i / pasos;
+                chispa(nivel, polvo, enCampo(cx + radio * (Math.cos(a) * (1 - t) + Math.cos(b) * t),
+                        cy + radio * (Math.sin(a) * (1 - t) + Math.sin(b) * t), 0), 1, 0);
+            }
+        }
+    }
+
+    /** Aparece anillo por anillo, late girando y al final se rompe. */
+    private void dibujarBarrera(ServerLevel nivel, int t) {
+        if (t % 3 != 0) return;
+        if (t >= DURA - 3) {
+            for (int i = 0; i < 90; i++) {
+                double a = i * Math.PI / 45, r = 4 + random.nextDouble() * 12;
+                chispa(nivel, ParticleTypes.END_ROD, enCampo(Math.cos(a) * r, Math.sin(a) * r, random.nextDouble() * 3), 1, 0.3);
+            }
+            nivel.playSound(null, blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 3.0F, 0.6F);
+            return;
+        }
+        int[] colores = {0xFFF2C0, 0xFFC24A, 0xFF8A1E, 0xE8551A};
+        double latido = Math.sin(t * 0.25) * 0.5;
+        for (int anillo = 0; anillo < 4; anillo++) {
+            double crece = Math.clamp((t - anillo * 5) / 12.0, 0, 1);
+            if (crece <= 0) continue;
+            double radio = (3.5 + anillo * 3.6) * crece + latido;
+            octagono(nivel, radio, Math.PI / 8 + (anillo % 2 == 0 ? 1 : -1) * t * 0.006, colores[anillo], anillo == 3 ? 3.0F : 2.0F, 0, 0);
+        }
+        // Una onda recorre el campo de adentro hacia afuera.
+        if (t > 30) octagono(nivel, (t % 30) * 0.5 + 1, Math.PI / 8, 0xFFFFFF, 1.2F, 0, 0);
+    }
+
+    /** ¿El campo frena este golpe? Solo cubre el frente. */
+    private boolean frena(Entity origen) {
+        if (barreraActiva() <= 0 || origen == null || !(level() instanceof ServerLevel nivel)) return false;
+        Vec3 hacia = origen.position().subtract(position()).multiply(1, 0, 1).normalize();
+        if (hacia.dot(frenteCuerpo()) < 0.2) return false;
+        double x = random.nextDouble() * 10 - 5, y = random.nextDouble() * 10 - 5;
+        for (double r = 1; r <= 4; r += 1.5) octagono(nivel, r, Math.PI / 8, 0xFFFFFF, 2.5F, x, y);
+        chispa(nivel, ParticleTypes.ELECTRIC_SPARK, enCampo(x, y, 0.5), 40, 1.5);
+        nivel.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 4.0F, 0.5F);
+        return true;
     }
 
     private void golpeada(ServerPlayer piloto, float cantidad) {
-        if (hasEffect(MobEffects.RESISTANCE)) cantidad *= 0.2F;
         int resta = Math.max(1, Math.round(cantidad / 2));
         entityData.set(INTEGRIDAD, Math.max(0, integridad() - resta));
         Unidades.anotar(piloto, cual(), 100 - integridad());
@@ -221,7 +329,7 @@ public class Unidad extends PathfinderMob {
         if (fuente.getEntity() != this && getFirstPassenger() instanceof ServerPlayer j && fuente.getEntity() != j
                 && invulnerableTime == 0) {
             invulnerableTime = 20;
-            golpeada(j, cantidad);
+            if (!frena(fuente.getEntity())) golpeada(j, cantidad);
             return true;
         }
         return false;
@@ -233,7 +341,7 @@ public class Unidad extends PathfinderMob {
             e.setCanceled(true);
             if (e.getSource().getEntity() != null && u.invulnerableTime == 0) {
                 u.invulnerableTime = 20;
-                u.golpeada(j, e.getAmount());
+                if (!u.frena(e.getSource().getEntity())) u.golpeada(j, e.getAmount());
             }
         }
     }

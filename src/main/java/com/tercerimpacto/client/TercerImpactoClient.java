@@ -52,6 +52,9 @@ public class TercerImpactoClient {
     static final KeyMapping ESCUDO = new KeyMapping(
             "key.tercerimpacto.unidad_escudo", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORIA);
 
+    static final KeyMapping CAMBIAR = new KeyMapping(
+            "key.tercerimpacto.unidad_cambiar", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORIA);
+
     public TercerImpactoClient(IEventBus modBus) {
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(TercerImpacto.id("cabina"), CabinaHud::dibujar));
@@ -98,6 +101,7 @@ public class TercerImpactoClient {
         evento.register(DIARIO);
         evento.register(ARMA);
         evento.register(ESCUDO);
+        evento.register(CAMBIAR);
     }
 
     private static void tick(ClientTickEvent.Post evento) {
@@ -109,6 +113,9 @@ public class TercerImpactoClient {
         CabinaHud.camara();
         while (ARMA.consumeClick()) {
             if (enJuego) ClientPacketDistributor.sendToServer(new com.tercerimpacto.progreso.OrdenTerminalPayload("unidad", "atacar", 0));
+        }
+        while (CAMBIAR.consumeClick()) {
+            if (enJuego) ClientPacketDistributor.sendToServer(new com.tercerimpacto.progreso.OrdenTerminalPayload("unidad", "cambiar", 0));
         }
         while (ESCUDO.consumeClick()) {
             if (enJuego) ClientPacketDistributor.sendToServer(new com.tercerimpacto.progreso.OrdenTerminalPayload("unidad", "barrera", 0));

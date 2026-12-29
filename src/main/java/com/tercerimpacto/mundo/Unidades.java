@@ -198,6 +198,7 @@ public final class Unidades {
         if (!(j.getVehicle() instanceof Unidad u)) return;
         if (accion.equals("atacar")) u.atacar(j);
         else if (accion.equals("barrera")) u.barrera(j);
+        else if (accion.equals("cambiar")) u.cambiarArma();
     }
 
     public static void reparar(ServerPlayer j) {

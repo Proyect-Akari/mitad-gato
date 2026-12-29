@@ -248,5 +248,6 @@
  "entity.tercerimpacto.egida": "Égida",
  "entity.tercerimpacto.centinela": "Centinela",
  "key.tercerimpacto.unidad_arma": "Unidad: atacar",
- "key.tercerimpacto.unidad_escudo": "Unidad: barrera"
+ "key.tercerimpacto.unidad_escudo": "Unidad: campo A.T.",
+ "key.tercerimpacto.unidad_cambiar": "Unidad: cambiar arma"
 }
