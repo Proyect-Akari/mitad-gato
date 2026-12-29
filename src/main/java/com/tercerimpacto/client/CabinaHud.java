@@ -104,8 +104,16 @@ public final class CabinaHud {
         g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
+    private static int visto = -1;
+
     static void dibujar(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
+        if (System.getenv("TI_PRUEBA") != null && mc.player != null && mc.player.getVehicle() instanceof Unidad v && v.tickCount / 40 != visto) {
+            visto = v.tickCount / 40;
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO cabina vista={} pantalla={} oculto={} y={} ojo={}", mc.options.getCameraType(),
+                    mc.screen == null ? "nada" : mc.screen.getClass().getSimpleName(), mc.options.hideGui, (int) v.getY(),
+                    (int) mc.player.getEyeY());
+        }
         if (mc.player == null || mc.options.hideGui || mc.screen != null
                 || !(mc.player.getVehicle() instanceof Unidad u)) return;
         int w = g.guiWidth(), h = g.guiHeight(), cx = w / 2, cy = h / 2;

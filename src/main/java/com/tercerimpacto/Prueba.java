@@ -387,6 +387,7 @@ final class Prueba {
     private static void recorrido(ServerPlayer j, int t) {
         int parada = Math.min(t / ESPERA, PARADAS.length - 1);
         int fin = (PARADAS.length + 2) * ESPERA;
+        if (t == fin + 200) LOG.info("CABINA QUIETA");
         if (t == fin + 290) LOG.info("CABINA LISTA");
         if (t == fin + 20 || t == fin + 230 || t == fin + 320 || t == fin + 420) modelos(j, t - fin);
         if (t >= fin) return;
@@ -454,7 +455,9 @@ final class Prueba {
         if (t == 20) {
             nivel.setDayTime(6000);
             var centro = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
-            BlockPos b = com.tercerimpacto.mundo.Sitio.suelo(nivel, centro.getX() + 130, centro.getZ(), centro.getY() + 30);
+            int bx = centro.getX() + 130, bz = centro.getZ();
+            nivel.getChunk(bx >> 4, bz >> 4);
+            BlockPos b = new BlockPos(bx, nivel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1, bz);
             j.setGameMode(GameType.CREATIVE);
             j.teleportTo(nivel, b.getX(), b.getY() + 1, b.getZ(), java.util.Set.of(), -90, 16, true);
             var u = com.tercerimpacto.Contenido.CENTINELA.get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
@@ -468,7 +471,7 @@ final class Prueba {
             var u = j.getVehicle();
             j.stopRiding();
             j.setGameMode(GameType.SPECTATOR);
-            if (u != null) j.teleportTo(nivel, u.getX() + 20, u.getY() + 45, u.getZ() + 70, java.util.Set.of(), 160, 22, true);
+            if (u != null) j.teleportTo(nivel, u.getX() + 30, u.getY() + 48, u.getZ() + 62, java.util.Set.of(), 160, 27, true);
         } else {
             LOG.info("MODELOS LISTOS");
         }
