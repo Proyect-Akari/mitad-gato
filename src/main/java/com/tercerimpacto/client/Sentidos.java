@@ -26,7 +26,10 @@ public final class Sentidos {
         int alto = g.guiHeight();
 
         oscurecer(g, ancho, alto, Efectos.crisis());
-        medidor(g, mc, yo.getData(Datos.CORDURA), alto);
+        // En la cabina el medidor solo aparece si la cordura preocupa, y arriba del panel de armamento.
+        int cordura = yo.getData(Datos.CORDURA);
+        boolean cabina = yo.getVehicle() instanceof com.tercerimpacto.vehiculo.Unidad;
+        if (!cabina || cordura < 60) medidor(g, mc, cordura, cabina ? alto - 78 : alto);
 
         if (!yo.getData(Datos.ES_GATO)) return;
         for (Mob mob : mc.level.getEntitiesOfClass(Mob.class, yo.getBoundingBox().inflate(24),
