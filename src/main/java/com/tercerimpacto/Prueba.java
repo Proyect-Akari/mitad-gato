@@ -408,7 +408,7 @@ final class Prueba {
         if (t == fin + 1) {
             var nivelLejos = (ServerLevel) j.level();
             var centro = com.tercerimpacto.mundo.Sitio.centro(nivelLejos).orElseThrow();
-            int bx = centro.getX() + 700, bz = centro.getZ() + 900, by = 151;
+            int bx = centro.getX() + 700, bz = centro.getZ() + 900, by = 245;
             // Una pista plana en el aire: sin nave ni lomas que estorben las fotos.
             for (int x = -60; x < 260; x++) for (int z = -20; z <= 20; z++) {
                 nivelLejos.setBlock(new BlockPos(bx + x, by - 1, bz + z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);

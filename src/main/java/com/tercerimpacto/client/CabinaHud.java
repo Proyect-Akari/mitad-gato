@@ -57,8 +57,8 @@ public final class CabinaHud {
             mc.options.hideGui = false;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         }
-        int[] cuando = {115, 127, 138, 153};
-        boolean foto = fotos < 4 && t >= cuando[fotos] && t < 200;
+        int[] cuando = {115, 127, 138};
+        boolean foto = (fotos < 3 && t >= cuando[fotos] && t < 200) || (fotos == 3 && u.vuelo >= 30);
         boolean golpe = fotos >= 4 && fotos < 5 && u.accion() == Unidad.REMATE && u.pasoVista() >= 4;
         if (foto || golpe) {
             fotos++;
