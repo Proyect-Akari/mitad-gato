@@ -47,6 +47,11 @@ public final class CabinaHud {
         } else if (PRUEBA && u.tickCount == 180) {
             mc.options.keyUp.setDown(false);
         }
+        if (PRUEBA && u.tickCount % 20 == 0) {
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO mando tick={} zza={} impulso={} lanza={} paso={} pos={} vel={} local={}",
+                    u.tickCount, mc.player.zza, u.carrera(), u.lanzando(), u.zancada,
+                    u.blockPosition().toShortString(), u.getDeltaMovement(), u.isLocalInstanceAuthoritative());
+        }
         boolean cubre = juego && mc.options.keyUse.isDown();
         if (cubre != cubria) {
             cubria = cubre;
