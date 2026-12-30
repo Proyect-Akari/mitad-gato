@@ -19,6 +19,7 @@ public class GuiaScreen extends Screen {
             {"Qué hago ahora", "/historia: tu paso actual y cómo hacerlo.", "La lista [J] muestra «Historia».", "La historia tiene un final."},
             {"Alarmas", "Cada 3 días un Ángel va hacia la aldea.", "Tenés 45 s: /unidades pedir y subí.", "Si llega, quedan escombros y daños.", "Asuka o Mari salen con la otra unidad."},
             {"En el EVA", "B ataca, N campo A.T., V cambia arma.", "El cable recarga; se corta por la espalda", "o a más de 64 bloques.", "Se reconecta volviendo al puesto.", "El rifle rompe el terreno para siempre."},
+            {"Salto", "Espacio: salto con propulsores.", "Vas hacia donde mirás y caés golpeando.", "Clic en el aire: bajar antes."},
             {"Combate", "Ctrl + avanzar: correr, cada vez más rápido.", "Clic izquierdo: puño, puño, patada.", "Clic derecho: cubrirte con los brazos.", "La sincronía sube acertando y aguantando."},
             {"Duelo", "Si su ataque choca con tu guardia,", "tu campo o tu golpe, hay duelo.", "Pulsá espacio; cuando el aro cierra,", "vale el triple. La sincronía suma fuerza."},
             {"Para probar", "/ark chapter 2   /ark weather 1", "/ark set_trust misato 60", "/ark set_honor 90   /ark contract 4", "/ark debug_ai   /ark operacion"}};

@@ -126,6 +126,13 @@ jobs:
           [ -f cabina.jpg ] || exit 0
           [ -f cabina0.jpg ] && montage cabina0.jpg cabina.jpg -tile 1x -geometry 560x315+0+3 -quality 45 cabina.jpg
           base64 -w0 cabina.jpg | fold -w 3800 | awk '{printf "::notice title=IMG6_%02d::%s\n", NR, $0}'
+      - name: Publicar poses
+        if: always()
+        run: |
+          f=$(find . -path '*screenshots/*.png' | sort)
+          [ -n "$f" ] || exit 0
+          montage $f -tile 2x -geometry 400x225+2+2 -quality 40 poses.jpg
+          base64 -w0 poses.jpg | fold -w 3800 | awk '{printf "::notice title=IMG7_%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: tercer-impacto-jar

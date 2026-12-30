@@ -24,7 +24,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         int arma, accion, barrera;
         float paso, fase, marcha, despierta, mirada;
         boolean cabina, guardia;
-        float carrera;
+        float carrera, guardiaK, impacto, llama, abre;
         net.minecraft.world.phys.Vec3 dueloA, dueloMedio, dueloB;
         net.minecraft.world.phys.Vec3 toma;
         net.minecraft.world.phys.Vec3 boca, fin;
@@ -40,6 +40,18 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         private static float tramo(float t, float a, float b) {
             float k = Math.clamp((t - a) / (b - a), 0, 1);
             return k * k * (3 - 2 * k);
+        }
+
+        /** Arranca rápido y frena al final: para anticipar un movimiento. */
+        private static float sale(float t, float a, float b) {
+            float k = 1 - Math.clamp((t - a) / (b - a), 0, 1);
+            return 1 - k * k * k;
+        }
+
+        /** El golpe: llega de golpe, se pasa un poco y vuelve. */
+        private static float golpeSeco(float t, float a, float b) {
+            float k = Math.clamp((t - a) / (b - a), 0, 1) - 1;
+            return 1 + 2.7F * k * k * k + 1.7F * k * k;
         }
 
         private static float mezcla(float a, float b, float k) {
@@ -79,110 +91,182 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
             head.yRot = 0;
 
             // Arma al frente en guardia; "libre" deja que siga al brazo durante un golpe.
-            float libre = 0, apunta = 0, t = e.paso;
+            float libre = 0, apunta = 0, t = e.paso, vuela = 0;
             if (e.accion == Unidad.TAJO) {
-                float alza = tramo(t, 0, 10), baja = tramo(t, 10, 14), vuelve = tramo(t, 18, 26);
-                float x = mezcla(mezcla(-2.9F * alza, -0.1F, baja), rightArm.xRot, vuelve);
-                rightArm.xRot = x;
-                rightArm.zRot = mezcla(mezcla(0.6F * alza, -0.5F, baja), 0.09F, vuelve);
-                rightArm.yRot = mezcla(mezcla(0.5F * alza, -0.7F, baja), 0, vuelve);
-                codoD.xRot = mezcla(mezcla(-1.2F * alza, -0.1F, baja), -0.35F, vuelve);
-                body.yRot = mezcla(mezcla(0.5F * alza, -0.55F, baja), 0, vuelve);
-                body.xRot = mezcla(mezcla(-0.12F * alza, 0.3F, baja), 0, vuelve);
-                libre = alza * (1 - vuelve) * 0.8F;
-                leftLeg.xRot -= 0.4F * baja * (1 - vuelve);
-                rodI.xRot += 0.4F * baja * (1 - vuelve);
+                float alza = sale(t, 0, 9), baja = golpeSeco(t, 10, 15), vuelve = tramo(t, 18, 26), q = 1 - vuelve;
+                rightArm.xRot = mezcla(rightArm.xRot, mezcla(-2.95F * alza, 0.15F, baja), q);
+                rightArm.zRot = mezcla(rightArm.zRot, mezcla(0.65F * alza, -0.6F, baja), q);
+                rightArm.yRot = mezcla(0.55F * alza, -0.8F, baja) * q;
+                codoD.xRot = mezcla(codoD.xRot, mezcla(-1.4F * alza, -0.05F, baja), q);
+                leftArm.xRot = mezcla(leftArm.xRot, mezcla(-0.9F * alza, 0.7F, baja), q);
+                codoI.xRot = mezcla(codoI.xRot, -0.8F, alza * q);
+                body.yRot = mezcla(0.6F * alza, -0.65F, baja) * q;
+                body.xRot = mezcla(-0.2F * alza, 0.5F, baja) * q;
+                head.yRot = -body.yRot * 0.6F;
+                libre = alza * q * 0.8F;
+                leftLeg.xRot -= 0.75F * alza * q;
+                rodI.xRot += 0.85F * alza * q;
+                rightLeg.xRot += 0.45F * baja * q;
+                rodD.xRot += 0.3F * alza * q;
             } else if (e.accion == Unidad.ESTOCADA) {
-                float atras = tramo(t, 0, 11), lanza = tramo(t, 11, 15), vuelve = tramo(t, 22, 32);
-                float k = 1 - vuelve;
-                rightArm.xRot = mezcla(0.7F * atras, -1.5F, lanza) * k;
-                codoD.xRot = mezcla(mezcla(-1.8F * atras, -0.05F, lanza), -0.35F, vuelve);
-                body.yRot = mezcla(0.6F * atras, -0.45F, lanza) * k;
-                body.xRot = 0.3F * lanza * k;
-                leftArm.xRot = mezcla(-1.1F * atras, 0.5F, lanza) * k;
-                leftLeg.xRot -= 0.7F * lanza * k;
-                rodI.xRot += 0.8F * lanza * k;
-                rightLeg.xRot += 0.5F * lanza * k;
-                root().y += 2.5F * lanza * k;
+                float atras = sale(t, 0, 10), lanza = golpeSeco(t, 11, 16), vuelve = tramo(t, 22, 32), q = 1 - vuelve;
+                rightArm.xRot = mezcla(rightArm.xRot, mezcla(0.85F * atras, -1.6F, lanza), q);
+                codoD.xRot = mezcla(codoD.xRot, mezcla(-2.0F * atras, 0, lanza), q);
+                leftArm.xRot = mezcla(leftArm.xRot, mezcla(-1.35F * atras, 0.8F, lanza), q);
+                codoI.xRot = mezcla(codoI.xRot, -0.5F, atras * q);
+                body.yRot = mezcla(0.75F * atras, -0.55F, lanza) * q;
+                body.xRot = mezcla(-0.1F * atras, 0.5F, lanza) * q;
+                head.yRot = -body.yRot * 0.7F;
+                leftLeg.xRot -= (0.35F * atras + 0.7F * lanza) * q;
+                rodI.xRot += (0.5F * atras + 0.5F * lanza) * q;
+                rightLeg.xRot += 0.7F * lanza * q;
+                rodD.xRot += 0.45F * atras * (1 - lanza) * q;
             } else if (e.accion == Unidad.POSITRON) {
-                float baja = tramo(t, 0, 18), vuelve = tramo(t, Unidad.CARGA + Unidad.FUEGO, Unidad.CARGA + Unidad.FUEGO + 20);
+                float baja = tramo(t, 0, 20), vuelve = tramo(t, Unidad.CARGA + Unidad.FUEGO + 2, Unidad.CARGA + Unidad.FUEGO + 20);
                 float k = baja * (1 - vuelve);
-                float culatazo = tramo(t, Unidad.CARGA, Unidad.CARGA + 2) * (1 - tramo(t, Unidad.CARGA + 3, Unidad.CARGA + 24));
-                // Rodilla en tierra, las dos manos en el rifle.
-                rightLeg.xRot = mezcla(rightLeg.xRot, 0.15F, k);
-                rodD.xRot = mezcla(rodD.xRot, 1.55F, k);
+                float culatazo = golpeSeco(t, Unidad.CARGA, Unidad.CARGA + 3) * (1 - tramo(t, Unidad.CARGA + 5, Unidad.CARGA + 20));
+                // El temblor crece mientras carga y no para mientras el haz sale.
+                float tiembla = (tramo(t, 18, Unidad.CARGA) * 0.6F + (t > Unidad.CARGA && t < Unidad.CARGA + Unidad.FUEGO ? 0.8F : 0))
+                        * (float) Math.sin(e.ageInTicks * 3.1F) * 0.035F * k;
+                rightLeg.xRot = mezcla(rightLeg.xRot, 0.2F, k);
+                rodD.xRot = mezcla(rodD.xRot, 1.6F, k);
                 leftLeg.xRot = mezcla(leftLeg.xRot, -1.45F, k);
                 rodI.xRot = mezcla(rodI.xRot, 1.5F, k);
-                root().y += 7.5F * k;
-                root().z += 3 * culatazo;
-                rightArm.xRot = mezcla(rightArm.xRot, -0.9F + e.mirada * 0.5F, k) - culatazo * 0.3F;
-                codoD.xRot = mezcla(codoD.xRot, -0.65F, k);
-                leftArm.xRot = mezcla(leftArm.xRot, -1.35F + e.mirada * 0.5F, k) - culatazo * 0.25F;
+                root().z += 3.5F * culatazo;
+                rightArm.xRot = mezcla(rightArm.xRot, -0.95F + e.mirada * 0.5F, k) - culatazo * 0.4F + tiembla;
+                codoD.xRot = mezcla(codoD.xRot, -0.7F, k);
+                leftArm.xRot = mezcla(leftArm.xRot, -1.45F + e.mirada * 0.5F, k) - culatazo * 0.3F - tiembla;
                 leftArm.yRot = 0.7F * k;
-                codoI.xRot = mezcla(codoI.xRot, -0.3F, k);
-                body.xRot = 0.12F * k - 0.2F * culatazo;
-                body.yRot = -0.15F * k;
-                head.xRot = mezcla(head.xRot, 0.18F + e.mirada, k);
-                head.zRot = 0.12F * k;
+                codoI.xRot = mezcla(codoI.xRot, -0.25F, k);
+                body.xRot = 0.2F * k - 0.38F * culatazo + tiembla;
+                body.yRot = -0.22F * k;
+                head.xRot = mezcla(head.xRot, 0.22F + e.mirada, k) - 0.25F * culatazo;
+                head.zRot = 0.16F * k;
                 apunta = e.mirada * k;
+            } else if (e.accion == Unidad.SALTO) {
+                float agacha = sale(t, 0, 7), sube = golpeSeco(t, 8, 13);
+                float cae = e.mirada > 0.4F ? 1 : tramo(t, 34, 42);
+                vuela = sube;
+                float ondea = (float) Math.sin(e.ageInTicks * 1.4F) * 0.04F;
+                // Primero se encoge; después vuela acostada hacia adelante, con el arma abierta al costado.
+                leftLeg.xRot = mezcla(-1.2F * agacha, -0.15F + ondea, sube);
+                rodI.xRot = mezcla(1.7F * agacha, 0.95F, sube);
+                rightLeg.xRot = mezcla(-0.7F * agacha, 0.4F - ondea, sube);
+                rodD.xRot = mezcla(1.5F * agacha, 0.35F, sube);
+                body.xRot = mezcla(0.55F * agacha, 0.1F, sube);
+                head.xRot = mezcla(0.2F * agacha, -0.55F, sube);
+                rightArm.xRot = mezcla(0.6F * agacha, 0.25F, sube);
+                rightArm.zRot = mezcla(0.35F, 1.15F, sube);
+                leftArm.xRot = mezcla(0.6F * agacha, 0.75F, sube);
+                leftArm.zRot = mezcla(-0.35F, -0.45F, sube);
+                codoD.xRot = -0.35F;
+                codoI.xRot = mezcla(-0.9F, -0.3F, sube);
+                // En la picada levanta el puño.
+                rightArm.xRot = mezcla(rightArm.xRot, -2.9F, cae * sube);
+                rightArm.zRot = mezcla(rightArm.zRot, 0.25F, cae * sube);
+                codoD.xRot = mezcla(codoD.xRot, -1.3F, cae * sube);
+                root().xRot = 0.8F * sube - 0.35F * cae * sube;
+                libre = 1;
+            } else if (e.accion == Unidad.REMATE) {
+                float cae = golpeSeco(t, 0, 4), vuelve = tramo(t, 13, 24), q = 1 - vuelve;
+                float rebote = t > 4 ? (float) Math.sin((t - 4) * 1.6F) * Math.max(0, 1 - (t - 4) / 8) : 0;
+                rightArm.xRot = mezcla(rightArm.xRot, mezcla(-2.9F, -0.55F, cae), q);
+                codoD.xRot = mezcla(codoD.xRot, mezcla(-1.3F, -0.05F, cae), q);
+                leftArm.xRot = mezcla(leftArm.xRot, 0.9F, q);
+                leftArm.zRot = mezcla(leftArm.zRot, -0.7F, q);
+                leftLeg.xRot = mezcla(leftLeg.xRot, -1.45F, cae * q);
+                rodI.xRot = mezcla(rodI.xRot, 1.65F, cae * q);
+                rightLeg.xRot = mezcla(rightLeg.xRot, 0.35F, cae * q);
+                rodD.xRot = mezcla(rodD.xRot, 1.7F, cae * q);
+                body.xRot = (mezcla(-0.25F, 0.85F, cae) + rebote * 0.08F) * q;
+                body.yRot = -0.35F * cae * q;
+                head.xRot = -0.35F * cae * q;
+                libre = q;
             }
 
-            // Carrera: el torso se tira hacia adelante y los brazos bombean.
-            float k2 = e.carrera * m;
-            if (k2 > 0 && (e.accion == Unidad.NADA || e.accion >= Unidad.PUNO_D)) {
-                body.xRot += 0.45F * k2;
-                head.xRot -= 0.2F * k2;
-                rightLeg.xRot = mezcla(rightLeg.xRot, c * 1.15F - 0.15F, k2);
-                leftLeg.xRot = mezcla(leftLeg.xRot, -c * 1.15F - 0.15F, k2);
-                rodD.xRot = mezcla(rodD.xRot, Math.max(0, s) * 1.7F + 0.2F, k2);
-                rodI.xRot = mezcla(rodI.xRot, Math.max(0, -s) * 1.7F + 0.2F, k2);
-                rightArm.xRot = mezcla(rightArm.xRot, -c * 1.2F, k2);
-                leftArm.xRot = mezcla(leftArm.xRot, c * 1.2F, k2);
-                codoD.xRot = mezcla(codoD.xRot, -1.4F, k2);
-                codoI.xRot = mezcla(codoI.xRot, -1.4F, k2);
-                root().y -= (float) Math.abs(c) * 1.6F * k2;
+            // Carrera: torso tirado hacia adelante, cadera que gira y brazos con el codo cerrado.
+            float k2 = tramo(e.carrera, 0.05F, 0.75F) * Math.min(1, m * 1.5F);
+            if (k2 > 0 && (e.accion == Unidad.NADA || (e.accion >= Unidad.PUNO_D && e.accion <= Unidad.PATADA))) {
+                body.xRot += 0.6F * k2;
+                body.yRot += c * 0.22F * k2;
+                head.xRot -= 0.35F * k2;
+                head.yRot -= c * 0.18F * k2;
+                rightLeg.xRot = mezcla(rightLeg.xRot, c * 1.2F - 0.25F, k2);
+                leftLeg.xRot = mezcla(leftLeg.xRot, -c * 1.2F - 0.25F, k2);
+                rodD.xRot = mezcla(rodD.xRot, 0.25F + Math.max(0, s) * 1.9F, k2);
+                rodI.xRot = mezcla(rodI.xRot, 0.25F + Math.max(0, -s) * 1.9F, k2);
+                rightArm.xRot = mezcla(rightArm.xRot, -c * 1.35F + 0.1F, k2);
+                leftArm.xRot = mezcla(leftArm.xRot, c * 1.35F + 0.1F, k2);
+                rightArm.zRot = mezcla(rightArm.zRot, 0.22F, k2);
+                leftArm.zRot = mezcla(leftArm.zRot, -0.22F, k2);
+                codoD.xRot = mezcla(codoD.xRot, -1.55F - Math.max(0, c) * 0.4F, k2);
+                codoI.xRot = mezcla(codoI.xRot, -1.55F - Math.max(0, -c) * 0.4F, k2);
+                root().y -= (float) Math.abs(s) * 2.2F * k2;
             }
             if (e.accion == Unidad.PUNO_D || e.accion == Unidad.PUNO_I) {
                 boolean der = e.accion == Unidad.PUNO_D;
-                float atras = tramo(t, 0, 4), sale = tramo(t, 4, 7), vuelve = tramo(t, 8, 13), q = 1 - vuelve;
+                float atras = sale(t, 0, 4), pega = golpeSeco(t, 4, 8), vuelve = tramo(t, 9, 13), q = 1 - vuelve;
                 var brazo = der ? rightArm : leftArm;
                 var codo = der ? codoD : codoI;
+                var otro = der ? leftArm : rightArm;
+                var codoOtro = der ? codoI : codoD;
                 float signo = der ? 1 : -1;
-                brazo.xRot = mezcla(brazo.xRot, mezcla(0.5F * atras, -1.55F, sale), q);
-                codo.xRot = mezcla(codo.xRot, mezcla(-1.9F * atras, 0, sale), q);
-                body.yRot += signo * mezcla(0.45F * atras, -0.55F, sale) * q;
-                body.xRot += 0.2F * sale * q;
-                (der ? leftLeg : rightLeg).xRot -= 0.45F * sale * q;
+                brazo.xRot = mezcla(brazo.xRot, mezcla(0.65F * atras, -1.6F, pega), q);
+                brazo.yRot = -signo * 0.2F * pega * q;
+                codo.xRot = mezcla(codo.xRot, mezcla(-2.1F * atras, 0, pega), q);
+                // La otra mano queda cubriendo la cara.
+                otro.xRot = mezcla(otro.xRot, -0.9F, atras * q);
+                codoOtro.xRot = mezcla(codoOtro.xRot, -1.8F, atras * q);
+                body.yRot += signo * mezcla(0.6F * atras, -0.7F, pega) * q;
+                body.xRot += 0.28F * pega * q;
+                head.yRot -= body.yRot * 0.6F;
+                (der ? leftLeg : rightLeg).xRot -= 0.6F * pega * q;
+                (der ? rodI : rodD).xRot += 0.6F * pega * q;
+                (der ? rightLeg : leftLeg).xRot += 0.35F * pega * q;
                 libre = Math.max(libre, atras * q);
             } else if (e.accion == Unidad.PATADA) {
-                float sube = tramo(t, 0, 8), sale = tramo(t, 8, 12), vuelve = tramo(t, 16, 24), q = 1 - vuelve;
-                rightLeg.xRot = mezcla(rightLeg.xRot, mezcla(-1.0F * sube, -1.75F, sale), q);
-                rodD.xRot = mezcla(rodD.xRot, mezcla(1.8F * sube, 0.05F, sale), q);
-                body.xRot += -0.35F * sale * q;
-                rightArm.xRot = mezcla(rightArm.xRot, 0.7F, sube * q);
-                leftArm.xRot = mezcla(leftArm.xRot, -0.9F, sube * q);
+                float sube = sale(t, 0, 7), pega = golpeSeco(t, 8, 13), vuelve = tramo(t, 16, 24), q = 1 - vuelve;
+                rightLeg.xRot = mezcla(rightLeg.xRot, mezcla(-1.2F * sube, -1.85F, pega), q);
+                rodD.xRot = mezcla(rodD.xRot, mezcla(2.1F * sube, 0, pega), q);
+                rodI.xRot += 0.35F * sube * q;
+                body.xRot += mezcla(0.2F * sube, -0.45F, pega) * q;
+                body.yRot += -0.35F * pega * q;
+                head.xRot += 0.3F * pega * q;
+                rightArm.xRot = mezcla(rightArm.xRot, 0.9F, sube * q);
+                rightArm.zRot = mezcla(rightArm.zRot, 0.55F, sube * q);
+                leftArm.xRot = mezcla(leftArm.xRot, -1.1F, sube * q);
+                codoI.xRot = mezcla(codoI.xRot, -1.5F, sube * q);
             }
-            // Guardia y duelo: los antebrazos cruzados delante, o las palmas empujando.
+            // Guardia: sube los antebrazos en cruz y se planta; cada golpe recibido la empuja hacia atrás.
             if (e.dueloA != null) {
-                rightArm.xRot = leftArm.xRot = -1.45F + (float) Math.sin(e.ageInTicks * 1.7F) * 0.04F;
+                float empuja = (float) Math.sin(e.ageInTicks * 1.7F) * 0.05F;
+                rightArm.xRot = leftArm.xRot = -1.45F + empuja;
                 codoD.xRot = codoI.xRot = -0.15F;
-                body.xRot = 0.3F;
-                leftLeg.xRot = -0.7F;
-                rodI.xRot = 0.8F;
-                rightLeg.xRot = 0.55F;
-                root().y += 2;
+                body.xRot = 0.42F + empuja;
+                head.xRot = -0.3F;
+                leftLeg.xRot = -0.85F;
+                rodI.xRot = 1.0F;
+                rightLeg.xRot = 0.65F;
+                rodD.xRot = 0.15F;
                 libre = 1;
-            } else if (e.guardia) {
-                rightArm.xRot = leftArm.xRot = -1.05F;
-                rightArm.yRot = -0.55F;
-                leftArm.yRot = 0.55F;
-                codoD.xRot = codoI.xRot = -1.55F;
-                head.xRot += 0.2F;
-                body.xRot += 0.12F;
-                rodD.xRot += 0.25F;
-                rodI.xRot += 0.25F;
-                root().y += 1.5F;
-                libre = 0.6F;
+            } else if (e.guardiaK > 0) {
+                float g = sale(e.guardiaK, 0, 1), golpe = e.impacto * e.impacto;
+                rightArm.xRot = mezcla(rightArm.xRot, -1.3F + golpe * 0.45F, g);
+                leftArm.xRot = mezcla(leftArm.xRot, -1.15F + golpe * 0.45F, g);
+                rightArm.yRot = mezcla(rightArm.yRot, -0.62F, g);
+                leftArm.yRot = mezcla(leftArm.yRot, 0.62F, g);
+                rightArm.zRot = mezcla(rightArm.zRot, -0.05F, g);
+                leftArm.zRot = mezcla(leftArm.zRot, 0.05F, g);
+                codoD.xRot = mezcla(codoD.xRot, -1.75F, g);
+                codoI.xRot = mezcla(codoI.xRot, -1.65F, g);
+                head.xRot += (0.35F - golpe * 0.5F) * g;
+                body.xRot += (0.28F - golpe * 0.5F) * g;
+                leftLeg.xRot -= 0.55F * g;
+                rodI.xRot += 0.7F * g;
+                rightLeg.xRot += 0.35F * g;
+                rodD.xRot += 0.45F * g;
+                root().z += 4 * golpe * g;
+                libre = Math.max(libre, 0.6F * g);
             }
 
             // Sin piloto queda encorvada; al encender se va irguiendo.
@@ -197,6 +281,21 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
                 libre = Math.max(libre, dormida);
             }
 
+            // El torso gira sobre la cadera (hombros y cabeza lo siguen) y la altura sale de las piernas.
+            float incl = body.xRot, sen = (float) Math.sin(incl), cae = 1 - (float) Math.cos(incl);
+            body.z -= 14 * sen;
+            body.y += 14 * cae;
+            head.z -= 14 * sen;
+            head.y += 14 * cae;
+            rightArm.z -= 12 * sen;
+            leftArm.z -= 12 * sen;
+            rightArm.y += 12 * cae;
+            leftArm.y += 12 * cae;
+            if (vuela < 1) {
+                float pieD = 9 * (float) (Math.cos(rightLeg.xRot) + Math.cos(rightLeg.xRot + rodD.xRot));
+                float pieI = 9 * (float) (Math.cos(leftLeg.xRot) + Math.cos(leftLeg.xRot + rodI.xRot));
+                root().y += Math.max(0, 18 - Math.max(pieD, pieI)) * (1 - vuela);
+            }
             for (String nombre : new String[] {"hoja", "lanza", "rifle"}) {
                 if (!codoD.hasChild(nombre)) continue;
                 var arma = codoD.getChild(nombre);
@@ -231,6 +330,16 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         estado.fase = u.zancadaAntes + (u.zancada - u.zancadaAntes) * parcial;
         estado.guardia = u.guardia();
         estado.carrera = u.carrera();
+        estado.guardiaK = u.guardiaAntes + (u.guardiaK - u.guardiaAntes) * parcial;
+        estado.impacto = Math.max(0, u.impactoCliente - parcial) / 10.0F;
+        float vuelo = u.pasoVista() + parcial;
+        if (u.accion() == Unidad.SALTO && vuelo > 5) {
+            estado.llama = Math.min(1, (vuelo - 5) / 5);
+            estado.abre = Math.max(0, 1 - Math.abs(vuelo - 10) / 8);
+        } else {
+            estado.llama = u.accion() == Unidad.REMATE ? Math.max(0, 1 - vuelo / 8) : 0;
+            estado.abre = 0;
+        }
         estado.marcha = Math.min(1, u.walkAnimation.speed(parcial) * 2.2F);
         estado.despierta = u.despiertaAntes + (u.despierta - u.despiertaAntes) * parcial;
         var mc = net.minecraft.client.Minecraft.getInstance();
@@ -259,7 +368,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
     /** El rayo sale muy lejos de la caja de la unidad: mientras dispara se dibuja siempre. */
     @Override
     public boolean shouldRender(Unidad u, net.minecraft.client.renderer.culling.Frustum vista, double x, double y, double z) {
-        return u.duelo() >= 0 || u.accion() == Unidad.POSITRON || u.cable() || super.shouldRender(u, vista, x, y, z);
+        return u.accion() >= Unidad.SALTO || u.duelo() >= 0 || u.accion() == Unidad.POSITRON || u.cable() || super.shouldRender(u, vista, x, y, z);
     }
 
     @Override
@@ -269,6 +378,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         super.submit(estado, pose, colector, camara);
         if (estado.boca != null) Positron.dibujar(estado, pose, colector);
         if (estado.dueloA != null) Positron.duelo(estado, pose, colector);
+        if (estado.llama > 0) Positron.propulsor(estado, pose, colector);
         if (estado.toma != null) {
             var atras = net.minecraft.world.phys.Vec3.directionFromRotation(0, estado.bodyRot).scale(-4).add(0, 22, 0);
             Positron.cable(pose, colector, estado.toma, atras);

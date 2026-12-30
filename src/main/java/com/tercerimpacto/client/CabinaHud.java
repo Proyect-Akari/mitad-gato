@@ -38,22 +38,46 @@ public final class CabinaHud {
     private static boolean pegaba;
     private static int corria;
 
+    private static boolean tercera;
+    private static int vuelta, fotos;
+
+    /** Recorre las poses en la prueba automática y saca una foto de cada una. */
+    private static void ensayo(Minecraft mc, Unidad u) {
+        int t = u.tickCount;
+        if (t > 92 && t < 130 && u.accion() == Unidad.NADA) {
+            u.pideCorrer = true;
+            mc.options.keyUp.setDown(true);
+        } else if (t >= 130 && t < 134) {
+            mc.options.keyUp.setDown(false);
+        }
+        if (t > 92 && t < 200) {
+            mc.options.hideGui = false;
+            if (mc.options.getCameraType().isFirstPerson()) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        } else if (t == 200) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+        int[] cuando = {112, 127, 137, 152};
+        boolean foto = fotos < 4 && t >= cuando[fotos] && t < 200;
+        boolean golpe = fotos >= 4 && fotos < 5 && u.accion() == Unidad.REMATE && u.pasoVista() >= 4;
+        if (foto || golpe) {
+            fotos++;
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO pose {} accion={} paso={} vuelo={} carrera={}",
+                    fotos, u.accion(), u.pasoVista(), u.vuelo, u.carrera());
+            net.minecraft.client.Screenshot.grab(mc.gameDirectory, mc.getMainRenderTarget(), m -> {});
+        }
+    }
+
     /** Correr, cubrirse, pegar y las pulsaciones del duelo. */
     private static void mandos(Minecraft mc, Unidad u) {
         boolean juego = mc.screen == null;
         u.pideCorrer = juego && mc.options.keySprint.isDown();
-        if (PRUEBA && u.tickCount > 90 && u.tickCount < 180 && u.accion() == Unidad.NADA) {
-            u.pideCorrer = true;
-            mc.options.keyUp.setDown(true);
-        } else if (PRUEBA && u.tickCount == 180) {
-            mc.options.keyUp.setDown(false);
-        }
+        if (PRUEBA) ensayo(mc, u);
         int decimos = Math.round(u.carrera() * 10);
         if (decimos != corria || u.tickCount % 20 == 0) {
             corria = decimos;
             orden("carrera" + decimos);
         }
-        boolean cubre = juego && mc.options.keyUse.isDown();
+        boolean cubre = juego && (mc.options.keyUse.isDown() || (PRUEBA && u.tickCount > 116 && u.tickCount < 129));
         if (cubre != cubria) {
             cubria = cubre;
             orden(cubre ? "guardia_si" : "guardia_no");
@@ -63,6 +87,26 @@ public final class CabinaHud {
         pegaba = pega;
         boolean salta = juego && mc.options.keyJump.isDown();
         if (salta && !saltaba && u.duelo() >= 0) orden("pulso");
+        boolean ensayoSalto = PRUEBA && u.tickCount >= 130 && u.tickCount < 134;
+        if (((salta && !saltaba) || ensayoSalto) && u.duelo() < 0 && u.vuelo < 0 && u.accion() == Unidad.NADA
+                && u.onGround() && u.lanzando() == 0 && u.energia() > 0 && u.tickCount >= u.listoSalto) {
+            u.vuelo = 0;
+            u.picado = false;
+            u.listoSalto = u.tickCount + 90;
+            orden("salto");
+        }
+        // En el aire: el clic o un enemigo adelante adelantan la picada.
+        if (u.vuelo > 14) {
+            var frente = net.minecraft.world.phys.Vec3.directionFromRotation(0, mc.player.getYRot());
+            var zona = u.getBoundingBox().inflate(4).move(frente.scale(16)).inflate(8, 40, 8);
+            if (pega || !u.level().getEntities(u, zona, e -> e.isAlive() && (e instanceof net.minecraft.world.entity.monster.Enemy
+                    || e instanceof com.tercerimpacto.enemigo.Enemigo)).isEmpty()) u.picado = true;
+        }
+        if (u.vuelo > 10 && u.accion() != Unidad.SALTO) u.vuelo = -1;
+        if (u.aterrizo) {
+            u.aterrizo = false;
+            orden("remate");
+        }
         saltaba = salta;
     }
     private static float temblor;
@@ -79,6 +123,21 @@ public final class CabinaHud {
             anterior = null;
         }
         temblor *= 0.86F;
+        // El salto se ve desde atrás; al aterrizar vuelve a la cabina.
+        boolean volando = dentro && mc.player.getVehicle() instanceof Unidad w
+                && (w.vuelo >= 0 || w.accion() == Unidad.SALTO || w.accion() == Unidad.REMATE);
+        if (volando) {
+            vuelta = 16;
+            if (!tercera && mc.options.getCameraType().isFirstPerson()) {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                tercera = true;
+            }
+            Unidad w2 = (Unidad) mc.player.getVehicle();
+            if (w2.accion() == Unidad.REMATE && w2.pasoVista() >= 2 && w2.pasoVista() <= 5) temblor = 3.0F;
+        } else if (tercera && (!dentro || --vuelta <= 0)) {
+            tercera = false;
+            if (dentro) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
         if (dentro && mc.player.getVehicle() instanceof Unidad m2) {
             mandos(mc, m2);
             if (m2.duelo() >= 0) temblor = 1.2F + Math.abs(m2.duelo() - 50) / 60.0F;

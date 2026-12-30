@@ -67,6 +67,26 @@ final class Positron {
         });
     }
 
+    /** Las llamas de los propulsores de la espalda: abiertas al despegar, hacia atrás al volar. */
+    static void propulsor(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
+        var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
+        float t = e.ageInTicks;
+        Vec3 frente = Vec3.directionFromRotation(0, e.bodyRot), lado = new Vec3(-frente.z, 0, frente.x);
+        colector.submitCustomGeometry(pose, tipo, (p, v) -> {
+            for (int s : new int[] {-1, 1}) {
+                Vec3 boca = frente.scale(-1.5).add(lado.scale(s * 2.8)).add(0, 23, 0);
+                float late = 0.85F + (float) Math.sin(t * 2.7F + s) * 0.15F;
+                Vec3 punta = boca.add(frente.scale(-11 * late).add(0, -9 * late, 0).add(lado.scale(s * (2 + e.abre * 14))).scale(e.llama));
+                for (int i = 0; i < 4; i++) {
+                    Vec3 a = boca.lerp(punta, i / 4.0), b = boca.lerp(punta, (i + 1) / 4.0);
+                    float grosor = (2.4F - i * 0.5F) * late * e.llama;
+                    tubo(p, v, a, b, grosor * 0.45F, t * 5, 255, 250, 210);
+                    tubo(p, v, a, b, grosor, -t * 3, 255, 150 - i * 25, 20);
+                }
+            }
+        });
+    }
+
     /** El cable umbilical: cuelga entre el andamio y la espalda, con un conector ámbar en la punta. */
     static void cable(PoseStack pose, SubmitNodeCollector colector, Vec3 toma, Vec3 espalda) {
         var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
