@@ -69,19 +69,39 @@ final class Positron {
 
     /** Las llamas de los propulsores de la espalda: abiertas al despegar, hacia atrás al volar. */
     static void propulsor(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
-        var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
+        var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/llama.png"));
         float t = e.ageInTicks;
         Vec3 frente = Vec3.directionFromRotation(0, e.bodyRot), lado = new Vec3(-frente.z, 0, frente.x);
         colector.submitCustomGeometry(pose, tipo, (p, v) -> {
             for (int s : new int[] {-1, 1}) {
-                Vec3 boca = frente.scale(-1.5).add(lado.scale(s * 2.8)).add(0, 23, 0);
+                Vec3 boca = frente.scale(-3).add(lado.scale(s * 3.2)).add(0, 23, 0);
                 float late = 0.85F + (float) Math.sin(t * 2.7F + s) * 0.15F;
-                Vec3 punta = boca.add(frente.scale(-11 * late).add(0, -9 * late, 0).add(lado.scale(s * (2 + e.abre * 14))).scale(e.llama));
-                for (int i = 0; i < 4; i++) {
-                    Vec3 a = boca.lerp(punta, i / 4.0), b = boca.lerp(punta, (i + 1) / 4.0);
-                    float grosor = (2.4F - i * 0.5F) * late * e.llama;
-                    tubo(p, v, a, b, grosor * 0.45F, t * 5, 255, 250, 210);
-                    tubo(p, v, a, b, grosor, -t * 3, 255, 150 - i * 25, 20);
+                Vec3 punta = boca.add(frente.scale(-18 * late).add(0, -12 * late, 0).add(lado.scale(s * (3 + e.abre * 18))).scale(e.llama));
+                // Lengüetas cada vez más finas: blanca al salir, amarilla y naranja en la punta.
+                int[][] color = {{255, 255, 235}, {255, 245, 150}, {255, 215, 60}, {255, 165, 30}, {255, 110, 20}};
+                for (int i = 0; i < 5; i++) {
+                    Vec3 a = boca.lerp(punta, i / 5.0), b = boca.lerp(punta, (i + 1) / 5.0);
+                    float grosor = (float) (2.8 * Math.sin((i + 1.2) * Math.PI / 6.4)) * late * e.llama;
+                    tubo(p, v, a, b, grosor, t * 4, color[i][0], color[i][1], color[i][2]);
+                }
+            }
+        });
+    }
+
+    /** El escudo de la guardia: hexágonos delante de los brazos, que se encienden al recibir un golpe. */
+    static void escudo(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
+        var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/llama.png"));
+        Vec3 frente = Vec3.directionFromRotation(0, e.bodyRot), lado = new Vec3(-frente.z, 0, frente.x), alto = new Vec3(0, 1, 0);
+        float g = e.guardiaK, golpe = e.impacto;
+        colector.submitCustomGeometry(pose, tipo, (p, v) -> {
+            Vec3 centro = frente.scale(9).add(0, 22, 0);
+            for (int anillo = 0; anillo < 3; anillo++) {
+                float radio = (5 + anillo * 4.5F) * g + golpe * 3, ancho = 0.3F + golpe * 0.9F;
+                for (int i = 0; i < 6; i++) {
+                    double a = i * Math.PI / 3, b = (i + 1) * Math.PI / 3;
+                    Vec3 x = lado.scale(Math.cos(a)).add(alto.scale(Math.sin(a))), y = lado.scale(Math.cos(b)).add(alto.scale(Math.sin(b)));
+                    cara(p, v, centro.add(x.scale(radio)), centro.add(y.scale(radio)), centro.add(y.scale(radio + ancho)),
+                            centro.add(x.scale(radio + ancho)), 0, 1, 0, 1, 255, golpe > 0.3F ? 240 : 150, golpe > 0.3F ? 200 : 30);
                 }
             }
         });

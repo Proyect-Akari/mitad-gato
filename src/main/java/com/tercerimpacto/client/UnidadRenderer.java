@@ -253,10 +253,10 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
                 float g = sale(e.guardiaK, 0, 1), golpe = e.impacto * e.impacto;
                 rightArm.xRot = mezcla(rightArm.xRot, -1.3F + golpe * 0.45F, g);
                 leftArm.xRot = mezcla(leftArm.xRot, -1.15F + golpe * 0.45F, g);
-                rightArm.yRot = mezcla(rightArm.yRot, -0.62F, g);
-                leftArm.yRot = mezcla(leftArm.yRot, 0.62F, g);
-                rightArm.zRot = mezcla(rightArm.zRot, -0.05F, g);
-                leftArm.zRot = mezcla(leftArm.zRot, 0.05F, g);
+                rightArm.yRot = mezcla(rightArm.yRot, -0.85F, g);
+                leftArm.yRot = mezcla(leftArm.yRot, 0.85F, g);
+                rightArm.zRot = mezcla(rightArm.zRot, 0.45F, g);
+                leftArm.zRot = mezcla(leftArm.zRot, -0.45F, g);
                 codoD.xRot = mezcla(codoD.xRot, -1.75F, g);
                 codoI.xRot = mezcla(codoI.xRot, -1.65F, g);
                 head.xRot += (0.35F - golpe * 0.5F) * g;
@@ -379,6 +379,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         if (estado.boca != null) Positron.dibujar(estado, pose, colector);
         if (estado.dueloA != null) Positron.duelo(estado, pose, colector);
         if (estado.llama > 0) Positron.propulsor(estado, pose, colector);
+        if (estado.guardiaK > 0.05F) Positron.escudo(estado, pose, colector);
         if (estado.toma != null) {
             var atras = net.minecraft.world.phys.Vec3.directionFromRotation(0, estado.bodyRot).scale(-4).add(0, 22, 0);
             Positron.cable(pose, colector, estado.toma, atras);
