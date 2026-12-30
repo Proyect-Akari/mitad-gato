@@ -387,7 +387,11 @@ final class Prueba {
     private static void recorrido(ServerPlayer j, int t) {
         int parada = Math.min(t / ESPERA, PARADAS.length - 1);
         int fin = (PARADAS.length + 2) * ESPERA;
-        if (t > fin + 20 && t < fin + 200) alturaMaxima = Math.max(alturaMaxima, j.getY());
+        if (t > fin + 22 && t < fin + 200 && j.getVehicle() != null) {
+            double y = j.getVehicle().getY();
+            if (alturaInicial == 0) alturaInicial = y;
+            alturaMaxima = Math.max(alturaMaxima, y);
+        }
         if (t == fin + 200) LOG.info("CABINA QUIETA");
         if (t == fin + 282) LOG.info("CABINA LISTA");
         if (t == fin + 20 || t == fin + 230 || t == fin + 340 || t == fin + 420) modelos(j, t - fin);
@@ -481,7 +485,6 @@ final class Prueba {
         } else {
             LOG.info("MODELOS LISTOS");
         }
-        if (t == 20) alturaInicial = j.getY();
         if (t == 230) LOG.info("CHEQUEO catapulta subio={}", (int) (alturaMaxima - alturaInicial));
         if (t == 230 || t == 340) {
             var jefe = com.tercerimpacto.sistemas.Operacion.jefe();

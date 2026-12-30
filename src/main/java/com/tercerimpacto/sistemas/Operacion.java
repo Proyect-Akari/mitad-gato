@@ -113,8 +113,17 @@ public final class Operacion {
         }
     }
 
+    private static void registrar(String que) {
+        if (System.getenv("TI_PRUEBA") != null) {
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO op {} reloj={} jefe={}", que, reloj,
+                    jefe == null ? "no" : jefe.getRemovalReason() + " vida=" + jefe.getHealth() + " pos=" + jefe.blockPosition()
+                            + " centro=" + centro);
+        }
+    }
+
     private static void seguir() {
         reloj++;
+        if (reloj % 50 == 0) registrar("marcha");
         if (piloto.hasDisconnected() || piloto.level() != nivel) {
             terminar();
             return;
@@ -179,6 +188,7 @@ public final class Operacion {
 
     /** Termina y devuelve la compañera a su puesto. */
     public static void terminar() {
+        if (piloto != null) registrar("fin " + Thread.currentThread().getStackTrace()[2].getMethodName());
         if (barra != null) barra.removeAllPlayers();
         piloto = null;
         jefe = null;
