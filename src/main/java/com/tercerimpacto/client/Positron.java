@@ -69,7 +69,7 @@ final class Positron {
 
     /** Las llamas de los propulsores de la espalda: abiertas al despegar, hacia atrás al volar. */
     static void propulsor(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
-        var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/llama.png"));
+        var tipo = RenderTypes.lightning(); // suma luz: el fuego se ve encendido con cualquier cielo
         float t = e.ageInTicks;
         Vec3 frente = Vec3.directionFromRotation(0, e.bodyRot), lado = new Vec3(-frente.z, 0, frente.x);
         colector.submitCustomGeometry(pose, tipo, (p, v) -> {
