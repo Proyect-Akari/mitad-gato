@@ -230,6 +230,13 @@ public final class CabinaHud {
                 hexagono(g, x, y, 5, color, cargando ? 0x90E0242C : 0);
             }
         }
+        if (rifle) {
+            var blanco = Unidad.fijado(mc.player.getEyePosition(), mc.player.getLookAngle(), mc.level.entitiesForRendering());
+            if (blanco != null) {
+                hexagono(g, cx, cy, 24, ROJO, 0);
+                g.drawCenteredString(mc.font, "BLANCO FIJADO · " + (int) blanco.distanceTo(u) + " m", cx, cy - 36, 0xFFFF5050);
+            }
+        }
         if (cargando) {
             g.fill(cx - 62, cy + 44, cx + 62, cy + 53, FONDO);
             for (int i = 0; i < 30; i++) {

@@ -476,6 +476,13 @@ final class Prueba {
             u.lanzar();
             com.tercerimpacto.sistemas.Operacion.ultima(j, j.blockPosition());
         } else if (t == 230) {
+            var angel = com.tercerimpacto.sistemas.Operacion.jefe();
+            if (angel != null) {
+                // Apunta unos grados al costado: el fijado tiene que corregirlo.
+                j.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                        angel.getBoundingBox().getCenter().add(6, 0, 6));
+                LOG.info("CHEQUEO tiro antes vida={} campo={} dist={}", angel.getHealth(), angel.campo(), (int) angel.distanceTo(j));
+            }
             com.tercerimpacto.mundo.Unidades.orden(j, "atacar");
         } else if (t == 340) {
             var u = j.getVehicle();
@@ -486,7 +493,11 @@ final class Prueba {
             LOG.info("MODELOS LISTOS");
         }
         if (t == 230) LOG.info("CHEQUEO catapulta subio={}", (int) (alturaMaxima - alturaInicial));
-        if (t == 340 && com.tercerimpacto.sistemas.Operacion.jefe() != null) com.tercerimpacto.sistemas.Operacion.jefe().kill(nivel);
+        if (t == 340 && com.tercerimpacto.sistemas.Operacion.jefe() != null) {
+            var angel = com.tercerimpacto.sistemas.Operacion.jefe();
+            LOG.info("CHEQUEO tiro despues vida={} campo={}", angel.getHealth(), angel.campo());
+            angel.kill(nivel);
+        }
         if (t == 420) {
             var otro = com.tercerimpacto.sistemas.Operacion.jefe();
             LOG.info("CHEQUEO segunda_ola={}", otro == null ? "no" : otro.getType().getDescription().getString());

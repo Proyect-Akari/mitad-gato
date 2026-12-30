@@ -59,7 +59,6 @@ public class Unidad extends PathfinderMob {
     private java.util.UUID objetivo;
     private int lanzaCliente, lanzaVista;
     private int surcado;
-    private final java.util.Set<Entity> fundidos = new java.util.HashSet<>();
     private long puesto;
     /** Solo en el cliente: cuánto lleva despierta (0 encorvada, 40 erguida). */
     public int despierta, despiertaAntes;
@@ -301,7 +300,6 @@ public class Unidad extends PathfinderMob {
             entityData.set(ACCION, cual);
             entityData.set(PASO, 0);
             entityData.set(ARMA, cual == POSITRON ? 300 : 70);
-            fundidos.clear();
             surcado = 0;
         }
     }
@@ -314,6 +312,55 @@ public class Unidad extends PathfinderMob {
         return base * (0.5F + sincro() / 100.0F) * (aliada() ? 0.35F : 1);
     }
 
+    public static final int ALCANCE = 220;
+
+    /** El Ángel que está cerca de la mira, o null. Lo usan el disparo y la cabina para coincidir. */
+    public static LivingEntity fijado(Vec3 ojo, Vec3 mira, Iterable<? extends Entity> entidades) {
+        LivingEntity mejor = null;
+        double error = Double.MAX_VALUE;
+        for (Entity e : entidades) {
+            if (!(e instanceof LivingEntity v) || !v.isAlive() || !(v instanceof Enemy || v instanceof Enemigo)) continue;
+            Vec3 hacia = v.getBoundingBox().getCenter().subtract(ojo);
+            double d = hacia.length();
+            if (d > ALCANCE || d < 1) continue;
+            double angulo = Math.acos(Math.clamp(hacia.scale(1 / d).dot(mira), -1, 1));
+            // Cuanto más grande se ve, más margen; siempre al menos unos nueve grados.
+            double margen = Math.atan(Math.max(v.getBbWidth(), v.getBbHeight()) / 2 / d) + 0.16;
+            if (angulo < margen && angulo / margen < error) {
+                error = angulo / margen;
+                mejor = v;
+            }
+        }
+        return mejor;
+    }
+
+    /** Adónde va el rayo: al Ángel fijado y, si no hay, al punto que marca la mira. */
+    private Vec3 puntoApuntado(ServerLevel nivel, ServerPlayer j) {
+        Vec3 ojo = j.getEyePosition(), mira = j.getLookAngle();
+        LivingEntity v = fijado(ojo, mira, nivel.getEntities(this, new net.minecraft.world.phys.AABB(ojo, ojo).inflate(ALCANCE),
+                this::blanco));
+        if (v != null) return v.getBoundingBox().getCenter();
+        var choque = nivel.clip(new net.minecraft.world.level.ClipContext(ojo, ojo.add(mira.scale(ALCANCE)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+        // Muy cerca el rayo saldría torcido hacia atrás: nunca apunta antes de la boca del rifle.
+        double d = Math.max(60, choque.getLocation().distanceTo(ojo));
+        return ojo.add(mira.scale(d));
+    }
+
+    /** El golpe del rayo es inmediato: alcanza lo que cruza el haz o la línea de la mira. */
+    private void impactar(ServerLevel nivel, Vec3 boca, Vec3 fin, Vec3 ojo) {
+        var zona = new net.minecraft.world.phys.AABB(position(), position()).inflate(ALCANCE + 40);
+        for (Entity e : nivel.getEntities(this, zona, this::blanco)) {
+            var caja = e.getBoundingBox().inflate(4);
+            boolean cruza = caja.contains(boca) || caja.clip(boca, fin).isPresent()
+                    || ojo != null && caja.clip(ojo, fin).isPresent();
+            if (cruza) {
+                e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(160));
+                chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, e.getBoundingBox().getCenter(), 3, 3);
+            }
+        }
+    }
+
     /** Empieza el movimiento; el daño llega en el momento del impacto. */
     public void atacar(ServerPlayer j) {
         if (energia() <= 0 || esperaArma() > 0 || accion() != NADA || !(level() instanceof ServerLevel)) return;
@@ -322,7 +369,6 @@ public class Unidad extends PathfinderMob {
         entityData.set(PASO, 0);
         entityData.set(ARMA, cual == TAJO ? 30 : cual == ESTOCADA ? 40 : 200);
         if (cual == POSITRON) {
-            fundidos.clear();
             surcado = 0;
             sonar(com.tercerimpacto.Sonidos.CARGA.get(), 6.0F, 1.0F);
         } else {
@@ -385,9 +431,8 @@ public class Unidad extends PathfinderMob {
             Vec3 desde = position().add(boca(getYRot()));
             if (t <= CARGA) {
                 // La puntería sigue a la piloto hasta el disparo.
-                Vec3 dir = j != null ? j.getEyePosition().add(j.getLookAngle().scale(170)).subtract(desde)
-                        : marcado.position().add(0, marcado.getBbHeight() / 2, 0).subtract(desde);
-                Vec3 hasta = desde.add(dir.normalize().scale(160)).subtract(position());
+                Vec3 punto = j != null ? puntoApuntado(nivel, j) : marcado.getBoundingBox().getCenter();
+                Vec3 hasta = desde.add(punto.subtract(desde).normalize().scale(ALCANCE)).subtract(position());
                 entityData.set(FIN_X, (float) hasta.x);
                 entityData.set(FIN_Y, (float) hasta.y);
                 entityData.set(FIN_Z, (float) hasta.z);
@@ -403,14 +448,14 @@ public class Unidad extends PathfinderMob {
                     chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, desde, 3, 3);
                     chispa(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 1, 0), 120, 8);
                 }
-                if (marcado == null) perforar(nivel, desde, position().add(finRayo()), Math.min(160, (t - CARGA) * 4));
-                else if (t == CARGA + 4 && marcado instanceof LivingEntity v) v.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(120));
+                if (t == CARGA + 1) impactar(nivel, desde, position().add(finRayo()), j == null ? null : j.getEyePosition());
+                if (marcado == null) perforar(nivel, desde, position().add(finRayo()), Math.min(ALCANCE, (t - CARGA) * 6));
             }
         }
         if (t >= fin) entityData.set(ACCION, NADA);
     }
 
-    /** El rayo avanza diez bloques por tick: abre un túnel, quema un surco en el suelo y funde lo que toca. */
+    /** El rayo avanza por tramos: abre un túnel y quema un surco en el suelo. */
     private void perforar(ServerLevel nivel, Vec3 desde, Vec3 hasta, int alcance) {
         Vec3 dir = hasta.subtract(desde).normalize();
         Vec3 lado = new Vec3(-dir.z, 0, dir.x).normalize();
@@ -435,15 +480,7 @@ public class Unidad extends PathfinderMob {
                 }
                 if (surcado % 5 == 0) chispa(nivel, ParticleTypes.LARGE_SMOKE, new Vec3(c.x, suelo, c.z), 12, 2);
             }
-            if (surcado % 4 == 0) {
-                for (Entity e : nivel.getEntities(this, new net.minecraft.world.phys.AABB(c, c).inflate(4), this::blanco)) {
-                    if (fundidos.add(e)) {
-                        e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(160));
-                        chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, e.position(), 2, 2);
-                    }
-                }
-                if (surcado % 24 == 0) chispa(nivel, ParticleTypes.EXPLOSION, c, 3, 2);
-            }
+            if (surcado % 24 == 0) chispa(nivel, ParticleTypes.EXPLOSION, c, 3, 2);
         }
     }
 
