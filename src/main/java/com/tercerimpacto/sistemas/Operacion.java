@@ -37,7 +37,8 @@ public final class Operacion {
     private static Jefe jefe;
     private static ServerBossEvent barra;
     private static int reloj, cual;
-    private static boolean compania;
+    private static boolean compania, ultima;
+    private static int ola;
     private static net.minecraft.world.level.ChunkPos cargado;
 
     /** El Ángel camina lejos de la jugadora: su trozo de mundo se mantiene cargado y se suelta al avanzar. */
@@ -72,12 +73,31 @@ public final class Operacion {
         jefe = null;
         compania = false;
         reloj = 0;
+        ultima = false;
+        ola = 0;
         cual = Progreso.ver(j, "operaciones") % 3;
         barra = new ServerBossEvent(Component.literal("PATRÓN AZUL"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
         barra.addPlayer(j);
+        sonar(com.tercerimpacto.Sonidos.RADIO.get(), 1.0F);
         titulo("§c§lPATRÓN AZUL", "§eÁngel " + NOMBRES[cual] + " en aproximación");
         Mensajes.recibir(j, Rol.MISATO, "¡Alarma! Ángel confirmado. Tenés cuarenta y cinco segundos: a la jaula, ya.");
         return true;
+    }
+
+    /** La última operación: los tres Ángeles, uno detrás de otro. */
+    public static boolean ultima(ServerPlayer j, BlockPos objetivo) {
+        if (!empezar(j, objetivo)) return false;
+        ultima = true;
+        cual = 0;
+        titulo("§4§lLA ÚLTIMA OPERACIÓN", "§eTres patrones azules. No hay mañana si pasan.");
+        Mensajes.recibir(j, Rol.RITSUKO, "Son los ecos del Impacto. Volvé. Es lo único que te pido.");
+        return true;
+    }
+
+    private static void tocar(net.minecraft.sounds.SoundEvent s) {
+        piloto.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundEntityPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(s), SoundSource.MUSIC, piloto, 0.8F, 1.0F,
+                nivel.random.nextLong()));
     }
 
     private static void titulo(String grande, String chico) {
@@ -101,6 +121,7 @@ public final class Operacion {
         jefe.addTag("ti_operacion");
         sostener(p);
         nivel.addFreshEntity(jefe);
+        compania = false;
         return true;
     }
 
@@ -147,11 +168,14 @@ public final class Operacion {
             return;
         }
         if (piloto.isDeadOrDying()) return;
+        // La pieza se repite: 30 s la de combate, 40 s la final.
+        int largo = ultima ? 20 * 40 : 20 * 30;
+        if ((reloj - 1) % largo == 0) tocar(ultima ? com.tercerimpacto.Sonidos.FINAL.get() : com.tercerimpacto.Sonidos.BATALLA.get());
         if (jefe == null) {
             int falta = PREPARACION - reloj;
             barra.setName(Component.literal("PATRÓN AZUL · contacto en " + (falta / 20 + 1) + " s"));
             barra.setProgress(Math.max(0, falta / (float) PREPARACION));
-            if (reloj % 30 == 0) sonar(SoundEvents.NOTE_BLOCK_BIT.value(), reloj % 60 == 0 ? 0.6F : 0.9F);
+            if (reloj % 50 == 1) sonar(com.tercerimpacto.Sonidos.ALARMA.get(), 1.0F);
             if (falta <= 0 && !aparecer()) terminar();
             return;
         }
@@ -176,12 +200,25 @@ public final class Operacion {
         barra.setName(Component.literal("Objetivo: la aldea · el Ángel está a " + (int) Math.max(0, falta) + " m"));
         barra.setProgress((float) Math.clamp(falta / (DISTANCIA - 25), 0, 1));
         if (reloj % 100 == 0 && falta < 50) sonar(SoundEvents.NOTE_BLOCK_BIT.value(), 0.5F);
-        if (falta <= 0 || reloj > 20 * 60 * 8) derrota();
+        if (falta <= 0 || reloj > 20 * 60 * (ultima ? 20 : 8)) derrota();
     }
 
     private static void victoria() {
         Progreso.sumar(piloto, "operaciones", 1);
+        if (ultima && ola < 2) {
+            cual = ++ola;
+            jefe = null;
+            reloj = PREPARACION - Math.min(200, PREPARACION / 2);
+            titulo("§e§lOTRO PATRÓN AZUL", "§fÁngel " + NOMBRES[cual] + " en diez segundos");
+            Mensajes.recibir(piloto, Rol.MISATO, "No bajes el arma. Viene otro.");
+            return;
+        }
         Progreso.premiar(piloto, 400, 350);
+        if (ultima) {
+            Progreso.poner(piloto, "final", 1);
+            terminar();
+            return;
+        }
         Honor.sumar(piloto, 12, "defendiste la aldea");
         titulo("§a§lÁNGEL NEUTRALIZADO", "§fLa aldea está a salvo");
         Mensajes.recibir(piloto, Rol.MISATO, "Patrón silenciado. Volvé a casa... y bien hecho.");
@@ -209,6 +246,9 @@ public final class Operacion {
     public static void terminar() {
         if (piloto != null) registrar("fin " + Thread.currentThread().getStackTrace()[2].getMethodName());
         if (barra != null) barra.removeAllPlayers();
+        if (piloto != null) {
+            piloto.connection.send(new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(null, SoundSource.MUSIC));
+        }
         if (nivel != null) sostener(null);
         piloto = null;
         jefe = null;

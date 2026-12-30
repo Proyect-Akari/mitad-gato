@@ -111,6 +111,18 @@ public final class Comandos {
                     com.tercerimpacto.mundo.Unidades.reparar(j);
                     return "mantenimiento";
                 }, 0))));
+        e.getDispatcher().register(Commands.literal("historia")
+                .executes(c -> correr(c, (j, n) -> {
+                    com.tercerimpacto.social.Historia.ahora(j);
+                    return "historia";
+                }, 0))
+                .then(Commands.literal("final").executes(c -> correr(c, (j, n) -> {
+                    if (!com.tercerimpacto.social.Historia.alFinal(j) && !j.isCreative()) return "todavía no: mirá /historia";
+                    var centro = com.tercerimpacto.mundo.Sitio.centro((net.minecraft.server.level.ServerLevel) j.level());
+                    if (centro.isEmpty() || j.blockPosition().distSqr(centro.get()) > 400 * 400) return "tenés que estar en la aldea";
+                    return com.tercerimpacto.sistemas.Operacion.ultima(j, centro.get()) ? "la última operación"
+                            : "ya hay una operación en curso";
+                }, 0))));
         e.getDispatcher().register(Commands.literal("guia").executes(c -> correr(c, (j, n) -> {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(j, new com.tercerimpacto.progreso.TerminalPayload(
                     "juego_guia", "Guía", java.util.List.of(), java.util.List.of(), java.util.List.of()));

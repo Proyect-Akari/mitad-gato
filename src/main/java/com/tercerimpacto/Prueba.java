@@ -474,7 +474,7 @@ final class Prueba {
             j.startRiding(u, true, true);
             u.puesto(j.blockPosition());
             u.lanzar();
-            com.tercerimpacto.sistemas.Operacion.empezar(j, j.blockPosition());
+            com.tercerimpacto.sistemas.Operacion.ultima(j, j.blockPosition());
         } else if (t == 230) {
             com.tercerimpacto.mundo.Unidades.orden(j, "atacar");
         } else if (t == 340) {
@@ -486,6 +486,13 @@ final class Prueba {
             LOG.info("MODELOS LISTOS");
         }
         if (t == 230) LOG.info("CHEQUEO catapulta subio={}", (int) (alturaMaxima - alturaInicial));
+        if (t == 340 && com.tercerimpacto.sistemas.Operacion.jefe() != null) com.tercerimpacto.sistemas.Operacion.jefe().kill(nivel);
+        if (t == 420) {
+            var otro = com.tercerimpacto.sistemas.Operacion.jefe();
+            LOG.info("CHEQUEO segunda_ola={}", otro == null ? "no" : otro.getType().getDescription().getString());
+            com.tercerimpacto.social.Historia.ahora(j);
+            com.tercerimpacto.sistemas.Operacion.terminar();
+        }
         if (t == 230 || t == 340) {
             var jefe = com.tercerimpacto.sistemas.Operacion.jefe();
             var cerca = nivel.getEntitiesOfClass(com.tercerimpacto.vehiculo.Unidad.class, j.getBoundingBox().inflate(300),

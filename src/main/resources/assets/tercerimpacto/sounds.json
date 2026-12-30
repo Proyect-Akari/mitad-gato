@@ -1,0 +1,83 @@
+{
+  "alarma": {
+    "subtitle": "subtitles.tercerimpacto.alarma",
+    "sounds": [
+      {
+        "name": "tercerimpacto:alarma",
+        "stream": false
+      }
+    ]
+  },
+  "paso_eva": {
+    "subtitle": "subtitles.tercerimpacto.paso_eva",
+    "sounds": [
+      {
+        "name": "tercerimpacto:paso_eva",
+        "stream": false
+      }
+    ]
+  },
+  "catapulta": {
+    "subtitle": "subtitles.tercerimpacto.catapulta",
+    "sounds": [
+      {
+        "name": "tercerimpacto:catapulta",
+        "stream": false
+      }
+    ]
+  },
+  "positron_carga": {
+    "subtitle": "subtitles.tercerimpacto.positron_carga",
+    "sounds": [
+      {
+        "name": "tercerimpacto:positron_carga",
+        "stream": false
+      }
+    ]
+  },
+  "positron_disparo": {
+    "subtitle": "subtitles.tercerimpacto.positron_disparo",
+    "sounds": [
+      {
+        "name": "tercerimpacto:positron_disparo",
+        "stream": false
+      }
+    ]
+  },
+  "campo_at": {
+    "subtitle": "subtitles.tercerimpacto.campo_at",
+    "sounds": [
+      {
+        "name": "tercerimpacto:campo_at",
+        "stream": false
+      }
+    ]
+  },
+  "radio": {
+    "subtitle": "subtitles.tercerimpacto.radio",
+    "sounds": [
+      {
+        "name": "tercerimpacto:radio",
+        "stream": false
+      }
+    ]
+  },
+  "musica_batalla": {
+    "subtitle": "subtitles.tercerimpacto.musica_batalla",
+    "sounds": [
+      {
+        "name": "tercerimpacto:musica_batalla",
+        "stream": true
+      }
+    ]
+  },
+  "musica_final": {
+    "subtitle": "subtitles.tercerimpacto.musica_final",
+    "sounds": [
+      {
+        "name": "tercerimpacto:musica_final",
+        "stream": true
+      }
+    ]
+  }
+}

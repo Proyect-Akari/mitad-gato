@@ -68,6 +68,7 @@ public class TercerImpacto {
         com.tercerimpacto.equipo.Equipo.COMPONENTES.register(modBus);
         com.tercerimpacto.progreso.Quimica.cargar();
         Contenido.BLOQUES.register(modBus);
+        Sonidos.REGISTRO.register(modBus);
         Contenido.ITEMS.register(modBus);
         Contenido.PESTANAS.register(modBus);
         Contenido.ENTIDADES.register(modBus);

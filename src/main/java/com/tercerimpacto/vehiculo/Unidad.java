@@ -140,7 +140,7 @@ public class Unidad extends PathfinderMob {
     public void lanzar() {
         entityData.set(LANZA, CUENTA);
         cortado = false;
-        sonar(SoundEvents.BEACON_POWER_SELECT, 6.0F, 0.6F);
+        sonar(com.tercerimpacto.Sonidos.CATAPULTA.get(), 6.0F, 1.0F);
     }
 
     /** La otra unidad pelea sola contra ese blanco; con null vuelve a su puesto. */
@@ -240,7 +240,7 @@ public class Unidad extends PathfinderMob {
             if (cuenta % 20 == 0) sonar(SoundEvents.NOTE_BLOCK_BIT.value(), 6.0F, 0.8F);
             if (cuenta == 1) {
                 sonar(SoundEvents.GENERIC_EXPLODE.value(), 6.0F, 1.4F);
-                sonar(SoundEvents.FIREWORK_ROCKET_LAUNCH, 8.0F, 0.5F);
+                sonar(com.tercerimpacto.Sonidos.DISPARO.get(), 4.0F, 1.6F);
                 chispa(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 1, 0), 150, 6);
                 chispa(nivel, ParticleTypes.FLAME, position().add(0, 1, 0), 80, 4);
             }
@@ -268,7 +268,7 @@ public class Unidad extends PathfinderMob {
             entityData.set(TOMA, casa);
             entityData.set(ENERGIA, cable ? Math.min(AUTONOMIA, energia() + 20) : Math.max(0, energia() - 1));
             if (tickCount % 12 == 0 && getDeltaMovement().horizontalDistanceSqr() > 0.001) {
-                nivel.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_STEP, SoundSource.NEUTRAL, 2.0F, 0.5F);
+                nivel.playSound(null, blockPosition(), com.tercerimpacto.Sonidos.PASO.get(), SoundSource.NEUTRAL, 2.0F, 1.0F);
                 nivel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 0.3, getZ(), 8, 2, 0.2, 2, 0.01);
             }
         } else {
@@ -324,8 +324,7 @@ public class Unidad extends PathfinderMob {
         if (cual == POSITRON) {
             fundidos.clear();
             surcado = 0;
-            sonar(SoundEvents.WARDEN_SONIC_CHARGE, 6.0F, 0.5F);
-            sonar(SoundEvents.BEACON_POWER_SELECT, 6.0F, 0.5F);
+            sonar(com.tercerimpacto.Sonidos.CARGA.get(), 6.0F, 1.0F);
         } else {
             sonar(SoundEvents.PISTON_EXTEND, 3.0F, 0.5F);
         }
@@ -400,8 +399,7 @@ public class Unidad extends PathfinderMob {
                 if (t % 9 == 0) sonar(SoundEvents.AMETHYST_BLOCK_RESONATE, 6.0F, 0.5F + t / 30.0F);
             } else if (t <= CARGA + FUEGO) {
                 if (t == CARGA + 1) {
-                    sonar(SoundEvents.GENERIC_EXPLODE.value(), 10.0F, 0.4F);
-                    sonar(SoundEvents.WARDEN_SONIC_BOOM, 10.0F, 0.5F);
+                    sonar(com.tercerimpacto.Sonidos.DISPARO.get(), 10.0F, 1.0F);
                     chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, desde, 3, 3);
                     chispa(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 1, 0), 120, 8);
                 }
@@ -467,7 +465,7 @@ public class Unidad extends PathfinderMob {
     /** Despliega el campo delante de la unidad. */
     public void desplegar() {
         entityData.set(BARRERA, DURA);
-        level().playSound(null, blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 4.0F, 1.6F);
+        level().playSound(null, blockPosition(), com.tercerimpacto.Sonidos.CAMPO.get(), SoundSource.PLAYERS, 4.0F, 1.0F);
         level().playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 4.0F, 0.5F);
     }
 

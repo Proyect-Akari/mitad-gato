@@ -16,7 +16,10 @@ public class GuiaScreen extends Screen {
             {"Nuevo", "Cámaras: agachada + cortador las apaga.", "Gorra+bufanda y suéter civil: disfraz.", "Sacá la tarjeta a técnicos por la espalda.", "El caldo abriga. Dormí limpia."},
             {"Máquinas", "Batería, lámpara UV y extractor van al cable.", "Un pilar cableado se apaga sin corriente.", "Égida y Centinela: /unidades y clic derecho. B ataca, N campo A.T., V arma.", "Pescá en agua purificada."},
             {"Jefes", "Se llaman con sus sellos (8 fragmentos y un bloque).", "Hueso: Nefilim. Hierro: Behemot. Oro: Ofanim.", "Rojo es rayo o pisotón, ámbar es lluvia.", "Saltá la onda del pisotón."},
-            {"Para probar", "/ark chapter 2   /ark weather 1", "/ark set_trust misato 60", "/ark set_honor 90   /ark contract 4", "/ark debug_ai"}};
+            {"Qué hago ahora", "/historia: tu paso actual y cómo hacerlo.", "La lista [J] muestra «Historia».", "La historia tiene un final."},
+            {"Alarmas", "Cada 3 días un Ángel va hacia la aldea.", "Tenés 45 s: /unidades pedir y subí.", "Si llega, quedan escombros y daños.", "Asuka o Mari salen con la otra unidad."},
+            {"En el EVA", "B ataca, N campo A.T., V cambia arma.", "El cable recarga; se corta por la espalda", "o a más de 64 bloques.", "Se reconecta volviendo al puesto.", "El rifle rompe el terreno para siempre."},
+            {"Para probar", "/ark chapter 2   /ark weather 1", "/ark set_trust misato 60", "/ark set_honor 90   /ark contract 4", "/ark debug_ai   /ark operacion"}};
     private int pagina;
 
     public GuiaScreen() {
