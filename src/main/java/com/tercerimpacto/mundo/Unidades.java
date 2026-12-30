@@ -225,6 +225,7 @@ public final class Unidades {
         else if (accion.equals("guardia_si")) u.cubrirse(true);
         else if (accion.equals("guardia_no")) u.cubrirse(false);
         else if (accion.equals("pulso")) u.pulso();
+        else if (accion.startsWith("carrera")) u.corriendo(Integer.parseInt(accion.substring(7)));
     }
 
     public static void reparar(ServerPlayer j) {

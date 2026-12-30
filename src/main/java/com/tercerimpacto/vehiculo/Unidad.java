@@ -55,7 +55,7 @@ public class Unidad extends PathfinderMob {
     public boolean pideCorrer;
     private float impulso, giroAntes;
     public float zancada, zancadaAntes;
-    private double antesX, antesZ, recorrido, velocidad, caida;
+    private double antesX, antesZ, recorrido, caida;
     private int combo, ultimoGolpe, esperaDuelo, ultimoPulso, pulsoPerfecto, dueloCliente = -1;
     private float barraDuelo;
     private boolean pie;
@@ -132,6 +132,11 @@ public class Unidad extends PathfinderMob {
     /** Cuánto está corriendo, de 0 a 1. */
     public float carrera() {
         return level().isClientSide() && impulso > 0 ? impulso : entityData.get(CARRERA) / 100.0F;
+    }
+
+    /** El impulso lo calcula el cliente de la piloto, que es quien mueve la unidad. */
+    public void corriendo(int decimos) {
+        entityData.set(CARRERA, Math.clamp(decimos * 10, 0, 100));
     }
 
     public void cubrirse(boolean si) {
@@ -294,9 +299,7 @@ public class Unidad extends PathfinderMob {
         antesX = getX();
         antesZ = getZ();
         if (d > 8) d = 0;
-        velocidad += (d - velocidad) * 0.3;
-        int correr = (int) Math.clamp((velocidad - 0.75) / 1.2 * 100, 0, 100);
-        if (correr != entityData.get(CARRERA)) entityData.set(CARRERA, correr);
+        int correr = entityData.get(CARRERA);
         if (lanzando() > 0) return;
         // Caída grande: cráter al aterrizar.
         if (!onGround()) {
@@ -398,7 +401,7 @@ public class Unidad extends PathfinderMob {
             boolean corre = pideCorrer && piloto.zza > 0 && !guardia() && duelo() < 0 && lanzando() == 0;
             impulso = Math.clamp(impulso + (corre ? 0.008F + sincro() / 12000.0F : -0.06F), 0, 1);
             impulso = Math.max(0, impulso - Math.abs(net.minecraft.util.Mth.wrapDegrees(giro - giroAntes)) / 500.0F);
-            if (horizontalCollision) impulso *= 0.5F;
+            if (horizontalCollision) impulso *= 0.93F;
             giroAntes = giro;
         }
         setRot(giro, piloto.getXRot() * 0.3F);
@@ -492,6 +495,7 @@ public class Unidad extends PathfinderMob {
             andar(nivel);
         } else {
             if (guardia()) entityData.set(GUARDIA, false);
+            corriendo(0);
             if (cable()) entityData.set(CABLE, false);
             if (puesto != 0 && tickCount % 40 == 0 && casa.distSqr(blockPosition()) > 4) {
                 entityData.set(ACCION, NADA);

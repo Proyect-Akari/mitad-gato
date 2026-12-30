@@ -36,6 +36,7 @@ public final class CabinaHud {
     }
 
     private static boolean pegaba;
+    private static int corria;
 
     /** Correr, cubrirse, pegar y las pulsaciones del duelo. */
     private static void mandos(Minecraft mc, Unidad u) {
@@ -47,10 +48,10 @@ public final class CabinaHud {
         } else if (PRUEBA && u.tickCount == 180) {
             mc.options.keyUp.setDown(false);
         }
-        if (PRUEBA && u.tickCount % 20 == 0) {
-            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO mando tick={} zza={} impulso={} lanza={} paso={} pos={} vel={} local={}",
-                    u.tickCount, mc.player.zza, u.carrera(), u.lanzando(), u.zancada,
-                    u.blockPosition().toShortString(), u.getDeltaMovement(), u.isLocalInstanceAuthoritative());
+        int decimos = Math.round(u.carrera() * 10);
+        if (decimos != corria || u.tickCount % 20 == 0) {
+            corria = decimos;
+            orden("carrera" + decimos);
         }
         boolean cubre = juego && mc.options.keyUse.isDown();
         if (cubre != cubria) {
