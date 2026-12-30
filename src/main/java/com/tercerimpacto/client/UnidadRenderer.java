@@ -166,15 +166,19 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         super.extractRenderState(u, estado, parcial);
         estado.arma = u.empunada();
         estado.accion = u.accion();
-        estado.paso = u.paso() + parcial;
+        estado.paso = u.pasoVista() + parcial;
         estado.fase = u.walkAnimation.position(parcial) * 0.2F;
         estado.marcha = Math.min(1, u.walkAnimation.speed(parcial) * 2.2F);
         estado.despierta = u.despiertaAntes + (u.despierta - u.despiertaAntes) * parcial;
         var mc = net.minecraft.client.Minecraft.getInstance();
         estado.cabina = mc.player != null && mc.player.getVehicle() == u && mc.options.getCameraType().isFirstPerson();
+        if (estado.cabina) {
+            estado.bodyRot = mc.player.getViewYRot(parcial);
+            estado.yRot = 0;
+        }
         estado.mirada = u.getFirstPassenger() == null ? 0 : (float) Math.toRadians(u.getFirstPassenger().getViewXRot(parcial));
-        boolean fuego = u.accion() == Unidad.POSITRON && u.paso() > Unidad.CARGA && u.paso() <= Unidad.CARGA + Unidad.FUEGO;
-        boolean carga = u.accion() == Unidad.POSITRON && u.paso() <= Unidad.CARGA;
+        boolean fuego = u.accion() == Unidad.POSITRON && u.pasoVista() > Unidad.CARGA && u.pasoVista() <= Unidad.CARGA + Unidad.FUEGO;
+        boolean carga = u.accion() == Unidad.POSITRON && u.pasoVista() <= Unidad.CARGA;
         estado.boca = fuego || carga ? Unidad.boca(u.getYRot(parcial)) : null;
         estado.fin = fuego ? u.finRayo() : null;
     }

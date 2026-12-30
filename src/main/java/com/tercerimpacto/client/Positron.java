@@ -13,15 +13,9 @@ import com.tercerimpacto.vehiculo.Unidad;
 
 /** El rayo de positrones: núcleo blanco, dos envolturas, anillos que viajan y la esfera de la boca. */
 final class Positron {
-    private static boolean avisado;
-
     static void dibujar(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
         var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
         float t = e.paso, edad = e.ageInTicks;
-        if (System.getenv("TI_PRUEBA") != null && e.fin != null && !avisado) {
-            avisado = true;
-            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO rayo paso={} boca={} fin={}", t, e.boca, e.fin);
-        }
         if (e.fin == null) {
             // Carga: una esfera que crece y aros que se cierran sobre la boca.
             float k = Math.min(1, t / Unidad.CARGA);
@@ -46,9 +40,6 @@ final class Positron {
         float late = 1 + (float) Math.sin(edad * 2.5F) * 0.08F;
         float g = grosor * late;
         colector.submitCustomGeometry(pose, tipo, (p, v) -> {
-            if (System.getenv("TI_PRUEBA") != null && (int) edad % 10 == 0) {
-                com.mojang.logging.LogUtils.getLogger().info("CHEQUEO rayo dibujado paso={}", t);
-            }
             tubo(p, v, e.boca, punta, 1.3F * g, edad * 3, 255, 255, 255);
             tubo(p, v, e.boca, punta, 2.4F * g, -edad * 2, 255, 190, 90);
             tubo(p, v, e.boca, punta, 3.6F * g, edad, 110, 50, 190);

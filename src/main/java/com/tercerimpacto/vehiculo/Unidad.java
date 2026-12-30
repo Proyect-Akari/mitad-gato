@@ -51,11 +51,16 @@ public class Unidad extends PathfinderMob {
     private static final EntityDataAccessor<Float> FIN_Y = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> FIN_Z = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
     private int surcado;
-    private static int rotos;
     private final java.util.Set<Entity> fundidos = new java.util.HashSet<>();
     private long puesto;
     /** Solo en el cliente: cuánto lleva despierta (0 encorvada, 40 erguida). */
     public int despierta, despiertaAntes;
+    private int pasoCliente, accionCliente;
+
+    /** El paso de la acción para dibujar: el cliente lo cuenta solo, porque el del servidor llega de a saltos. */
+    public int pasoVista() {
+        return level().isClientSide() ? pasoCliente : paso();
+    }
 
     public Unidad(EntityType<? extends PathfinderMob> tipo, Level nivel) {
         super(tipo, nivel);
@@ -174,6 +179,12 @@ public class Unidad extends PathfinderMob {
     public void tick() {
         super.tick();
         if (level().isClientSide()) {
+            if (accion() != accionCliente) {
+                accionCliente = accion();
+                pasoCliente = paso();
+            } else if (accionCliente != NADA) {
+                pasoCliente++;
+            }
             despiertaAntes = despierta;
             despierta = isVehicle() ? Math.min(40, despierta + 1) : Math.max(0, despierta - 2);
         }
@@ -298,11 +309,8 @@ public class Unidad extends PathfinderMob {
                     chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, desde, 3, 3);
                     chispa(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 1, 0), 120, 8);
                 }
-                if (t <= CARGA + 16) perforar(nivel, desde, position().add(finRayo()), (t - CARGA) * 10);
+                perforar(nivel, desde, position().add(finRayo()), Math.min(160, (t - CARGA) * 4));
             }
-        }
-        if (cual == POSITRON && t == CARGA + 17 && System.getenv("TI_PRUEBA") != null) {
-            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO surco bloques={} fin={}", rotos, finRayo());
         }
         if (t >= fin) entityData.set(ACCION, NADA);
     }
@@ -350,7 +358,6 @@ public class Unidad extends PathfinderMob {
         if (e.isAir() || e.hasBlockEntity() || e.getDestroySpeed(nivel, p) < 0
                 || com.tercerimpacto.mundo.Sitio.dentro(nivel, p)) return;
         nivel.setBlock(p, por.defaultBlockState(), 2);
-        rotos++;
     }
 
     private static <T extends net.minecraft.core.particles.ParticleOptions> void chispa(ServerLevel nivel, T tipo, Vec3 p,

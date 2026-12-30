@@ -5,12 +5,15 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
+import com.tercerimpacto.TercerImpacto;
 import com.tercerimpacto.vehiculo.Unidad;
 
 /** La cabina: consola ámbar y roja con celdas hexagonales, tres sistemas, puntería y alarmas. */
@@ -31,31 +34,11 @@ public final class CabinaHud {
             anterior = null;
         }
         temblor *= 0.86F;
-        if (System.getenv("TI_PRUEBA") != null) fotoExterna(mc);
         if (dentro && mc.player.getVehicle() instanceof Unidad u) {
-            int t = u.paso();
+            int t = u.pasoVista();
             if (u.accion() == Unidad.POSITRON && t > Unidad.CARGA && t < Unidad.CARGA + Unidad.FUEGO) temblor = 2.6F;
             else if (u.accion() == Unidad.TAJO && t >= 12 && t <= 14) temblor = 1.8F;
             else if (u.accion() == Unidad.ESTOCADA && t >= 14 && t <= 16) temblor = 2.0F;
-        }
-    }
-
-    /** Solo para las pruebas: durante el disparo mira la unidad desde un costado. */
-    private static void fotoExterna(Minecraft mc) {
-        if (mc.player == null) return;
-        if (mc.player.getVehicle() instanceof Unidad u && u.accion() == Unidad.POSITRON && u.paso() > Unidad.CARGA + 4
-                && u.paso() < Unidad.CARGA + Unidad.FUEGO) {
-            if (mc.getCameraEntity() == mc.player) {
-                var ojo = new net.minecraft.world.entity.Marker(net.minecraft.world.entity.EntityType.MARKER, mc.level);
-                double dx = -20, dy = -18, dz = -95;
-                ojo.snapTo(u.getX() + 60, u.getY() + 40, u.getZ() + 95, (float) Math.toDegrees(Math.atan2(-dx, dz)),
-                        (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))));
-                mc.setCameraEntity(ojo);
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
-                com.mojang.logging.LogUtils.getLogger().info("DISPARO CAMARA paso={}", u.paso());
-            }
-        } else if (mc.getCameraEntity() != mc.player) {
-            mc.setCameraEntity(mc.player);
         }
     }
 
@@ -82,37 +65,29 @@ public final class CabinaHud {
         }
     }
 
-    private static void linea(GuiGraphics g, double x0, double y0, double x1, double y1, int color) {
-        int n = (int) Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-        for (int i = 0; i <= n; i++) {
-            int x = (int) Math.round(x0 + (x1 - x0) * i / Math.max(1, n)), y = (int) Math.round(y0 + (y1 - y0) * i / Math.max(1, n));
-            g.fill(x, y, x + 1, y + 1, color);
-        }
+    // Cada pieza es una textura: rellenar píxel por píxel hacía miles de elementos por cuadro.
+    private static final Identifier HEX_BORDE = TercerImpacto.id("textures/gui/hex_borde.png");
+    private static final Identifier HEX_LLENO = TercerImpacto.id("textures/gui/hex_lleno.png");
+    private static final Identifier PANAL = TercerImpacto.id("textures/gui/panal.png");
+    private static final Identifier FRANJAS = TercerImpacto.id("textures/gui/franjas.png");
+    private static final boolean PRUEBA = System.getenv("TI_PRUEBA") != null;
+
+    private static void pieza(GuiGraphics g, Identifier textura, int x, int y, int ancho, int alto, int texAncho, int texAlto,
+            int color) {
+        g.blit(RenderPipelines.GUI_TEXTURED, textura, x, y, 0, 0, ancho, alto, texAncho, texAlto, texAncho, texAlto, color);
     }
 
     private static void hexagono(GuiGraphics g, int cx, int cy, int r, int borde, int relleno) {
-        if (relleno != 0) {
-            int alto = (int) (r * 0.87);
-            for (int y = -alto; y <= alto; y++) {
-                int w = r - Math.abs(y) * r / (2 * Math.max(1, alto));
-                g.fill(cx - w, cy + y, cx + w + 1, cy + y + 1, relleno);
-            }
-        }
-        for (int i = 0; i < 6; i++) {
-            double a = i * Math.PI / 3, b = a + Math.PI / 3;
-            linea(g, cx + Math.cos(a) * r, cy + Math.sin(a) * r, cx + Math.cos(b) * r, cy + Math.sin(b) * r, borde);
-        }
+        int alto = Math.round(r * 46 / 26F);
+        if (relleno != 0) pieza(g, HEX_LLENO, cx - r, cy - alto / 2, r * 2, alto, 52, 46, relleno);
+        pieza(g, HEX_BORDE, cx - r, cy - alto / 2, r * 2, alto, 52, 46, borde);
     }
 
     private static void franjas(GuiGraphics g, int x, int y, int ancho, int alto, int corre) {
-        g.fill(x, y, x + ancho, y + alto, ROJO);
-        for (int i = -alto; i < ancho; i += 10) {
-            int k = i + corre % 10;
-            for (int l = 0; l < alto; l++) {
-                int a = Math.max(x, x + k + l), b = Math.min(x + ancho, x + k + l + 5);
-                if (b > a) g.fill(a, y + l, b, y + l + 1, 0xFF140604);
-            }
-        }
+        int corrido = Math.floorMod(corre, 10);
+        g.enableScissor(x, y, x + ancho, y + alto);
+        for (int i = x - corrido; i < x + ancho; i += 40) pieza(g, FRANJAS, i, y, 40, alto, 40, 8, 0xFFFFFFFF);
+        g.disableScissor();
     }
 
     private static void panel(GuiGraphics g, Minecraft mc, int x, int y, int w, int h, String titulo, int color) {
@@ -128,10 +103,10 @@ public final class CabinaHud {
 
     static void dibujar(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (System.getenv("TI_PRUEBA") != null && mc.player != null && mc.player.getVehicle() instanceof Unidad v && v.tickCount / 40 != visto) {
+        if (PRUEBA && mc.player != null && mc.player.getVehicle() instanceof Unidad v && v.tickCount / 40 != visto) {
             visto = v.tickCount / 40;
             mc.options.hideGui = false; // las capturas anteriores lo dejan oculto
-            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO cabina accion={} paso={}", v.accion(), v.paso());
+            com.mojang.logging.LogUtils.getLogger().info("CHEQUEO cabina accion={} paso={}", v.accion(), v.pasoVista());
             com.mojang.logging.LogUtils.getLogger().info("CHEQUEO cabina vista={} pantalla={} oculto={} y={} ojo={}", mc.options.getCameraType(),
                     mc.screen == null ? "nada" : mc.screen.getClass().getSimpleName(), mc.options.hideGui, (int) v.getY(),
                     (int) mc.player.getEyeY());
@@ -143,22 +118,20 @@ public final class CabinaHud {
         boolean critico = u.integridad() < 35 || u.energia() < 20 * 60;
         boolean parpadeo = t / 6 % 2 == 0;
 
-        // Panal en los bordes.
-        for (int i = 0; i < 5; i++) {
-            for (int j = 0; j < 2; j++) {
-                int hx = 14 + j * 17, hy = 34 + i * 20 + j * 10;
-                if (hy > h - 130) continue;
-                hexagono(g, hx, hy, 11, TENUE, (t / 8 + i * 3 + j * 5) % 11 == 0 ? 0x70FFA820 : 0);
-                hexagono(g, w - hx, hy + 90, 11, TENUE, (t / 8 + i * 7 + j) % 13 == 0 ? 0x70E0242C : 0);
-            }
+        // Panal en los bordes, con alguna celda encendida.
+        if (h > 250) {
+            pieza(g, PANAL, 2, 22, 40, 110, 40, 110, TENUE);
+            pieza(g, PANAL, w - 42, 112, 40, 110, 40, 110, TENUE);
+            int celda = t / 8 % 10;
+            hexagono(g, 14 + celda % 2 * 17, 34 + celda / 2 * 20 + celda % 2 * 10, 11, TENUE, 0x70FFA820);
+            hexagono(g, w - 30 + celda % 2 * 17, 124 + celda / 2 * 20 + celda % 2 * 10, 11, TENUE, 0x70E0242C);
         }
         franjas(g, 0, 0, w, 5, t);
         franjas(g, 0, h - 5, w, 5, -t + 1000000);
         // Esquinas del visor.
         for (int[] e : new int[][] {{6, 8, 1, 1}, {w - 7, 8, -1, 1}, {6, h - 9, 1, -1}, {w - 7, h - 9, -1, -1}}) {
-            linea(g, e[0], e[1], e[0] + e[2] * 60, e[1], AMBAR);
-            linea(g, e[0], e[1], e[0], e[1] + e[3] * 26, AMBAR);
-            linea(g, e[0] + e[2] * 60, e[1], e[0] + e[2] * 72, e[1] + e[3] * 8, AMBAR);
+            g.fill(Math.min(e[0], e[0] + e[2] * 70), e[1], Math.max(e[0], e[0] + e[2] * 70) + 1, e[1] + 1, AMBAR);
+            g.fill(e[0], Math.min(e[1], e[1] + e[3] * 26), e[0] + 1, Math.max(e[1], e[1] + e[3] * 26) + 1, AMBAR);
         }
 
         // Tres sistemas que deciden: cada uno se pone rojo si su parte falla.
@@ -168,7 +141,6 @@ public final class CabinaHud {
         for (int i = 0; i < 3; i++) {
             boolean mal = valores[i] < 35;
             int x = donde[i][0], y = donde[i][1];
-            linea(g, x, y, w - 72, 70, TENUE);
             hexagono(g, x, y, 24, mal ? ROJO : AMBAR, mal && parpadeo ? 0xC0801018 : FONDO);
             g.drawCenteredString(mc.font, sistemas[i], x, y - 10, AMARILLO);
             g.drawCenteredString(mc.font, valores[i] + "%", x, y + 2, mal ? 0xFFFF5050 : 0xFFFFFFFF);
@@ -177,11 +149,11 @@ public final class CabinaHud {
         // Estado de la unidad y onda del enlace.
         panel(g, mc, 40, 16, 132, 62, u.getType().getDescription().getString().toUpperCase() + "  //  ENLACE", AMBAR);
         double amp = 3 + u.sincro() / 14.0;
-        for (int x = 0; x < 120; x++) {
+        for (int x = 0; x < 120; x += 3) {
             int y1 = 46 + (int) (Math.sin((x + t * 3) * 0.19) * amp * Math.sin(x * 0.026));
             int y2 = 46 + (int) (Math.sin((x - t * 2) * 0.31) * amp * 0.6);
-            g.fill(46 + x, y2, 47 + x, y2 + 1, 0xA0E0242C);
-            g.fill(46 + x, y1, 47 + x, y1 + 1, AMARILLO);
+            g.fill(46 + x, y2, 49 + x, y2 + 1, 0xA0E0242C);
+            g.fill(46 + x, y1, 49 + x, y1 + 1, AMARILLO);
         }
         g.drawString(mc.font, "SINCRONÍA " + u.sincro() + "%", 46, 66, AMARILLO);
 
@@ -215,14 +187,14 @@ public final class CabinaHud {
         }
 
         // Puntería.
-        boolean rifle = u.cual() == 1, cargando = u.accion() == Unidad.POSITRON && u.paso() <= Unidad.CARGA;
-        float k = cargando ? Math.min(1, u.paso() / (float) Unidad.CARGA) : 0;
+        boolean rifle = u.cual() == 1, cargando = u.accion() == Unidad.POSITRON && u.pasoVista() <= Unidad.CARGA;
+        float k = cargando ? Math.min(1, u.pasoVista() / (float) Unidad.CARGA) : 0;
         int color = cargando && k > 0.85F ? ROJO : AMBAR;
         hexagono(g, cx, cy, 14, color, 0);
         g.fill(cx - 1, cy - 1, cx + 1, cy + 1, color);
-        linea(g, cx - 30, cy, cx - 18, cy, color);
-        linea(g, cx + 18, cy, cx + 30, cy, color);
-        linea(g, cx, cy + 18, cx, cy + 26, color);
+        g.fill(cx - 30, cy, cx - 18, cy + 1, color);
+        g.fill(cx + 18, cy, cx + 31, cy + 1, color);
+        g.fill(cx, cy + 18, cx + 1, cy + 27, color);
         if (rifle) {
             int r = cargando ? (int) (70 - 44 * k) : 40;
             double giro = cargando ? t * 0.15 : 0;
@@ -230,7 +202,6 @@ public final class CabinaHud {
                 double a = giro + i * Math.PI / 2 + Math.PI / 4;
                 int x = cx + (int) (Math.cos(a) * r), y = cy + (int) (Math.sin(a) * r);
                 hexagono(g, x, y, 5, color, cargando ? 0x90E0242C : 0);
-                linea(g, x, y, cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14), color);
             }
         }
         if (cargando) {
