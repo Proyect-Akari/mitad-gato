@@ -32,6 +32,17 @@ import com.tercerimpacto.vehiculo.Unidad;
  */
 public class Jefe extends Enemigo {
     public static final int PISOTON = 1, RAYO = 2, LLUVIA = 3, AVISO = 50;
+    // 4 y 5 quedan para las poses de aturdido y de duelo.
+    public static final int EMBESTIDA = 6, ANDANADA = 7, BARRIDO = 8, GARRA = 9;
+    private static final class Orbe {
+        Vec3 p, v;
+        int vida = 90;
+        Orbe(Vec3 p, Vec3 v) { this.p = p; this.v = v; }
+    }
+    private final List<Orbe> orbes = new ArrayList<>();
+    private final java.util.Set<Integer> alcanzados = new java.util.HashSet<>();
+    private Vec3 rumbo = Vec3.ZERO;
+    private int ultimo;
     private final ServerBossEvent barra;
     private final List<Vec3> marcas = new ArrayList<>();
     private Vec3 apunta = Vec3.ZERO;
@@ -68,12 +79,14 @@ public class Jefe extends Enemigo {
 
     public void enDuelo(boolean si) {
         enDuelo = si;
+        orbes.clear();
         ataque = 0;
         espera = 90;
         carga(si ? 501 : 0);
     }
 
     public void aturdir(int ticks) {
+        orbes.clear();
         aturdido = ticks;
         ataque = 0;
         carga(401);
@@ -161,14 +174,69 @@ public class Jefe extends Enemigo {
             sonar(SoundEvents.WARDEN_STEP, 8.0F, 0.5F);
             nube(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 0.5, 0), 20, getBbWidth() / 2);
         }
+        volarOrbes(nivel, presa);
         if (ataque == 0) {
-            if (presa != null && --espera <= 0) empezar(1 + random.nextInt(3), presa);
+            if (presa != null && --espera <= 0) empezar(elegir(presa), presa);
         } else {
             avanzar(nivel, presa);
         }
     }
 
+    /** De cerca araña o pisa; de lejos dispara o se le viene encima. Nunca repite el mismo dos veces. */
+    private int elegir(Entity presa) {
+        double d = Math.sqrt(presa.distanceToSqr(getX(), presa.getY(), getZ()));
+        int[] opciones = d < getBbWidth() / 2 + 22
+                ? new int[] {GARRA, GARRA, PISOTON, BARRIDO, ANDANADA}
+                : new int[] {RAYO, LLUVIA, EMBESTIDA, EMBESTIDA, ANDANADA, BARRIDO};
+        int cual;
+        do {
+            cual = opciones[random.nextInt(opciones.length)];
+        } while (cual == ultimo);
+        return cual;
+    }
+
+    /** Las unidades tienen mucho aguante: contra ellas los golpes pesan más. */
+    private void danar(ServerLevel nivel, LivingEntity v, float dano) {
+        v.hurtServer(nivel, nivel.damageSources().mobAttack(this), v instanceof Unidad ? dano * 1.5F : dano);
+    }
+
+    private void volarOrbes(ServerLevel nivel, Entity presa) {
+        for (var it = orbes.iterator(); it.hasNext();) {
+            Orbe o = it.next();
+            // Persiguen un poco: hay que moverse de verdad, cubrirse o saltar por encima.
+            if (presa != null && o.vida > 45) {
+                Vec3 hacia = presa.position().add(0, presa.getBbHeight() / 2, 0).subtract(o.p).normalize();
+                o.v = o.v.scale(0.9).add(hacia.scale(0.19)).normalize().scale(1.5 + fase * 0.15);
+            }
+            o.p = o.p.add(o.v);
+            nube(nivel, ROJO, o.p, 6, 0.7);
+            nube(nivel, ParticleTypes.END_ROD, o.p, 1, 0.2);
+            boolean choco = false;
+            for (LivingEntity v : nivel.getEntitiesOfClass(LivingEntity.class, new AABB(o.p, o.p).inflate(1.5))) {
+                if (v == this || v instanceof Enemigo) continue;
+                danar(nivel, v, 10);
+                choco = true;
+            }
+            var pos = net.minecraft.core.BlockPos.containing(o.p);
+            if (choco || --o.vida <= 0 || !nivel.getBlockState(pos).getCollisionShape(nivel, pos).isEmpty()) {
+                nube(nivel, ParticleTypes.EXPLOSION, o.p, 3, 1);
+                sonar(SoundEvents.GENERIC_EXPLODE.value(), 2.0F, 1.6F);
+                it.remove();
+            }
+        }
+    }
+
+    /** Golpe que alcanza una sola vez por ataque a cada blanco; si una unidad lo resiste, hay duelo. */
+    private boolean alcanzar(ServerLevel nivel, LivingEntity v, float dano) {
+        if (v == this || v instanceof Enemigo || !alcanzados.add(v.getId())) return false;
+        if (v instanceof Unidad u && u.intentarDuelo(this, u.resistiendo())) return true;
+        danar(nivel, v, dano);
+        return false;
+    }
+
     private void empezar(int cual, Entity presa) {
+        ultimo = cual;
+        alcanzados.clear();
         ataque = cual;
         reloj = 0;
         apunta = presa.position();
@@ -234,9 +302,85 @@ public class Jefe extends Enemigo {
                         double d = Math.sqrt(v.distanceToSqr(getX(), v.getY(), getZ()));
                         if (v != this && !(v instanceof Enemigo) && Math.abs(d - radio) < 2 && v.onGround()) {
                             if (v instanceof Unidad u && u.intentarDuelo(this, u.resistiendo())) return;
-                            v.hurtServer(nivel, nivel.damageSources().mobAttack(this), 16);
+                            danar(nivel, v, 16);
                         }
                     }
+                }
+            }
+        } else if (ataque == EMBESTIDA) {
+            int aviso = 30;
+            duracion = aviso + 45;
+            if (reloj < aviso - 8 && presa != null) {
+                rumbo = presa.position().subtract(position()).multiply(1, 0, 1).normalize();
+                mirar(presa.position());
+            }
+            if (reloj < aviso && reloj % 4 == 0) {
+                linea(nivel, ROJO, position().add(0, 1, 0), position().add(rumbo.scale(60)).add(0, 1, 0), 2);
+            }
+            if (reloj == aviso) sonar(SoundEvents.WARDEN_ROAR, 8.0F, 0.8F);
+            if (reloj >= aviso && reloj < aviso + 28) {
+                double v = 1.7 + fase * 0.25;
+                setDeltaMovement(rumbo.x * v, getDeltaMovement().y, rumbo.z * v);
+                nube(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 1, 0), 14, getBbWidth() / 2);
+                for (LivingEntity e : nivel.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(3, 1, 3))) {
+                    if (alcanzar(nivel, e, 22)) return;
+                }
+            }
+        } else if (ataque == ANDANADA) {
+            int aviso = 25;
+            duracion = aviso + 30;
+            if (presa != null) mirar(presa.position());
+            if (reloj < aviso) nube(nivel, ROJO, ojo().add(0, 4, 0), 10, 5 - reloj / 6.0);
+            if (reloj >= aviso && (reloj - aviso) % 4 == 0 && (reloj - aviso) / 4 < 3 + fase * 2 && presa != null) {
+                Vec3 sale = ojo().add(random.nextInt(13) - 6, random.nextInt(8), random.nextInt(13) - 6);
+                Vec3 hacia = presa.position().add(0, presa.getBbHeight() / 2, 0).subtract(sale).normalize();
+                orbes.add(new Orbe(sale, hacia.scale(1.6)));
+                sonar(SoundEvents.BLAZE_SHOOT, 6.0F, 0.5F);
+            }
+        } else if (ataque == BARRIDO) {
+            int aviso = 35, largo = 30;
+            duracion = aviso + largo + 15;
+            if (reloj < aviso - 10 && presa != null) {
+                rumbo = presa.position().subtract(position()).multiply(1, 0, 1).normalize();
+                mirar(presa.position());
+            }
+            double base = Math.atan2(rumbo.z, rumbo.x);
+            double alto = position().y + 6;
+            Vec3 desde = ojo();
+            if (reloj < aviso && reloj % 4 == 0) {
+                for (int lado : new int[] {-1, 1}) {
+                    double a = base + lado * 0.9;
+                    linea(nivel, AMBAR, desde, new Vec3(getX() + Math.cos(a) * 70, alto, getZ() + Math.sin(a) * 70), 2.5);
+                }
+            }
+            if (reloj == aviso) sonar(SoundEvents.WARDEN_SONIC_BOOM, 8.0F, 0.5F);
+            if (reloj >= aviso && reloj < aviso + largo) {
+                double a = base - 0.9 + 1.8 * (reloj - aviso) / largo;
+                Vec3 fin = new Vec3(getX() + Math.cos(a) * 70, alto, getZ() + Math.sin(a) * 70);
+                linea(nivel, ParticleTypes.FLAME, desde, fin, 1.2);
+                linea(nivel, ROJO, desde, fin, 1.5);
+                for (LivingEntity e : nivel.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(70, 8, 70))) {
+                    double dx = e.getX() - getX(), dz = e.getZ() - getZ();
+                    double dif = net.minecraft.util.Mth.wrapDegrees(Math.toDegrees(Math.atan2(dz, dx) - a));
+                    // Pasa a ras: quien está en el aire por encima se salva.
+                    if (Math.abs(dif) < 5 && dx * dx + dz * dz < 70 * 70 && e.getY() < alto + 3) {
+                        if (alcanzar(nivel, e, 20)) return;
+                    }
+                }
+            }
+        } else if (ataque == GARRA) {
+            int aviso = 20;
+            duracion = aviso + 18;
+            if (reloj < aviso - 5 && presa != null) mirar(presa.position());
+            Vec3 frente = Vec3.directionFromRotation(0, yBodyRot);
+            Vec3 zona = position().add(frente.scale(getBbWidth() / 2 + 10));
+            if (reloj < aviso && reloj % 4 == 0) anillo(nivel, ROJO, zona, 11);
+            if (reloj == aviso) {
+                sonar(SoundEvents.PLAYER_ATTACK_SWEEP, 8.0F, 0.4F);
+                sonar(SoundEvents.GENERIC_EXPLODE.value(), 6.0F, 0.9F);
+                nube(nivel, ParticleTypes.EXPLOSION_EMITTER, zona.add(0, 2, 0), 5, 5);
+                for (LivingEntity e : nivel.getEntitiesOfClass(LivingEntity.class, new AABB(zona, zona).inflate(11, 14, 11))) {
+                    if (alcanzar(nivel, e, 24)) return;
                 }
             }
         } else {
@@ -254,7 +398,8 @@ public class Jefe extends Enemigo {
         if (reloj >= duracion) {
             ataque = 0;
             carga(0);
-            espera = 100 - fase * 20;
+            // Cuanto más herido, menos respiro; en la última fase encadena.
+            espera = fase == 3 && random.nextBoolean() ? 6 : 68 - fase * 16;
         }
     }
 
@@ -266,7 +411,7 @@ public class Jefe extends Enemigo {
             }
         }
         for (LivingEntity v : nivel.getEntitiesOfClass(LivingEntity.class, new AABB(donde, donde).inflate(radio))) {
-            if (v != this && !(v instanceof Enemigo)) v.hurtServer(nivel, nivel.damageSources().mobAttack(this), dano);
+            if (v != this && !(v instanceof Enemigo)) danar(nivel, v, dano);
         }
     }
 
@@ -290,10 +435,11 @@ public class Jefe extends Enemigo {
 
     /** Para la prueba automática: recorre los tres ataques de golpe. */
     public void probar(ServerLevel nivel, Entity blanco) {
-        for (int a = PISOTON; a <= LLUVIA; a++) {
+        for (int a : new int[] {PISOTON, RAYO, LLUVIA, EMBESTIDA, ANDANADA, BARRIDO, GARRA}) {
             empezar(a, blanco);
             while (ataque != 0) avanzar(nivel, blanco);
         }
+        for (int i = 0; i < 100; i++) volarOrbes(nivel, blanco);
     }
 
     @Override

@@ -639,7 +639,7 @@ public class Unidad extends PathfinderMob {
             boolean cruza = caja.contains(boca) || caja.clip(boca, fin).isPresent()
                     || ojo != null && caja.clip(ojo, fin).isPresent();
             if (cruza) {
-                e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(160));
+                e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(270));
                 chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, e.getBoundingBox().getCenter(), 3, 3);
             }
         }

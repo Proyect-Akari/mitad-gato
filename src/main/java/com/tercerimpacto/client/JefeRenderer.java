@@ -92,6 +92,46 @@ public class JefeRenderer extends MobRenderer<Jefe, JefeRenderer.Estado, JefeRen
                 ModelPart p = parte(n);
                 if (p != null) p.yRot = (n.endsWith("i") ? 1 : -1) * ((float) Math.sin(t * 0.05F) * 0.2F - alza * 0.5F);
             }
+            // Poses de los ataques nuevos, del aturdimiento y del duelo.
+            float brazos = 0, apertura = 0, inclina = 0;
+            if (ataque == Jefe.EMBESTIDA) {
+                float carga = Math.min(1, reloj / 22.0F), corre = reloj >= 30 && reloj < 58 ? 1 : 0;
+                inclina = 0.25F * carga + 0.3F * corre;
+                brazos = 1.1F * carga;
+            } else if (ataque == Jefe.ANDANADA) {
+                float a = Math.min(1, reloj / 20.0F);
+                brazos = -1.3F * a;
+                apertura = 1.0F * a;
+                inclina = -0.18F * a;
+            } else if (ataque == Jefe.BARRIDO) {
+                float a = Math.min(1, reloj / 28.0F), gira = Math.clamp((reloj - 35) / 30.0F, 0, 1);
+                if (cabeza != null) cabeza.yRot = (gira * 2 - 1) * 0.9F * a;
+                root().yRot += (gira * 2 - 1) * 0.3F * a;
+                brazos = 0.5F * a;
+                apertura = 0.6F * a;
+            } else if (ataque == Jefe.GARRA) {
+                float arriba = Math.min(1, reloj / 16.0F), baja = Math.clamp((reloj - 19) / 3.0F, 0, 1);
+                brazos = -2.7F * arriba + 2.4F * baja;
+                inclina = -0.15F * arriba + 0.55F * baja;
+            } else if (ataque == 4) {
+                inclina = 0.35F + (float) Math.sin(t * 0.5F) * 0.05F;
+                brazos = 0.2F;
+                if (cabeza != null) cabeza.xRot = 0.6F;
+            } else if (ataque == 5) {
+                inclina = 0.2F + (float) Math.sin(t * 1.6F) * 0.03F;
+                brazos = -1.5F;
+            }
+            for (int b = 0; b < 2; b++) {
+                ModelPart p = parte("brazo" + b);
+                if (p == null) continue;
+                p.xRot += brazos;
+                p.zRot += (b == 0 ? 1 : -1) * apertura;
+            }
+            root().xRot += inclina;
+            // El cuerpo se inclina sobre los pies, no sobre el cuello.
+            root().z += 24 * (float) Math.sin(inclina);
+            root().y += 24 * (1 - (float) Math.cos(inclina));
+
             ModelPart padre = root();
             for (int k = 0; padre.hasChild("cola" + k); k++) {
                 padre = padre.getChild("cola" + k);
