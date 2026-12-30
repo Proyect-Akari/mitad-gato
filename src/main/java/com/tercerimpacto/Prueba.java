@@ -393,7 +393,15 @@ final class Prueba {
             alturaMaxima = Math.max(alturaMaxima, y);
         }
         if (t == fin + 200) LOG.info("CABINA QUIETA");
-        if (t == fin + 282) LOG.info("CABINA LISTA");
+        if (t == fin + 326) LOG.info("CABINA LISTA");
+        if (j.getVehicle() instanceof com.tercerimpacto.vehiculo.Unidad u) {
+            carreraMaxima = Math.max(carreraMaxima, u.carrera());
+            if (t == fin + 200) LOG.info("CHEQUEO carrera max={}", (int) (carreraMaxima * 100));
+            var angel = com.tercerimpacto.sistemas.Operacion.jefe();
+            if (t == fin + 305 && angel != null) LOG.info("CHEQUEO duelo inicio={}", u.intentarDuelo(angel, true));
+            if (t > fin + 305 && t < fin + 338 && t % 4 == 0) u.pulso();
+            if (t == fin + 337) LOG.info("CHEQUEO duelo barra={} t={}", u.duelo(), u.tiempoDuelo());
+        }
         if (t == fin + 20 || t == fin + 230 || t == fin + 340 || t == fin + 420) modelos(j, t - fin);
         if (t >= fin) return;
         ServerLevel nivel = (ServerLevel) j.level();
@@ -456,6 +464,7 @@ final class Prueba {
 
     /** Sube al Centinela, dispara y después lo mira desde afuera. */
     private static double alturaInicial, alturaMaxima;
+    private static float carreraMaxima;
 
     private static void modelos(ServerPlayer j, int t) {
         ServerLevel nivel = (ServerLevel) j.level();

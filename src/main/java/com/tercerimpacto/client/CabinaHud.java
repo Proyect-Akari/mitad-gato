@@ -20,6 +20,45 @@ import com.tercerimpacto.vehiculo.Unidad;
 public final class CabinaHud {
     private static final int AMBAR = 0xFFFFA820, AMARILLO = 0xFFFFD84A, ROJO = 0xFFE0242C, FONDO = 0xB0140604, TENUE = 0x60FFA820;
     private static CameraType anterior;
+    private static boolean cubria, saltaba;
+
+    private static void orden(String que) {
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
+                new com.tercerimpacto.progreso.OrdenTerminalPayload("unidad", que, 0));
+    }
+
+    /** Clic izquierdo pega; el derecho no hace lo de siempre mientras se pilota. */
+    static void clic(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !(mc.player.getVehicle() instanceof Unidad)) return;
+        e.setCanceled(true);
+        e.setSwingHand(false);
+    }
+
+    private static boolean pegaba;
+
+    /** Correr, cubrirse, pegar y las pulsaciones del duelo. */
+    private static void mandos(Minecraft mc, Unidad u) {
+        boolean juego = mc.screen == null;
+        u.pideCorrer = juego && mc.options.keySprint.isDown();
+        if (PRUEBA && u.tickCount > 90 && u.tickCount < 180 && u.accion() == Unidad.NADA) {
+            u.pideCorrer = true;
+            mc.options.keyUp.setDown(true);
+        } else if (PRUEBA && u.tickCount == 180) {
+            mc.options.keyUp.setDown(false);
+        }
+        boolean cubre = juego && mc.options.keyUse.isDown();
+        if (cubre != cubria) {
+            cubria = cubre;
+            orden(cubre ? "guardia_si" : "guardia_no");
+        }
+        boolean pega = juego && mc.options.keyAttack.isDown();
+        if (pega && !pegaba) orden("golpe");
+        pegaba = pega;
+        boolean salta = juego && mc.options.keyJump.isDown();
+        if (salta && !saltaba && u.duelo() >= 0) orden("pulso");
+        saltaba = salta;
+    }
     private static float temblor;
 
     /** Al subir entra en la cabina; F5 sigue sirviendo para mirar desde afuera. */
@@ -34,6 +73,16 @@ public final class CabinaHud {
             anterior = null;
         }
         temblor *= 0.86F;
+        if (dentro && mc.player.getVehicle() instanceof Unidad m2) {
+            mandos(mc, m2);
+            if (m2.duelo() >= 0) temblor = 1.2F + Math.abs(m2.duelo() - 50) / 60.0F;
+            // Cada zancada a la carrera sacude.
+            if (m2.carrera() > 0.3F && m2.onGround() && (int) (m2.zancada / Math.PI) != (int) (m2.zancadaAntes / Math.PI)) {
+                temblor = Math.max(temblor, 0.8F + m2.carrera() * 1.4F);
+            }
+        } else {
+            cubria = false;
+        }
         if (dentro && mc.player.getVehicle() instanceof Unidad v && v.lanzando() > 0 && v.lanzando() < 8) temblor = 3.0F;
         if (dentro && mc.player.getVehicle() instanceof Unidad u) {
             int t = u.pasoVista();
@@ -203,6 +252,17 @@ public final class CabinaHud {
             g.drawCenteredString(mc.font, "SIN CONTACTOS", cx, 55, TENUE | 0xFF000000);
         }
 
+        if (u.carrera() > 0.05F) {
+            g.fill(cx - 60, h - 30, cx + 60, h - 24, FONDO);
+            g.fill(cx - 59, h - 29, cx - 59 + (int) (118 * u.carrera()), h - 25, u.carrera() > 0.8F ? ROJO : AMARILLO);
+            g.drawCenteredString(mc.font, "CARRERA", cx, h - 41, AMARILLO);
+        }
+        if (u.guardia()) g.drawCenteredString(mc.font, "◆ GUARDIA ◆", cx, cy + 34, AMARILLO);
+        if (u.duelo() >= 0) {
+            dibujarDuelo(g, mc, u, cx, cy);
+            return;
+        }
+
         // Catapulta y cable.
         g.drawCenteredString(mc.font, u.cable() ? "CABLE CONECTADO" : "BATERÍA INTERNA", cx, h - 14, u.cable() ? 0xFF80E060 : ROJO);
         if (u.lanzando() > 0) {
@@ -272,6 +332,28 @@ public final class CabinaHud {
             g.drawCenteredString(mc.font, u.energia() <= 0 ? "SIN ENERGÍA" : u.integridad() < 35 ? "ALERTA · BLINDAJE CRÍTICO"
                     : "ALERTA · ENERGÍA BAJA", cx, h - 63, parpadeo ? 0xFFFF4040 : AMARILLO);
         }
+    }
+
+    /** La barra que se disputa y el aro que marca el momento justo. */
+    private static void dibujarDuelo(GuiGraphics g, Minecraft mc, Unidad u, int cx, int cy) {
+        int t = u.tiempoDuelo(), fase = t % 20, barra = u.duelo();
+        franjas(g, cx - 130, cy + 30, 260, 6, t * 3);
+        g.fill(cx - 130, cy + 36, cx + 130, cy + 74, FONDO);
+        g.drawCenteredString(mc.font, "CHOQUE DE CAMPOS A.T.", cx, cy + 40, AMARILLO);
+        int corte = cx - 120 + barra * 240 / 100;
+        g.fill(cx - 120, cy + 52, corte, cy + 64, 0xFFFFA820);
+        g.fill(corte, cy + 52, cx + 120, cy + 64, 0xFFA01E5A);
+        g.fill(corte - 2, cy + 49, corte + 2, cy + 67, 0xFFFFFFFF);
+        g.drawString(mc.font, "SINCRO " + u.sincro() + "%", cx - 120, cy + 76, AMARILLO);
+        String quedan = (Unidad.DUELO_MAX - t) / 20 + " s";
+        g.drawString(mc.font, quedan, cx + 120 - mc.font.width(quedan), cy + 76, AMARILLO);
+        // El aro se cierra sobre el centro: pulsar cuando coincide vale el triple.
+        boolean justo = fase >= 15 || fase <= 3;
+        hexagono(g, cx, cy, 16, justo ? 0xFFFFFFFF : AMBAR, 0);
+        int r = 16 + (fase <= 3 ? 0 : (20 - fase) * 2);
+        hexagono(g, cx, cy, r, justo ? 0xFFFFFFFF : ROJO, 0);
+        g.drawCenteredString(mc.font, "¡PULSÁ ESPACIO!", cx, cy - 52, t / 4 % 2 == 0 ? 0xFFFFFFFF : 0xFFFF5050);
+        if (justo) g.drawCenteredString(mc.font, "¡AHORA!", cx, cy - 40, AMARILLO);
     }
 
     private static String tecla(KeyMapping k) {

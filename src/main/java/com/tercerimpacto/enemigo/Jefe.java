@@ -36,6 +36,8 @@ public class Jefe extends Enemigo {
     private final List<Vec3> marcas = new ArrayList<>();
     private Vec3 apunta = Vec3.ZERO;
     private Vec3 destino;
+    private int aturdido;
+    private boolean enDuelo;
     private int ataque, reloj, espera = 80, fase = 1;
 
     public Jefe(EntityType<? extends Monster> tipo, Level nivel) {
@@ -54,6 +56,27 @@ public class Jefe extends Enemigo {
 
     private boolean flota() {
         return getType() == Enemigos.OFANIM.get();
+    }
+
+    public boolean atacando() {
+        return ataque != 0;
+    }
+
+    public int fase() {
+        return fase;
+    }
+
+    public void enDuelo(boolean si) {
+        enDuelo = si;
+        ataque = 0;
+        espera = 90;
+        carga(si ? 501 : 0);
+    }
+
+    public void aturdir(int ticks) {
+        aturdido = ticks;
+        ataque = 0;
+        carga(401);
     }
 
     /** Durante una operación avanza hacia ahí salvo que alguien se le ponga cerca. */
@@ -109,6 +132,17 @@ public class Jefe extends Enemigo {
             sonar(SoundEvents.WARDEN_ROAR, 8.0F, 0.5F);
             nube(nivel, ParticleTypes.EXPLOSION_EMITTER, position().add(0, getBbHeight() / 2, 0), 8, 6);
         }
+        // En un duelo empuja clavado en el lugar; aturdido no hace nada.
+        if (enDuelo || aturdido > 0) {
+            setDeltaMovement(0, 0, 0);
+            if (aturdido > 0) {
+                if (--aturdido == 0) carga(0);
+                else if (aturdido % 8 == 0) nube(nivel, ParticleTypes.CRIT, position().add(0, getBbHeight(), 0), 20, getBbWidth() / 2);
+            } else if (nivel.getEntitiesOfClass(Unidad.class, getBoundingBox().inflate(250), u -> u.duelo() >= 0 && u.rival() == getId()).isEmpty()) {
+                enDuelo(false);
+            }
+            return;
+        }
         Entity presa = presa(nivel);
         int suelo = Sitio.suelo(nivel, getBlockX(), getBlockZ(), getBlockY() + 12).getY();
         double altura = suelo + (flota() ? 6 + Math.sin(tickCount * 0.03) * 3 : 0);
@@ -160,6 +194,15 @@ public class Jefe extends Enemigo {
             // Apunta mientras carga y se fija un momento antes de disparar.
             if (reloj < AVISO - 12 && presa != null) apunta = presa.position().add(0, presa.getBbHeight() / 2, 0);
             Vec3 desde = ojo(), hasta = apunta;
+            if (reloj < AVISO) {
+                // Energía que se junta en espiral delante del ojo.
+                double r = 9 * (1 - reloj / (double) AVISO) + 1;
+                for (int i = 0; i < 4; i++) {
+                    double a = reloj * 0.45 + i * Math.PI / 2;
+                    nube(nivel, ParticleTypes.ELECTRIC_SPARK, desde.add(Math.cos(a) * r, Math.sin(a * 1.3) * r * 0.5, Math.sin(a) * r), 1, 0);
+                }
+                nube(nivel, ROJO, desde, 4 + reloj / 6, reloj / 40.0);
+            }
             if (reloj < AVISO && reloj % 3 == 0) {
                 linea(nivel, ROJO, desde, hasta, 1.5);
                 nube(nivel, ParticleTypes.END_ROD, desde, 8, 2);
@@ -177,7 +220,12 @@ public class Jefe extends Enemigo {
             duracion = AVISO + 40;
             double alcance = getBbWidth() / 2 + 30;
             if (reloj < AVISO && reloj % 5 == 0) anillo(nivel, ROJO, position(), alcance);
-            if (reloj == AVISO) sonar(SoundEvents.GENERIC_EXPLODE.value(), 8.0F, 0.4F);
+            if (reloj == AVISO) {
+                sonar(SoundEvents.GENERIC_EXPLODE.value(), 8.0F, 0.4F);
+                sonar(com.tercerimpacto.Sonidos.PASO.get(), 10.0F, 0.6F);
+                nube(nivel, ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0, 1, 0), 120, getBbWidth());
+                nube(nivel, ParticleTypes.EXPLOSION_EMITTER, position().add(0, 1, 0), 6, getBbWidth() / 2);
+            }
             if (reloj >= AVISO) {
                 double radio = alcance * (reloj - AVISO) / 30.0;
                 if (radio <= alcance) {
@@ -185,6 +233,7 @@ public class Jefe extends Enemigo {
                     for (LivingEntity v : nivel.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(alcance, 4, alcance))) {
                         double d = Math.sqrt(v.distanceToSqr(getX(), v.getY(), getZ()));
                         if (v != this && !(v instanceof Enemigo) && Math.abs(d - radio) < 2 && v.onGround()) {
+                            if (v instanceof Unidad u && u.intentarDuelo(this, u.resistiendo())) return;
                             v.hurtServer(nivel, nivel.damageSources().mobAttack(this), 16);
                         }
                     }
@@ -210,6 +259,12 @@ public class Jefe extends Enemigo {
     }
 
     private void herir(ServerLevel nivel, Vec3 donde, double radio, float dano) {
+        // Primero se mira si alguna unidad lo aguanta de frente: eso abre el duelo y nadie recibe el golpe.
+        if (ataque == RAYO) {
+            for (Unidad u : nivel.getEntitiesOfClass(Unidad.class, new AABB(donde, donde).inflate(radio))) {
+                if (u.intentarDuelo(this, u.resistiendo())) return;
+            }
+        }
         for (LivingEntity v : nivel.getEntitiesOfClass(LivingEntity.class, new AABB(donde, donde).inflate(radio))) {
             if (v != this && !(v instanceof Enemigo)) v.hurtServer(nivel, nivel.damageSources().mobAttack(this), dano);
         }

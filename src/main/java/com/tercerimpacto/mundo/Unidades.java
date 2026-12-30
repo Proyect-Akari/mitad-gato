@@ -221,6 +221,10 @@ public final class Unidades {
         if (accion.equals("atacar")) u.atacar(j);
         else if (accion.equals("barrera")) u.barrera(j);
         else if (accion.equals("cambiar")) u.cambiarArma();
+        else if (accion.equals("golpe")) u.golpear(j);
+        else if (accion.equals("guardia_si")) u.cubrirse(true);
+        else if (accion.equals("guardia_no")) u.cubrirse(false);
+        else if (accion.equals("pulso")) u.pulso();
     }
 
     public static void reparar(ServerPlayer j) {

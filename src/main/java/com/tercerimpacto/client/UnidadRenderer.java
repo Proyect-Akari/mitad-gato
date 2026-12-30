@@ -23,7 +23,9 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
     public static class Estado extends HumanoidRenderState {
         int arma, accion, barrera;
         float paso, fase, marcha, despierta, mirada;
-        boolean cabina;
+        boolean cabina, guardia;
+        float carrera;
+        net.minecraft.world.phys.Vec3 dueloA, dueloMedio, dueloB;
         net.minecraft.world.phys.Vec3 toma;
         net.minecraft.world.phys.Vec3 boca, fin;
     }
@@ -125,6 +127,64 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
                 apunta = e.mirada * k;
             }
 
+            // Carrera: el torso se tira hacia adelante y los brazos bombean.
+            float k2 = e.carrera * m;
+            if (k2 > 0 && (e.accion == Unidad.NADA || e.accion >= Unidad.PUNO_D)) {
+                body.xRot += 0.45F * k2;
+                head.xRot -= 0.2F * k2;
+                rightLeg.xRot = mezcla(rightLeg.xRot, c * 1.15F - 0.15F, k2);
+                leftLeg.xRot = mezcla(leftLeg.xRot, -c * 1.15F - 0.15F, k2);
+                rodD.xRot = mezcla(rodD.xRot, Math.max(0, s) * 1.7F + 0.2F, k2);
+                rodI.xRot = mezcla(rodI.xRot, Math.max(0, -s) * 1.7F + 0.2F, k2);
+                rightArm.xRot = mezcla(rightArm.xRot, -c * 1.2F, k2);
+                leftArm.xRot = mezcla(leftArm.xRot, c * 1.2F, k2);
+                codoD.xRot = mezcla(codoD.xRot, -1.4F, k2);
+                codoI.xRot = mezcla(codoI.xRot, -1.4F, k2);
+                root().y -= (float) Math.abs(c) * 1.6F * k2;
+            }
+            if (e.accion == Unidad.PUNO_D || e.accion == Unidad.PUNO_I) {
+                boolean der = e.accion == Unidad.PUNO_D;
+                float atras = tramo(t, 0, 4), sale = tramo(t, 4, 7), vuelve = tramo(t, 8, 13), q = 1 - vuelve;
+                var brazo = der ? rightArm : leftArm;
+                var codo = der ? codoD : codoI;
+                float signo = der ? 1 : -1;
+                brazo.xRot = mezcla(brazo.xRot, mezcla(0.5F * atras, -1.55F, sale), q);
+                codo.xRot = mezcla(codo.xRot, mezcla(-1.9F * atras, 0, sale), q);
+                body.yRot += signo * mezcla(0.45F * atras, -0.55F, sale) * q;
+                body.xRot += 0.2F * sale * q;
+                (der ? leftLeg : rightLeg).xRot -= 0.45F * sale * q;
+                libre = Math.max(libre, atras * q);
+            } else if (e.accion == Unidad.PATADA) {
+                float sube = tramo(t, 0, 8), sale = tramo(t, 8, 12), vuelve = tramo(t, 16, 24), q = 1 - vuelve;
+                rightLeg.xRot = mezcla(rightLeg.xRot, mezcla(-1.0F * sube, -1.75F, sale), q);
+                rodD.xRot = mezcla(rodD.xRot, mezcla(1.8F * sube, 0.05F, sale), q);
+                body.xRot += -0.35F * sale * q;
+                rightArm.xRot = mezcla(rightArm.xRot, 0.7F, sube * q);
+                leftArm.xRot = mezcla(leftArm.xRot, -0.9F, sube * q);
+            }
+            // Guardia y duelo: los antebrazos cruzados delante, o las palmas empujando.
+            if (e.dueloA != null) {
+                rightArm.xRot = leftArm.xRot = -1.45F + (float) Math.sin(e.ageInTicks * 1.7F) * 0.04F;
+                codoD.xRot = codoI.xRot = -0.15F;
+                body.xRot = 0.3F;
+                leftLeg.xRot = -0.7F;
+                rodI.xRot = 0.8F;
+                rightLeg.xRot = 0.55F;
+                root().y += 2;
+                libre = 1;
+            } else if (e.guardia) {
+                rightArm.xRot = leftArm.xRot = -1.05F;
+                rightArm.yRot = -0.55F;
+                leftArm.yRot = 0.55F;
+                codoD.xRot = codoI.xRot = -1.55F;
+                head.xRot += 0.2F;
+                body.xRot += 0.12F;
+                rodD.xRot += 0.25F;
+                rodI.xRot += 0.25F;
+                root().y += 1.5F;
+                libre = 0.6F;
+            }
+
             // Sin piloto queda encorvada; al encender se va irguiendo.
             float dormida = 1 - tramo(e.despierta, 0, 40);
             if (dormida > 0) {
@@ -168,7 +228,9 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         estado.arma = u.empunada();
         estado.accion = u.accion();
         estado.paso = u.pasoVista() + parcial;
-        estado.fase = u.walkAnimation.position(parcial) * 0.2F;
+        estado.fase = u.zancadaAntes + (u.zancada - u.zancadaAntes) * parcial;
+        estado.guardia = u.guardia();
+        estado.carrera = u.carrera();
         estado.marcha = Math.min(1, u.walkAnimation.speed(parcial) * 2.2F);
         estado.despierta = u.despiertaAntes + (u.despierta - u.despiertaAntes) * parcial;
         var mc = net.minecraft.client.Minecraft.getInstance();
@@ -182,6 +244,14 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         boolean carga = u.accion() == Unidad.POSITRON && u.pasoVista() <= Unidad.CARGA;
         estado.boca = fuego || carga ? Unidad.boca(u.getYRot(parcial)) : null;
         estado.fin = fuego ? u.finRayo() : null;
+        estado.dueloA = null;
+        var rival = u.duelo() < 0 ? null : u.level().getEntity(u.rival());
+        if (rival != null) {
+            var yo = u.getPosition(parcial);
+            estado.dueloA = net.minecraft.world.phys.Vec3.directionFromRotation(0, estado.bodyRot).scale(10).add(0, 22, 0);
+            estado.dueloB = rival.getPosition(parcial).add(0, rival.getBbHeight() / 2, 0).subtract(yo);
+            estado.dueloMedio = estado.dueloA.lerp(estado.dueloB, Math.clamp(u.duelo() / 100.0, 0.05, 0.95));
+        }
         estado.toma = u.cable() ? net.minecraft.world.phys.Vec3.atBottomCenterOf(u.toma()).add(0, 24, 5)
                 .subtract(u.getPosition(parcial)) : null;
     }
@@ -189,7 +259,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
     /** El rayo sale muy lejos de la caja de la unidad: mientras dispara se dibuja siempre. */
     @Override
     public boolean shouldRender(Unidad u, net.minecraft.client.renderer.culling.Frustum vista, double x, double y, double z) {
-        return u.accion() == Unidad.POSITRON || u.cable() || super.shouldRender(u, vista, x, y, z);
+        return u.duelo() >= 0 || u.accion() == Unidad.POSITRON || u.cable() || super.shouldRender(u, vista, x, y, z);
     }
 
     @Override
@@ -198,6 +268,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
             net.minecraft.client.renderer.state.CameraRenderState camara) {
         super.submit(estado, pose, colector, camara);
         if (estado.boca != null) Positron.dibujar(estado, pose, colector);
+        if (estado.dueloA != null) Positron.duelo(estado, pose, colector);
         if (estado.toma != null) {
             var atras = net.minecraft.world.phys.Vec3.directionFromRotation(0, estado.bodyRot).scale(-4).add(0, 22, 0);
             Positron.cable(pose, colector, estado.toma, atras);

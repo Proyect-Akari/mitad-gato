@@ -45,6 +45,20 @@ public class Unidad extends PathfinderMob {
     private static final EntityDataAccessor<Integer> EMPUNADA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
     private static final int DURA = 160;
     public static final int NADA = 0, TAJO = 1, ESTOCADA = 2, POSITRON = 3, CARGA = 45, FUEGO = 40;
+    public static final int PUNO_D = 4, PUNO_I = 5, PATADA = 6, DUELO_MAX = 160;
+    private static final EntityDataAccessor<Boolean> GUARDIA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> CARRERA = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DUELO = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DUELO_T = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> RIVAL = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
+    /** En el cliente de la piloto: si está pidiendo correr, y el impulso acumulado (0 a 1). */
+    public boolean pideCorrer;
+    private float impulso, giroAntes;
+    public float zancada, zancadaAntes;
+    private double antesX, antesZ, recorrido, velocidad, caida;
+    private int combo, ultimoGolpe, esperaDuelo, ultimoPulso, pulsoPerfecto, dueloCliente = -1;
+    private float barraDuelo;
+    private boolean pie;
     private static final EntityDataAccessor<Integer> ACCION = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PASO = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> FIN_X = SynchedEntityData.defineId(Unidad.class, EntityDataSerializers.FLOAT);
@@ -90,6 +104,7 @@ public class Unidad extends PathfinderMob {
         super.defineSynchedData(b);
         b.define(SINCRO, 0).define(ENERGIA, AUTONOMIA).define(INTEGRIDAD, 100).define(ARMA, 0).define(ESCUDO, 0)
                 .define(BARRERA, 0).define(EMPUNADA, 0)
+                .define(GUARDIA, false).define(CARRERA, 0).define(DUELO, -1).define(DUELO_T, 0).define(RIVAL, 0)
                 .define(LANZA, 0).define(ALIADA, 0).define(CABLE, false).define(TOMA, BlockPos.ZERO)
                 .define(ACCION, 0).define(PASO, 0).define(FIN_X, 0F).define(FIN_Y, 0F).define(FIN_Z, 0F);
     }
@@ -108,6 +123,196 @@ public class Unidad extends PathfinderMob {
     public int empunada() { return entityData.get(EMPUNADA); }
     public int accion() { return entityData.get(ACCION); }
     public int paso() { return entityData.get(PASO); }
+
+    public boolean guardia() { return entityData.get(GUARDIA); }
+    public int duelo() { return entityData.get(DUELO); }
+    public int tiempoDuelo() { return level().isClientSide() ? Math.max(0, dueloCliente) : entityData.get(DUELO_T); }
+    public int rival() { return entityData.get(RIVAL); }
+
+    /** Cuánto está corriendo, de 0 a 1. */
+    public float carrera() {
+        return level().isClientSide() && impulso > 0 ? impulso : entityData.get(CARRERA) / 100.0F;
+    }
+
+    public void cubrirse(boolean si) {
+        entityData.set(GUARDIA, si && energia() > 0 && accion() == NADA && duelo() < 0);
+    }
+
+    private void sincronizar(int cambio) {
+        entityData.set(SINCRO, Math.clamp(sincro() + cambio, 30, 100));
+    }
+
+    /** Puños y patada: el tercer golpe seguido es la patada. */
+    public void golpear(ServerPlayer j) {
+        if (energia() <= 0 || accion() != NADA || duelo() >= 0 || lanzando() > 0) return;
+        combo = tickCount - ultimoGolpe < 34 ? (combo + 1) % 3 : 0;
+        ultimoGolpe = tickCount;
+        entityData.set(GUARDIA, false);
+        entityData.set(ACCION, combo == 0 ? PUNO_D : combo == 1 ? PUNO_I : PATADA);
+        entityData.set(PASO, 0);
+        sonar(SoundEvents.PISTON_EXTEND, 3.0F, combo == 2 ? 0.5F : 0.8F);
+    }
+
+    private void pegar(ServerLevel nivel, Vec3 frente, float dano) {
+        Vec3 p = position().add(frente.scale(9)).add(0, 14, 0);
+        var zona = new net.minecraft.world.phys.AABB(p, p).inflate(8, 16, 8);
+        // Con carrera encima el golpe se vuelve una embestida.
+        float total = fuerza(dano) * (1 + carrera());
+        boolean acerto = false;
+        for (Entity e : nivel.getEntities(this, zona, this::blanco)) {
+            acerto = true;
+            if (e instanceof com.tercerimpacto.enemigo.Jefe jefe && jefe.atacando() && intentarDuelo(jefe, true)) return;
+            e.hurtServer(nivel, nivel.damageSources().mobAttack(this), total);
+            chispa(nivel, ParticleTypes.EXPLOSION, e.position().add(0, 14, 0), 6, 3);
+        }
+        if (acerto) {
+            sincronizar(1);
+            sonar(SoundEvents.ANVIL_LAND, 3.0F, 0.5F);
+        }
+    }
+
+    // ===== Duelo de poderes =====
+
+    /** Si la habilidad de un Ángel choca con un golpe, la guardia o el campo, se decide a fuerza. */
+    public boolean intentarDuelo(com.tercerimpacto.enemigo.Jefe jefe, boolean chocando) {
+        if (duelo() >= 0) return true;
+        if (!(getFirstPassenger() instanceof ServerPlayer j) || energia() <= 0 || tickCount < esperaDuelo || !chocando) return false;
+        entityData.set(ACCION, NADA);
+        entityData.set(GUARDIA, false);
+        entityData.set(RIVAL, jefe.getId());
+        entityData.set(DUELO_T, 0);
+        barraDuelo = 50;
+        entityData.set(DUELO, 50);
+        jefe.enDuelo(true);
+        j.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, jefe.getBoundingBox().getCenter());
+        sonar(com.tercerimpacto.Sonidos.CAMPO.get(), 8.0F, 0.6F);
+        sonar(com.tercerimpacto.Sonidos.CARGA.get(), 8.0F, 1.3F);
+        return true;
+    }
+
+    /** ¿Está haciendo algo con lo que chocar? */
+    public boolean resistiendo() {
+        return guardia() || barreraActiva() > 0 || accion() != NADA;
+    }
+
+    /** Cada pulsación empuja; la que cae justo cuando el aro se cierra empuja el triple. */
+    public void pulso() {
+        if (duelo() < 0 || tickCount - ultimoPulso < 2) return;
+        ultimoPulso = tickCount;
+        int t = entityData.get(DUELO_T), fase = t % 20;
+        float fuerzaPulso = 2.2F * (0.6F + sincro() / 125.0F);
+        if ((fase >= 15 || fase <= 3) && pulsoPerfecto != (t + 5) / 20) {
+            pulsoPerfecto = (t + 5) / 20;
+            fuerzaPulso *= 3;
+            sonar(SoundEvents.AMETHYST_BLOCK_CHIME, 4.0F, 1.8F);
+        }
+        barraDuelo += fuerzaPulso;
+    }
+
+    private void seguirDuelo(ServerLevel nivel) {
+        Entity e = nivel.getEntity(rival());
+        if (!(e instanceof com.tercerimpacto.enemigo.Jefe jefe) || !jefe.isAlive()
+                || !(getFirstPassenger() instanceof ServerPlayer j)) {
+            if (e instanceof com.tercerimpacto.enemigo.Jefe otro) otro.enDuelo(false);
+            entityData.set(DUELO, -1);
+            return;
+        }
+        int t = entityData.get(DUELO_T) + 1;
+        entityData.set(DUELO_T, t);
+        barraDuelo -= 0.45F + jefe.fase() * 0.08F;
+        entityData.set(DUELO, Math.clamp(Math.round(barraDuelo), 0, 100));
+        Vec3 mio = position().add(frenteCuerpo().scale(10)).add(0, 22, 0);
+        Vec3 medio = mio.lerp(jefe.getBoundingBox().getCenter(), Math.clamp(barraDuelo / 100.0, 0.05, 0.95));
+        chispa(nivel, ParticleTypes.ELECTRIC_SPARK, medio, 25, 2);
+        if (t % 8 == 0) {
+            chispa(nivel, ParticleTypes.EXPLOSION, medio, 3, 3);
+            sonar(SoundEvents.AMETHYST_BLOCK_BREAK, 6.0F, 0.5F);
+        }
+        if (barraDuelo >= 100 || barraDuelo <= 0 || t >= DUELO_MAX) terminarDuelo(nivel, j, jefe, barraDuelo > 50);
+    }
+
+    private void terminarDuelo(ServerLevel nivel, ServerPlayer j, com.tercerimpacto.enemigo.Jefe jefe, boolean gana) {
+        entityData.set(DUELO, -1);
+        esperaDuelo = tickCount + 20 * 20;
+        jefe.enDuelo(false);
+        Vec3 choque = gana ? jefe.getBoundingBox().getCenter() : position().add(0, 18, 0);
+        chispa(nivel, ParticleTypes.EXPLOSION_EMITTER, choque, 10, 6);
+        sonar(com.tercerimpacto.Sonidos.DISPARO.get(), 10.0F, gana ? 1.2F : 0.6F);
+        if (gana) {
+            sincronizar(10);
+            jefe.invulnerableTime = 0;
+            jefe.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(110));
+            jefe.invulnerableTime = 0;
+            jefe.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(150));
+            jefe.aturdir(100);
+        } else {
+            sincronizar(-10);
+            golpeada(j, 60);
+        }
+        j.displayClientMessage(net.minecraft.network.chat.Component.literal(gana ? "§6§l¡ROMPISTE SU CAMPO!" : "§c§lTe superó."), true);
+    }
+
+    // ===== Pisadas =====
+
+    /** El peso se nota en el suelo: polvo siempre, y al correr quedan huellas hundidas. */
+    private void pisar(ServerLevel nivel, double lado, double radio, boolean rompe) {
+        Vec3 f = frenteCuerpo();
+        Vec3 c = position().add(-f.z * lado, 0, f.x * lado);
+        var debajo = nivel.getBlockState(BlockPos.containing(c.x, getY() - 1, c.z));
+        if (debajo.isAir()) return;
+        nivel.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, debajo), true, true,
+                c.x, getY() + 0.5, c.z, rompe ? 90 : 25, radio, 0.4, radio, 0.3);
+        nivel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, c.x, getY() + 0.3, c.z, rompe ? 16 : 5, radio, 0.2, radio, 0.02);
+        nivel.playSound(null, BlockPos.containing(c), com.tercerimpacto.Sonidos.PASO.get(), SoundSource.NEUTRAL,
+                rompe ? 5.0F : 2.0F, rompe ? 0.8F : 1.0F);
+        if (!rompe) return;
+        int r = (int) Math.ceil(radio);
+        var p = new BlockPos.MutableBlockPos();
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+            if (x * x + z * z > radio * radio + 1) continue;
+            p.set(c.x + x, getY() - 1, c.z + z);
+            var arriba = nivel.getBlockState(p.above());
+            if (!arriba.isAir() && arriba.canBeReplaced() && arriba.getFluidState().isEmpty()) {
+                romper(nivel, p.above(), net.minecraft.world.level.block.Blocks.AIR);
+            }
+            var e = nivel.getBlockState(p);
+            if (e.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) || e.is(net.minecraft.world.level.block.Blocks.DIRT)) {
+                romper(nivel, p, net.minecraft.world.level.block.Blocks.COARSE_DIRT);
+            } else if (e.is(net.minecraft.world.level.block.Blocks.STONE)) {
+                romper(nivel, p, net.minecraft.world.level.block.Blocks.COBBLESTONE);
+            } else if (e.is(net.minecraft.world.level.block.Blocks.RED_SAND) || e.is(net.minecraft.world.level.block.Blocks.SAND)) {
+                romper(nivel, p, net.minecraft.world.level.block.Blocks.GRAVEL);
+            }
+        }
+        for (Entity e : nivel.getEntities(this, new net.minecraft.world.phys.AABB(c, c).inflate(radio + 3, 3, radio + 3), this::blanco)) {
+            e.hurtServer(nivel, nivel.damageSources().mobAttack(this), fuerza(12));
+        }
+    }
+
+    private void andar(ServerLevel nivel) {
+        double dx = getX() - antesX, dz = getZ() - antesZ, d = Math.sqrt(dx * dx + dz * dz);
+        antesX = getX();
+        antesZ = getZ();
+        if (d > 8) d = 0;
+        velocidad += (d - velocidad) * 0.3;
+        int correr = (int) Math.clamp((velocidad - 0.75) / 1.2 * 100, 0, 100);
+        if (correr != entityData.get(CARRERA)) entityData.set(CARRERA, correr);
+        if (lanzando() > 0) return;
+        // Caída grande: cráter al aterrizar.
+        if (!onGround()) {
+            caida = Math.max(caida, getY());
+        } else if (caida > 0) {
+            if (caida - getY() > 8) pisar(nivel, 0, 5, true);
+            caida = 0;
+        }
+        recorrido += d;
+        double tranco = correr > 40 ? 13 : 8;
+        if (recorrido >= tranco && onGround()) {
+            recorrido = 0;
+            pie = !pie;
+            pisar(nivel, pie ? 4.5 : -4.5, correr > 70 ? 3.5 : 2.5, correr > 30);
+        }
+    }
 
     /** Fin del rayo, relativo a la unidad. */
     public Vec3 finRayo() {
@@ -176,7 +381,7 @@ public class Unidad extends PathfinderMob {
 
     @Override
     protected Vec3 getRiddenInput(Player piloto, Vec3 entrada) {
-        if (energia() <= 0 || accion() == POSITRON || lanzando() > 0) return Vec3.ZERO;
+        if (energia() <= 0 || accion() == POSITRON || lanzando() > 0 || duelo() >= 0) return Vec3.ZERO;
         float adelante = piloto.zza;
         return new Vec3(piloto.xxa * 0.5F, 0, adelante < 0 ? adelante * 0.4F : adelante);
     }
@@ -188,13 +393,23 @@ public class Unidad extends PathfinderMob {
         // La unidad la mueve el cliente de la piloto: ahí se aplica el impulso de la catapulta.
         if (level().isClientSide() && lanzando() == 1) setDeltaMovement(0, 2.6, 0);
         float giro = piloto.getYRot();
+        if (level().isClientSide()) {
+            // La carrera se gana de a poco (antes con más sincronía) y se pierde al frenar, girar o chocar.
+            boolean corre = pideCorrer && piloto.zza > 0 && !guardia() && duelo() < 0 && lanzando() == 0;
+            impulso = Math.clamp(impulso + (corre ? 0.008F + sincro() / 12000.0F : -0.06F), 0, 1);
+            impulso = Math.max(0, impulso - Math.abs(net.minecraft.util.Mth.wrapDegrees(giro - giroAntes)) / 500.0F);
+            if (horizontalCollision) impulso *= 0.5F;
+            giroAntes = giro;
+        }
         setRot(giro, piloto.getXRot() * 0.3F);
         yRotO = yBodyRot = yHeadRot = giro;
     }
 
     @Override
     protected float getRiddenSpeed(Player piloto) {
-        return (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * (0.6F + sincro() / 200.0F);
+        float base = (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * (0.6F + sincro() / 200.0F);
+        if (guardia()) return base * 0.35F;
+        return base * (1 + impulso * impulso * 1.8F);
     }
 
     @Override
@@ -223,6 +438,13 @@ public class Unidad extends PathfinderMob {
                 pasoCliente++;
             }
             despiertaAntes = despierta;
+            zancadaAntes = zancada;
+            double paso = Math.hypot(getX() - xo, getZ() - zo);
+            if (paso > 0.05) zancada += 0.16F + Math.min(1, (float) paso / 2) * 0.2F;
+            if (duelo() < 0) dueloCliente = -1;
+            else if (dueloCliente < 0 || Math.abs(dueloCliente - entityData.get(DUELO_T)) > 4) dueloCliente = entityData.get(DUELO_T);
+            else dueloCliente++;
+            if (getControllingPassenger() == null) impulso = 0;
             despierta = isVehicle() || aliada() ? Math.min(40, despierta + 1) : Math.max(0, despierta - 2);
             int cuenta = entityData.get(LANZA);
             if (cuenta > 0 && lanzaVista == 0) lanzaCliente = cuenta;
@@ -233,6 +455,7 @@ public class Unidad extends PathfinderMob {
         if (esperaArma() > 0) entityData.set(ARMA, esperaArma() - 1);
         if (esperaEscudo() > 0) entityData.set(ESCUDO, esperaEscudo() - 1);
         if (accion() != NADA) actuar(nivel);
+        if (duelo() >= 0) seguirDuelo(nivel);
         int cuenta = entityData.get(LANZA);
         if (cuenta > 0) {
             entityData.set(LANZA, cuenta - 1);
@@ -266,11 +489,9 @@ public class Unidad extends PathfinderMob {
             }
             entityData.set(TOMA, casa);
             entityData.set(ENERGIA, cable ? Math.min(AUTONOMIA, energia() + 20) : Math.max(0, energia() - 1));
-            if (tickCount % 12 == 0 && getDeltaMovement().horizontalDistanceSqr() > 0.001) {
-                nivel.playSound(null, blockPosition(), com.tercerimpacto.Sonidos.PASO.get(), SoundSource.NEUTRAL, 2.0F, 1.0F);
-                nivel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 0.3, getZ(), 8, 2, 0.2, 2, 0.01);
-            }
+            andar(nivel);
         } else {
+            if (guardia()) entityData.set(GUARDIA, false);
             if (cable()) entityData.set(CABLE, false);
             if (puesto != 0 && tickCount % 40 == 0 && casa.distSqr(blockPosition()) > 4) {
                 entityData.set(ACCION, NADA);
@@ -363,7 +584,8 @@ public class Unidad extends PathfinderMob {
 
     /** Empieza el movimiento; el daño llega en el momento del impacto. */
     public void atacar(ServerPlayer j) {
-        if (energia() <= 0 || esperaArma() > 0 || accion() != NADA || !(level() instanceof ServerLevel)) return;
+        if (energia() <= 0 || esperaArma() > 0 || accion() != NADA || duelo() >= 0 || !(level() instanceof ServerLevel)) return;
+        entityData.set(GUARDIA, false);
         int cual = cual() == 1 ? POSITRON : empunada() == 0 ? TAJO : ESTOCADA;
         entityData.set(ACCION, cual);
         entityData.set(PASO, 0);
@@ -386,7 +608,13 @@ public class Unidad extends PathfinderMob {
         Vec3 frente = Vec3.directionFromRotation(0, getYRot());
         Vec3 lado = new Vec3(-frente.z, 0, frente.x);
         int fin = 30;
-        if (cual == TAJO) {
+        if (cual == PUNO_D || cual == PUNO_I) {
+            fin = 13;
+            if (t == 6) pegar(nivel, frente, 22);
+        } else if (cual == PATADA) {
+            fin = 24;
+            if (t == 11) pegar(nivel, frente, 48);
+        } else if (cual == TAJO) {
             fin = 26;
             if (t == 11) sonar(SoundEvents.PLAYER_ATTACK_SWEEP, 6.0F, 0.4F);
             if (t >= 11 && t <= 15) {
@@ -452,7 +680,7 @@ public class Unidad extends PathfinderMob {
                 if (marcado == null) perforar(nivel, desde, position().add(finRayo()), Math.min(ALCANCE, (t - CARGA) * 6));
             }
         }
-        if (t >= fin) entityData.set(ACCION, NADA);
+        if (t >= fin && accion() == cual) entityData.set(ACCION, NADA);
     }
 
     /** El rayo avanza por tramos: abre un túnel y quema un surco en el suelo. */
@@ -579,6 +807,24 @@ public class Unidad extends PathfinderMob {
         piloto.displayClientMessage(net.minecraft.network.chat.Component.literal("§c§lCABLE UMBILICAL CORTADO · volvé a tu puesto para reconectar"), false);
     }
 
+    /** La guardia solo cubre de frente y aguanta más cuanta más sincronía hay. */
+    private float cubierto(Entity origen, float cantidad) {
+        if (!guardia() || origen == null) return cantidad;
+        Vec3 hacia = origen.position().subtract(position()).multiply(1, 0, 1).normalize();
+        if (hacia.dot(frenteCuerpo()) < 0) return cantidad;
+        sonar(SoundEvents.SHIELD_BLOCK.value(), 5.0F, 0.5F);
+        sincronizar(1);
+        return cantidad * (0.55F - sincro() / 250.0F);
+    }
+
+    private void recibir(ServerPlayer j, Entity origen, float cantidad) {
+        if (duelo() >= 0 || frena(origen)) return;
+        cortar(j, origen);
+        float queda = cubierto(origen, cantidad);
+        if (queda == cantidad) sincronizar(-2);
+        golpeada(j, queda);
+    }
+
     private void golpeada(ServerPlayer piloto, float cantidad) {
         int resta = Math.max(1, Math.round(cantidad / 2));
         entityData.set(INTEGRIDAD, Math.max(0, integridad() - resta));
@@ -595,10 +841,7 @@ public class Unidad extends PathfinderMob {
         if (fuente.getEntity() != this && getFirstPassenger() instanceof ServerPlayer j && fuente.getEntity() != j
                 && invulnerableTime == 0) {
             invulnerableTime = 20;
-            if (!frena(fuente.getEntity())) {
-                cortar(j, fuente.getEntity());
-                golpeada(j, cantidad);
-            }
+            recibir(j, fuente.getEntity(), cantidad);
             return true;
         }
         return false;
@@ -610,10 +853,7 @@ public class Unidad extends PathfinderMob {
             e.setCanceled(true);
             if (e.getSource().getEntity() != null && u.invulnerableTime == 0) {
                 u.invulnerableTime = 20;
-                if (!u.frena(e.getSource().getEntity())) {
-                    u.cortar(j, e.getSource().getEntity());
-                    u.golpeada(j, e.getAmount());
-                }
+                u.recibir(j, e.getSource().getEntity(), e.getAmount());
             }
         }
     }

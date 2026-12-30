@@ -49,6 +49,24 @@ final class Positron {
         });
     }
 
+    /** El choque de poderes: el haz de la unidad contra el del Ángel, y una bola donde se empujan. */
+    static void duelo(UnidadRenderer.Estado e, PoseStack pose, SubmitNodeCollector colector) {
+        var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
+        float t = e.ageInTicks, late = 1 + (float) Math.sin(t * 2.2F) * 0.15F;
+        colector.submitCustomGeometry(pose, tipo, (p, v) -> {
+            tubo(p, v, e.dueloA, e.dueloMedio, 1.2F * late, t * 3, 255, 245, 200);
+            tubo(p, v, e.dueloA, e.dueloMedio, 2.2F, -t * 2, 255, 150, 30);
+            tubo(p, v, e.dueloB, e.dueloMedio, 1.4F * late, t * 3, 255, 200, 230);
+            tubo(p, v, e.dueloB, e.dueloMedio, 2.6F, -t * 2, 170, 30, 90);
+            Vec3 d = e.dueloB.subtract(e.dueloA).normalize();
+            tubo(p, v, e.dueloMedio.subtract(d.scale(2)), e.dueloMedio.add(d.scale(2)), 5 * late, t * 4, 255, 255, 255);
+            for (int i = 0; i < 3; i++) {
+                float k = (t * 0.09F + i / 3.0F) % 1;
+                aro(p, v, e.dueloMedio, d, 4 + k * 12, 0.7F * (1 - k), 255, 210, 120);
+            }
+        });
+    }
+
     /** El cable umbilical: cuelga entre el andamio y la espalda, con un conector ámbar en la punta. */
     static void cable(PoseStack pose, SubmitNodeCollector colector, Vec3 toma, Vec3 espalda) {
         var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
