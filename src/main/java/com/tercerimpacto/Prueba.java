@@ -396,7 +396,7 @@ final class Prueba {
         if (t == fin + 326) LOG.info("CABINA LISTA");
         if (j.getVehicle() instanceof com.tercerimpacto.vehiculo.Unidad u) {
             carreraMaxima = Math.max(carreraMaxima, u.carrera());
-            if (t == fin + 200) LOG.info("CHEQUEO carrera max={}", (int) (carreraMaxima * 100));
+            if (t == fin + 200) LOG.info("CHEQUEO carrera max={} y={}", (int) (carreraMaxima * 100), (int) u.getY());
             var angel = com.tercerimpacto.sistemas.Operacion.jefe();
             if (t == fin + 305 && angel != null) LOG.info("CHEQUEO duelo inicio={}", u.intentarDuelo(angel, true));
             if (t > fin + 305 && t < fin + 338 && t % 4 == 0) u.pulso();

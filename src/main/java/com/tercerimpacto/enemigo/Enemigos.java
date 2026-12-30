@@ -52,7 +52,7 @@ public final class Enemigos {
     /** Los jefes van aparte de TODOS: tienen su propio dibujo y su sello se gasta. */
     private static Supplier<EntityType<Jefe>> jefe(String id, float ancho, float alto) {
         Supplier<EntityType<Jefe>> t = Contenido.ENTIDADES.register(id, () -> EntityType.Builder.of(Jefe::new, MobCategory.MONSTER)
-                .sized(ancho, alto).clientTrackingRange(20).updateInterval(1)
+                .sized(ancho, alto).clientTrackingRange(20)
                 .build(ResourceKey.create(Registries.ENTITY_TYPE, TercerImpacto.id(id))));
         Contenido.ITEMS.registerItem("invocar_" + id, p -> new SelloItem(p, t));
         return t;
