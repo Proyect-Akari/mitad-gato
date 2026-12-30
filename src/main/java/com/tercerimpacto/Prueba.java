@@ -387,6 +387,7 @@ final class Prueba {
     private static void recorrido(ServerPlayer j, int t) {
         int parada = Math.min(t / ESPERA, PARADAS.length - 1);
         int fin = (PARADAS.length + 2) * ESPERA;
+        if (t > fin + 20 && t < fin + 200) alturaMaxima = Math.max(alturaMaxima, j.getY());
         if (t == fin + 200) LOG.info("CABINA QUIETA");
         if (t == fin + 282) LOG.info("CABINA LISTA");
         if (t == fin + 20 || t == fin + 230 || t == fin + 340 || t == fin + 420) modelos(j, t - fin);
@@ -450,6 +451,8 @@ final class Prueba {
     }
 
     /** Sube al Centinela, dispara y después lo mira desde afuera. */
+    private static double alturaInicial, alturaMaxima;
+
     private static void modelos(ServerPlayer j, int t) {
         ServerLevel nivel = (ServerLevel) j.level();
         if (t == 20) {
@@ -478,6 +481,8 @@ final class Prueba {
         } else {
             LOG.info("MODELOS LISTOS");
         }
+        if (t == 20) alturaInicial = j.getY();
+        if (t == 230) LOG.info("CHEQUEO catapulta subio={}", (int) (alturaMaxima - alturaInicial));
         if (t == 230 || t == 340) {
             var jefe = com.tercerimpacto.sistemas.Operacion.jefe();
             var cerca = nivel.getEntitiesOfClass(com.tercerimpacto.vehiculo.Unidad.class, j.getBoundingBox().inflate(300),

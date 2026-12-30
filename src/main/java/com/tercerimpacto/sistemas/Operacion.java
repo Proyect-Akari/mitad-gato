@@ -28,7 +28,7 @@ import com.tercerimpacto.social.Mensajes;
 
 /** Un Ángel avanza sobre la aldea: alarma, preparación, marcha con cuenta regresiva y consecuencias. */
 public final class Operacion {
-    private static final int PREPARACION = 20 * 45, CADA_DIAS = 3, DISTANCIA = 140;
+    private static final int PREPARACION = System.getenv("TI_PRUEBA") != null ? 100 : 20 * 45, CADA_DIAS = 3, DISTANCIA = 140;
     private static final String[] NOMBRES = {"NEFILIM", "BEHEMOT", "OFANIM"};
 
     private static ServerPlayer piloto;
