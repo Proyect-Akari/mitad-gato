@@ -38,6 +38,23 @@ public final class Operacion {
     private static ServerBossEvent barra;
     private static int reloj, cual;
     private static boolean compania;
+    private static net.minecraft.world.level.ChunkPos cargado;
+
+    /** El Ángel camina lejos de la jugadora: su trozo de mundo se mantiene cargado y se suelta al avanzar. */
+    private static void sostener(BlockPos p) {
+        var nuevo = p == null ? null : new net.minecraft.world.level.ChunkPos(p);
+        if (nuevo != null && nuevo.equals(cargado)) return;
+        if (nuevo != null) nivel.setChunkForced(nuevo.x, nuevo.z, true);
+        if (cargado != null) nivel.setChunkForced(cargado.x, cargado.z, false);
+        cargado = nuevo;
+    }
+
+    /** Al cerrar el mundo la operación se cancela y el Ángel se retira. */
+    public static void cerrar(net.neoforged.neoforge.event.server.ServerStoppingEvent e) {
+        if (!activa()) return;
+        if (jefe != null) jefe.discard();
+        terminar();
+    }
 
     public static boolean activa() {
         return piloto != null;
@@ -82,6 +99,7 @@ public final class Operacion {
         jefe.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0, 0);
         jefe.marchar(Vec3.atBottomCenterOf(centro));
         jefe.addTag("ti_operacion");
+        sostener(p);
         nivel.addFreshEntity(jefe);
         return true;
     }
@@ -153,6 +171,7 @@ public final class Operacion {
                         : "Mari en el Centinela. Vos entretenelo que yo apunto, gatita.");
             }
         }
+        sostener(jefe.blockPosition());
         double falta = Math.sqrt(jefe.distanceToSqr(centro.getX(), jefe.getY(), centro.getZ())) - 25;
         barra.setName(Component.literal("Objetivo: la aldea · el Ángel está a " + (int) Math.max(0, falta) + " m"));
         barra.setProgress((float) Math.clamp(falta / (DISTANCIA - 25), 0, 1));
@@ -190,6 +209,7 @@ public final class Operacion {
     public static void terminar() {
         if (piloto != null) registrar("fin " + Thread.currentThread().getStackTrace()[2].getMethodName());
         if (barra != null) barra.removeAllPlayers();
+        if (nivel != null) sostener(null);
         piloto = null;
         jefe = null;
         barra = null;
