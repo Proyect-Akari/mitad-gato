@@ -404,6 +404,17 @@ final class Prueba {
             if (t > fin + 305 && t < fin + 338 && t % 4 == 0) u.pulso();
             if (t == fin + 337) LOG.info("CHEQUEO duelo barra={} t={}", u.duelo(), u.tiempoDuelo());
         }
+        // Primero se llega al lugar y se deja cargar; recién después se sube a la unidad.
+        if (t == fin + 1) {
+            var nivelLejos = (ServerLevel) j.level();
+            var centro = com.tercerimpacto.mundo.Sitio.centro(nivelLejos).orElseThrow();
+            int bx = centro.getX() + 700, bz = centro.getZ();
+            nivelLejos.getChunk(bx >> 4, bz >> 4);
+            int by = nivelLejos.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+            j.setGameMode(GameType.CREATIVE);
+            j.teleportTo(nivelLejos, bx, by, bz, java.util.Set.of(), -90, 16, true);
+        }
+        if (t == fin + 19 && t > 0) LOG.info("CHEQUEO lugar {}", j.blockPosition().toShortString());
         if (t == fin + 20 || t == fin + 230 || t == fin + 340 || t == fin + 420) modelos(j, t - fin);
         if (t >= fin) return;
         ServerLevel nivel = (ServerLevel) j.level();
@@ -472,12 +483,6 @@ final class Prueba {
         ServerLevel nivel = (ServerLevel) j.level();
         if (t == 20) {
             nivel.setDayTime(6000);
-            var centro = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
-            int bx = centro.getX() + 700, bz = centro.getZ();
-            nivel.getChunk(bx >> 4, bz >> 4);
-            BlockPos b = new BlockPos(bx, nivel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz) - 1, bz);
-            j.setGameMode(GameType.CREATIVE);
-            j.teleportTo(nivel, b.getX(), b.getY() + 1, b.getZ(), java.util.Set.of(), -90, 16, true);
             var u = com.tercerimpacto.Contenido.CENTINELA.get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             u.snapTo(j.getX(), j.getY(), j.getZ(), -90, 0);
             nivel.addFreshEntity(u);
