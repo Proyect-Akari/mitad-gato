@@ -51,12 +51,13 @@ public final class CabinaHud {
             mc.options.keyUp.setDown(false);
         }
         if (t > 92 && t < 200) {
-            mc.options.hideGui = false;
+            mc.options.hideGui = true;
             if (mc.options.getCameraType().isFirstPerson()) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         } else if (t == 200) {
+            mc.options.hideGui = false;
             mc.options.setCameraType(CameraType.FIRST_PERSON);
         }
-        int[] cuando = {112, 127, 137, 152};
+        int[] cuando = {115, 127, 138, 153};
         boolean foto = fotos < 4 && t >= cuando[fotos] && t < 200;
         boolean golpe = fotos >= 4 && fotos < 5 && u.accion() == Unidad.REMATE && u.pasoVista() >= 4;
         if (foto || golpe) {
@@ -87,7 +88,8 @@ public final class CabinaHud {
         pegaba = pega;
         boolean salta = juego && mc.options.keyJump.isDown();
         if (salta && !saltaba && u.duelo() >= 0) orden("pulso");
-        boolean ensayoSalto = PRUEBA && u.tickCount >= 130 && u.tickCount < 134;
+        boolean ensayoSalto = PRUEBA && u.tickCount >= 132 && u.tickCount < 160 && u.listoSalto == 0;
+        if (PRUEBA && u.tickCount == 132) com.mojang.logging.LogUtils.getLogger().info("CHEQUEO salto suelo={} accion={} energia={}", u.onGround(), u.accion(), u.energia());
         if (((salta && !saltaba) || ensayoSalto) && u.duelo() < 0 && u.vuelo < 0 && u.accion() == Unidad.NADA
                 && u.onGround() && u.lanzando() == 0 && u.energia() > 0 && u.tickCount >= u.listoSalto) {
             u.vuelo = 0;

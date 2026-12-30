@@ -408,9 +408,11 @@ final class Prueba {
         if (t == fin + 1) {
             var nivelLejos = (ServerLevel) j.level();
             var centro = com.tercerimpacto.mundo.Sitio.centro(nivelLejos).orElseThrow();
-            int bx = centro.getX() + 700, bz = centro.getZ();
-            nivelLejos.getChunk(bx >> 4, bz >> 4);
-            int by = nivelLejos.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+            int bx = centro.getX() + 700, bz = centro.getZ() + 900, by = 151;
+            // Una pista plana en el aire: sin nave ni lomas que estorben las fotos.
+            for (int x = -60; x < 260; x++) for (int z = -20; z <= 20; z++) {
+                nivelLejos.setBlock(new BlockPos(bx + x, by - 1, bz + z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
             j.setGameMode(GameType.CREATIVE);
             j.teleportTo(nivelLejos, bx, by, bz, java.util.Set.of(), -90, 16, true);
         }
