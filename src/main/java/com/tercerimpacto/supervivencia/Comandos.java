@@ -77,6 +77,11 @@ public final class Comandos {
                     Progreso.poner(j, "modo_narrativo", n);
                     return n == 1 ? "modo narrativo (sin heridas ni frío)" : "modo realismo duro";
                 }))
+                .then(Commands.literal("operacion").executes(c -> correr(c, (j, n) -> {
+                    var centro = com.tercerimpacto.mundo.Sitio.centro((net.minecraft.server.level.ServerLevel) j.level());
+                    return com.tercerimpacto.sistemas.Operacion.empezar(j, centro.orElse(null)) ? "operación iniciada"
+                            : "ya hay una en curso o acá no hay aldea";
+                }, 0)))
                 .then(Commands.literal("nightmare").executes(c -> correr(c, (j, n) -> {
                     Sueno.pesadilla(j);
                     return "pesadilla";

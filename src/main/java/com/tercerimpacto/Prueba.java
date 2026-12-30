@@ -465,6 +465,9 @@ final class Prueba {
             nivel.addFreshEntity(u);
             u.activar(95, 100);
             j.startRiding(u, true, true);
+            u.puesto(j.blockPosition());
+            u.lanzar();
+            com.tercerimpacto.sistemas.Operacion.empezar(j, j.blockPosition());
         } else if (t == 230) {
             com.tercerimpacto.mundo.Unidades.orden(j, "atacar");
         } else if (t == 340) {
@@ -474,6 +477,15 @@ final class Prueba {
             if (u != null) j.teleportTo(nivel, u.getX() + 100, u.getY() + 90, u.getZ() + 60, java.util.Set.of(), 180, 55, true);
         } else {
             LOG.info("MODELOS LISTOS");
+        }
+        if (t == 230 || t == 340) {
+            var jefe = com.tercerimpacto.sistemas.Operacion.jefe();
+            var cerca = nivel.getEntitiesOfClass(com.tercerimpacto.vehiculo.Unidad.class, j.getBoundingBox().inflate(300),
+                    com.tercerimpacto.vehiculo.Unidad::aliada);
+            LOG.info("CHEQUEO operacion activa={} jefe={} a={} aliadas={} aliada_a={} cable={}", com.tercerimpacto.sistemas.Operacion.activa(),
+                    jefe == null ? "no" : jefe.getType().getDescription().getString(), jefe == null ? -1 : (int) jefe.distanceTo(j),
+                    cerca.size(), cerca.isEmpty() || jefe == null ? -1 : (int) cerca.get(0).distanceTo(jefe),
+                    j.getVehicle() instanceof com.tercerimpacto.vehiculo.Unidad u && u.cable());
         }
         if (t == 230) LOG.info("CHEQUEO rifle accion={}", j.getVehicle() instanceof com.tercerimpacto.vehiculo.Unidad u ? u.accion() : -1);
     }

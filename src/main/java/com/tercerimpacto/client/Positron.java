@@ -49,6 +49,23 @@ final class Positron {
         });
     }
 
+    /** El cable umbilical: cuelga entre el andamio y la espalda, con un conector ámbar en la punta. */
+    static void cable(PoseStack pose, SubmitNodeCollector colector, Vec3 toma, Vec3 espalda) {
+        var tipo = RenderTypes.entityTranslucentEmissive(TercerImpacto.id("textures/entity/positron.png"));
+        double cuelga = Math.min(14, espalda.distanceTo(toma) * 0.25);
+        colector.submitCustomGeometry(pose, tipo, (p, v) -> {
+            Vec3 antes = toma;
+            for (int i = 1; i <= 16; i++) {
+                double k = i / 16.0;
+                Vec3 q = toma.lerp(espalda, k).add(0, -Math.sin(k * Math.PI) * cuelga, 0);
+                tubo(p, v, antes, q, 0.45F, 0, 38, 36, 42);
+                antes = q;
+            }
+            Vec3 d = espalda.subtract(toma).normalize();
+            tubo(p, v, espalda.subtract(d.scale(1.5)), espalda, 0.9F, 0, 210, 130, 30);
+        });
+    }
+
     private static Vec3[] base(Vec3 d) {
         Vec3 a = d.cross(Math.abs(d.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
         return new Vec3[] {a, d.cross(a).normalize()};

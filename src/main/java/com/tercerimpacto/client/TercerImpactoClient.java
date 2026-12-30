@@ -58,6 +58,7 @@ public class TercerImpactoClient {
     public TercerImpactoClient(IEventBus modBus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CabinaHud::sacudir);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CabinaHud::ocultar);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CabinaHud::volver);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) ->
                 e.registerAboveAll(TercerImpacto.id("cabina"), CabinaHud::dibujar));
         modBus.addListener(TercerImpactoClient::teclas);

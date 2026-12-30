@@ -59,6 +59,7 @@ public class TercerImpacto {
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Sueno::despertar);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Reciclaje::usar);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.supervivencia.Comandos::registrar);
+        NeoForge.EVENT_BUS.addListener(com.tercerimpacto.sistemas.Operacion::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::tick);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::sembrar);
         NeoForge.EVENT_BUS.addListener(com.tercerimpacto.rol.Rolplay::cosechar);

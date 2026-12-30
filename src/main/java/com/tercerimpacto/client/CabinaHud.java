@@ -34,6 +34,7 @@ public final class CabinaHud {
             anterior = null;
         }
         temblor *= 0.86F;
+        if (dentro && mc.player.getVehicle() instanceof Unidad v && v.lanzando() > 0 && v.lanzando() < 8) temblor = 3.0F;
         if (dentro && mc.player.getVehicle() instanceof Unidad u) {
             int t = u.pasoVista();
             if (u.accion() == Unidad.POSITRON && t > Unidad.CARGA && t < Unidad.CARGA + Unidad.FUEGO) temblor = 2.6F;
@@ -53,11 +54,27 @@ public final class CabinaHud {
         e.setRoll(e.getRoll() + (float) Math.sin(f) * 1.1F * m + golpe * 0.6F);
     }
 
+    private static boolean corrida;
+
+    static void volver(RenderGuiLayerEvent.Post e) {
+        if (corrida && e.getName().equals(VanillaGuiLayers.BOSS_OVERLAY)) {
+            e.getGuiGraphics().pose().popMatrix();
+            corrida = false;
+        }
+    }
+
     /** Dentro de la cabina no hacen falta la barra ni los corazones. */
     static void ocultar(RenderGuiLayerEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !(mc.player.getVehicle() instanceof Unidad)) return;
         var n = e.getName();
+        // Las barras de jefe bajan para no tapar el reloj.
+        if (n.equals(VanillaGuiLayers.BOSS_OVERLAY)) {
+            e.getGuiGraphics().pose().pushMatrix();
+            e.getGuiGraphics().pose().translate(0, 58);
+            corrida = true;
+            return;
+        }
         if (n.equals(VanillaGuiLayers.CROSSHAIR) || n.equals(VanillaGuiLayers.HOTBAR) || n.equals(VanillaGuiLayers.PLAYER_HEALTH)
                 || n.equals(VanillaGuiLayers.FOOD_LEVEL) || n.equals(VanillaGuiLayers.ARMOR_LEVEL)
                 || n.equals(VanillaGuiLayers.VEHICLE_HEALTH) || n.equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
@@ -184,6 +201,15 @@ public final class CabinaHud {
             g.drawCenteredString(mc.font, "PATRÓN AZUL · " + (int) cerca.distanceTo(u) + " m", cx, 55, parpadeo ? 0xFFFF5050 : AMARILLO);
         } else {
             g.drawCenteredString(mc.font, "SIN CONTACTOS", cx, 55, TENUE | 0xFF000000);
+        }
+
+        // Catapulta y cable.
+        g.drawCenteredString(mc.font, u.cable() ? "CABLE CONECTADO" : "BATERÍA INTERNA", cx, h - 14, u.cable() ? 0xFF80E060 : ROJO);
+        if (u.lanzando() > 0) {
+            franjas(g, cx - 100, cy - 52, 200, 6, t * 2);
+            g.fill(cx - 100, cy - 46, cx + 100, cy - 20, FONDO);
+            g.drawCenteredString(mc.font, u.lanzando() > 8 ? "SEGUROS LIBERADOS · CATAPULTA EN" : "¡LANZAMIENTO!", cx, cy - 42, AMARILLO);
+            g.drawCenteredString(mc.font, u.lanzando() > 8 ? "" + (u.lanzando() / 20 + 1) : "▲▲▲", cx, cy - 31, 0xFFFFFFFF);
         }
 
         // Puntería.

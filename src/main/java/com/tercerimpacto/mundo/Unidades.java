@@ -85,7 +85,7 @@ public final class Unidades {
             }
             EntityType<Unidad> t = tipo(i);
             boolean piloteando = j.getVehicle() instanceof Unidad u && u.cual() == i;
-            if (!piloteando && nivel.getEntitiesOfClass(Unidad.class, new AABB(b).inflate(6), u -> u.getType() == t).isEmpty()) {
+            if (!piloteando && nivel.getEntitiesOfClass(Unidad.class, new AABB(b).inflate(400), u -> u.getType() == t).isEmpty()) {
                 Unidad u = tipo(i).create(nivel, EntitySpawnReason.EVENT);
                 if (u == null) continue;
                 u.puesto(b);
@@ -187,11 +187,33 @@ public final class Unidades {
             return;
         }
         if (!j.isCreative()) gastar(j, Items.REDSTONE, 4);
+        u.aliada(null);
         u.activar(Math.min(100, sincro), 100 - desgaste(j, u.cual()));
         j.stopRiding();
         j.startRiding(u, true, true);
+        u.lanzar();
         ((ServerLevel) j.level()).playSound(null, u.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 3.0F, 0.6F);
         Mensajes.recibir(j, Rol.MISATO, "Sincronía " + Math.min(100, sincro) + "%. Es tuya.");
+    }
+
+    /** Asuka o Mari salen con la unidad libre. Devuelve quién fue, o null si no hay unidad. */
+    public static Rol compania(ServerPlayer j, BlockPos centro, net.minecraft.world.entity.Entity blanco) {
+        ServerLevel nivel = (ServerLevel) j.level();
+        int libre = j.getVehicle() instanceof Unidad u ? 1 - u.cual() : 0;
+        EntityType<Unidad> t = tipo(libre);
+        var hay = nivel.getEntitiesOfClass(Unidad.class, new AABB(centro).inflate(300), u -> u.getType() == t && !u.isVehicle());
+        Unidad u = hay.isEmpty() ? t.create(nivel, EntitySpawnReason.EVENT) : hay.get(0);
+        if (u == null) return null;
+        if (hay.isEmpty()) {
+            u.snapTo(centro.getX() + (libre == 0 ? -22 : 22), suelo(nivel, centro, libre), centro.getZ() + 40, 180, 0);
+            nivel.addFreshEntity(u);
+        }
+        u.aliada(blanco);
+        return libre == 0 ? Rol.ASUKA : Rol.MARI;
+    }
+
+    private static int suelo(ServerLevel nivel, BlockPos centro, int cual) {
+        return Sitio.suelo(nivel, centro.getX() + (cual == 0 ? -22 : 22), centro.getZ() + 40, centro.getY() + 24).getY();
     }
 
     public static void orden(ServerPlayer j, String accion) {

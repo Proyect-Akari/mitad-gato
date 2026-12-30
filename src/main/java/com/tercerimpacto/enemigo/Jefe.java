@@ -35,6 +35,7 @@ public class Jefe extends Enemigo {
     private final ServerBossEvent barra;
     private final List<Vec3> marcas = new ArrayList<>();
     private Vec3 apunta = Vec3.ZERO;
+    private Vec3 destino;
     private int ataque, reloj, espera = 80, fase = 1;
 
     public Jefe(EntityType<? extends Monster> tipo, Level nivel) {
@@ -53,6 +54,11 @@ public class Jefe extends Enemigo {
 
     private boolean flota() {
         return getType() == Enemigos.OFANIM.get();
+    }
+
+    /** Durante una operación avanza hacia ahí salvo que alguien se le ponga cerca. */
+    public void marchar(Vec3 adonde) {
+        destino = adonde;
     }
 
     @Override
@@ -107,7 +113,11 @@ public class Jefe extends Enemigo {
         int suelo = Sitio.suelo(nivel, getBlockX(), getBlockZ(), getBlockY() + 12).getY();
         double altura = suelo + (flota() ? 6 + Math.sin(tickCount * 0.03) * 3 : 0);
         Vec3 paso = Vec3.ZERO;
-        if (presa != null) {
+        if (destino != null && ataque == 0 && (presa == null || presa.distanceToSqr(this) > 45 * 45)) {
+            mirar(destino);
+            Vec3 hacia = destino.subtract(position()).multiply(1, 0, 1);
+            if (hacia.length() > 8) paso = hacia.normalize().scale(0.045 + fase * 0.01);
+        } else if (presa != null) {
             mirar(presa.position());
             Vec3 hacia = presa.position().subtract(position()).multiply(1, 0, 1);
             if (ataque == 0 && hacia.length() > getBbWidth() / 2 + 10) paso = hacia.normalize().scale(0.1 + fase * 0.03);

@@ -24,6 +24,7 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         int arma, accion, barrera;
         float paso, fase, marcha, despierta, mirada;
         boolean cabina;
+        net.minecraft.world.phys.Vec3 toma;
         net.minecraft.world.phys.Vec3 boca, fin;
     }
 
@@ -181,12 +182,14 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
         boolean carga = u.accion() == Unidad.POSITRON && u.pasoVista() <= Unidad.CARGA;
         estado.boca = fuego || carga ? Unidad.boca(u.getYRot(parcial)) : null;
         estado.fin = fuego ? u.finRayo() : null;
+        estado.toma = u.cable() ? net.minecraft.world.phys.Vec3.atBottomCenterOf(u.toma()).add(0, 24, 5)
+                .subtract(u.getPosition(parcial)) : null;
     }
 
     /** El rayo sale muy lejos de la caja de la unidad: mientras dispara se dibuja siempre. */
     @Override
     public boolean shouldRender(Unidad u, net.minecraft.client.renderer.culling.Frustum vista, double x, double y, double z) {
-        return u.accion() == Unidad.POSITRON || super.shouldRender(u, vista, x, y, z);
+        return u.accion() == Unidad.POSITRON || u.cable() || super.shouldRender(u, vista, x, y, z);
     }
 
     @Override
@@ -195,6 +198,10 @@ public class UnidadRenderer extends HumanoidMobRenderer<Unidad, UnidadRenderer.E
             net.minecraft.client.renderer.state.CameraRenderState camara) {
         super.submit(estado, pose, colector, camara);
         if (estado.boca != null) Positron.dibujar(estado, pose, colector);
+        if (estado.toma != null) {
+            var atras = net.minecraft.world.phys.Vec3.directionFromRotation(0, estado.bodyRot).scale(-4).add(0, 22, 0);
+            Positron.cable(pose, colector, estado.toma, atras);
+        }
     }
 
     @Override
