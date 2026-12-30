@@ -485,6 +485,10 @@ final class Prueba {
         ServerLevel nivel = (ServerLevel) j.level();
         if (t == 20) {
             nivel.setDayTime(6000);
+            var pista = com.tercerimpacto.mundo.Sitio.centro(nivel).orElseThrow();
+            LOG.info("CHEQUEO pista antes {}", j.blockPosition().toShortString());
+            j.stopRiding();
+            j.teleportTo(nivel, pista.getX() + 700, 245, pista.getZ() + 900, java.util.Set.of(), -90, 16, true);
             var u = com.tercerimpacto.Contenido.CENTINELA.get().create(nivel, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             u.snapTo(j.getX(), j.getY(), j.getZ(), -90, 0);
             nivel.addFreshEntity(u);
